@@ -13,17 +13,18 @@ struct SettingsView: View {
     var onOpenTrackerSettings: (() -> Void)? = nil
     var onOpenWidgetGuide: (() -> Void)? = nil
     var onOpenHomeShortcuts: (() -> Void)? = nil
+    /// The Rakaat counter's focus mode. The Rakaat section is left out when
+    /// nil.
+    var rakaatFocusMode: Binding<Bool>? = nil
+
+    @Environment(\.featureAvailability) private var availability
+    @Environment(\.whatsNewRelease) private var whatsNewRelease
 
     @State private var activeSelection: SettingsSelection?
     @State private var safariURL: URL?
     @State private var showingMail = false
     @State private var showingQuranReadingSettings = false
     @State private var showingWhatsNew = false
-
-    @AppStorage(
-        Storage.StorageKey.quranArabicFontSize.rawValue,
-        store: Storage.userDefaults
-    ) private var arabicFontSize = 22.0
 
     var body: some View {
         List {
@@ -45,60 +46,82 @@ struct SettingsView: View {
                 onOpenHomeShortcuts?()
             }
 
-            SettingsSectionHeader(
-                title: NSLocalizedString(
-                    "setting_quran_section_title",
-                    comment: ""
+            if availability.isEnabled(.quran) {
+                SettingsSectionHeader(
+                    title: NSLocalizedString(
+                        "setting_quran_section_title",
+                        comment: ""
+                    )
                 )
-            )
 
-            SettingsActionRow(
-                icon: "speaker.wave.2.bubble",
-                title: NSLocalizedString(
-                    "setting_quran_recitation_title",
-                    comment: ""
-                ),
-                value: viewModel.selectedRecitationName
-            ) {
-                openSelection(.recitation)
+                SettingsActionRow(
+                    icon: "speaker.wave.2.bubble",
+                    title: NSLocalizedString(
+                        "setting_quran_recitation_title",
+                        comment: ""
+                    ),
+                    value: viewModel.selectedRecitationName
+                ) {
+                    openSelection(.recitation)
+                }
+
+                SettingsActionRow(
+                    icon: "globe",
+                    title: NSLocalizedString(
+                        "setting_quran_translation_title",
+                        comment: ""
+                    ),
+                    value: viewModel.selectedTranslationName
+                ) {
+                    openSelection(.translation)
+                }
+
+                SettingsActionRow(
+                    icon: "text.book.closed",
+                    title: NSLocalizedString(
+                        "setting_quran_font_size_title",
+                        comment: ""
+                    )
+                ) {
+                    showingQuranReadingSettings = true
+                }
             }
 
-            SettingsActionRow(
-                icon: "globe",
-                title: NSLocalizedString(
-                    "setting_quran_translation_title",
-                    comment: ""
-                ),
-                value: viewModel.selectedTranslationName
-            ) {
-                openSelection(.translation)
+            if availability.isEnabled(.tracker) {
+                SettingsSectionHeader(
+                    title: NSLocalizedString(
+                        "setting_tracker_section_title",
+                        comment: ""
+                    )
+                )
+
+                SettingsActionRow(
+                    icon: "checklist.checked",
+                    title: NSLocalizedString(
+                        "setting_tracker_title",
+                        comment: ""
+                    )
+                ) {
+                    onOpenTrackerSettings?()
+                }
             }
 
-            SettingsActionRow(
-                icon: "text.book.closed",
-                title: NSLocalizedString(
-                    "setting_quran_font_size_title",
-                    comment: ""
+            if let rakaatFocusMode, availability.isEnabled(.rakaat) {
+                SettingsSectionHeader(
+                    title: NSLocalizedString(
+                        "setting_rakaat_section_title",
+                        comment: ""
+                    )
                 )
-            ) {
-                showingQuranReadingSettings = true
-            }
 
-            SettingsSectionHeader(
-                title: NSLocalizedString(
-                    "setting_tracker_section_title",
-                    comment: ""
+                SettingsToggleRow(
+                    icon: "moon",
+                    title: NSLocalizedString(
+                        "setting_rakaat_focus_title",
+                        comment: ""
+                    ),
+                    isOn: rakaatFocusMode
                 )
-            )
-
-            SettingsActionRow(
-                icon: "checklist.checked",
-                title: NSLocalizedString(
-                    "setting_tracker_title",
-                    comment: ""
-                )
-            ) {
-                onOpenTrackerSettings?()
             }
 
             SettingsSectionHeader(
@@ -173,14 +196,16 @@ struct SettingsView: View {
                 )
             )
 
-            SettingsActionRow(
-                icon: "sparkles",
-                title: NSLocalizedString(
-                    "setting_whats_new_title",
-                    comment: ""
-                )
-            ) {
-                showingWhatsNew = true
+            if whatsNewRelease != nil {
+                SettingsActionRow(
+                    icon: "sparkles",
+                    title: NSLocalizedString(
+                        "setting_whats_new_title",
+                        comment: ""
+                    )
+                ) {
+                    showingWhatsNew = true
+                }
             }
 
             SettingsActionRow(
@@ -238,7 +263,9 @@ struct SettingsView: View {
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingWhatsNew) {
-            WhatsNewView()
+            if let whatsNewRelease {
+                WhatsNewView(release: whatsNewRelease)
+            }
         }
         .sheet(isPresented: $showingMail) {
             MailView(

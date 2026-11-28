@@ -19,7 +19,8 @@ struct HidayahApp: App {
             RootView(
                 surahService: appDelegate.appController.surahService,
                 taskManager: appDelegate.appController.taskManager,
-                router: appDelegate.appController.router
+                router: appDelegate.appController.router,
+                featureFlags: appDelegate.appController.featureFlags
             )
             .onOpenURL { url in
                 appDelegate.appController.deeplinkManager.handleDeepLink(url: url)
@@ -35,6 +36,7 @@ struct HidayahApp: App {
 
                 appDelegate.appController.taskManager.loadTasks()
                 try? await UNUserNotificationCenter.current().setBadgeCount(0)
+                await appDelegate.appController.featureFlags.refresh()
             }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active, hasLoadedTracker else { return }
@@ -42,6 +44,7 @@ struct HidayahApp: App {
                 appDelegate.appController.taskManager.loadTasks()
                 Task {
                     try? await UNUserNotificationCenter.current().setBadgeCount(0)
+                    await appDelegate.appController.featureFlags.refresh()
                 }
             }
         }

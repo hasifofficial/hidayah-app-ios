@@ -93,7 +93,7 @@ final class RootViewTests: ViewsTestCase {
 
         // Assert
         XCTAssertTrue(router.whatsNewPresented)
-        XCTAssertTrue(host.contains("A Fresh New Look"))
+        XCTAssertTrue(host.contains("Faster and More Reliable"))
     }
 
     func test_rootView_should_notShowWhatsNew_when_releaseWasSeen() {
@@ -107,7 +107,7 @@ final class RootViewTests: ViewsTestCase {
 
         // Assert
         XCTAssertFalse(router.whatsNewPresented)
-        XCTAssertFalse(host.contains("A Fresh New Look"))
+        XCTAssertFalse(host.contains("Faster and More Reliable"))
     }
 
     // MARK: Compact tabs

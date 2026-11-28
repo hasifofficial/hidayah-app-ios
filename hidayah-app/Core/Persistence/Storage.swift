@@ -42,6 +42,7 @@ class Storage {
         case homeShortcuts
         case rakaatLastPrayer
         case rakaatFocusScreen
+        case featureFlagConfig
     }
 
     static func save(_ key: StorageKey, _ value: Any) {

@@ -7,12 +7,16 @@ import SwiftUI
 
 /// The app's main features in one list, opened from Home.
 struct ExploreView: View {
+    /// Opens Settings from the navigation bar. No button when nil.
+    var onOpenSettings: (() -> Void)? = nil
     let onOpen: (AppFeature) -> Void
+
+    @Environment(\.featureAvailability) private var availability
 
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                ForEach(Array(AppFeature.allCases.enumerated()), id: \.element.id) { index, feature in
+                ForEach(Array(availability.exploreFeatures.enumerated()), id: \.element.id) { index, feature in
                     FeatureCard(
                         icon: feature.icon,
                         assetIcon: feature.assetIcon,
@@ -33,5 +37,15 @@ struct ExploreView: View {
         .background(.appBackground)
         .navigationTitle(NSLocalizedString("explore_header_title", comment: ""))
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            if let onOpenSettings {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onOpenSettings) {
+                        Image(systemName: "ellipsis")
+                            .foregroundColor(.primary)
+                    }
+                }
+            }
+        }
     }
 }

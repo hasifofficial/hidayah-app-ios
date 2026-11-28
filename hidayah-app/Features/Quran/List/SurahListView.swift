@@ -13,6 +13,8 @@ struct SurahListView: View {
     var onOpenBookmarks: (() -> Void)? = nil
     var onOpenSettings: (() -> Void)? = nil
 
+    @Environment(\.quickAccessSurahNumbers) private var quickAccessSurahNumbers
+
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.surahs.isEmpty {
@@ -22,9 +24,11 @@ struct SurahListView: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
-                        quickAccess
-                            .loadAnimation()
-                            .padding(.bottom, 10)
+                        if !quickSurahs.isEmpty {
+                            quickAccess
+                                .loadAnimation()
+                                .padding(.bottom, 10)
+                        }
 
                         listHeader
                             .loadAnimation(delay: 0.05)
@@ -97,7 +101,7 @@ struct SurahListView: View {
     }
 
     private var quickSurahs: [SurahListResponse] {
-        viewModel.surahs.quickAccessSurahs
+        viewModel.surahs.quickAccessSurahs(quickAccessSurahNumbers)
     }
 
     private var quickAccess: some View {

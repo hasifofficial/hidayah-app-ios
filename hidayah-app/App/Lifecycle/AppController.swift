@@ -23,6 +23,7 @@ class AppController: NSObject {
         router: router
     )
     let taskManager: TaskManager
+    let featureFlags: FeatureFlags
     private let store: HidayahStore
     private let notificationCenter: NotificationScheduling
     private let watchSync: WatchSyncService
@@ -32,15 +33,20 @@ class AppController: NSObject {
         store: HidayahStore = .shared,
         scheduler: TrackerNotificationScheduler = .shared,
         notificationCenter: NotificationScheduling = UNUserNotificationCenter.current(),
-        watchSync: WatchSyncService = .shared
+        watchSync: WatchSyncService = .shared,
+        featureFlags: FeatureFlags = .shared
     ) {
         self.taskManager = taskManager
+        self.featureFlags = featureFlags
         self.store = store
         self.notificationCenter = notificationCenter
         self.watchSync = watchSync
 
         super.init()
 
+        // The flags saved last time, so a link opened at launch already
+        // respects them; RootView applies each download after that.
+        router.apply(featureFlags.availability)
         watchSync.start(taskManager: taskManager)
 
         // Firebase may only be configured once per process.

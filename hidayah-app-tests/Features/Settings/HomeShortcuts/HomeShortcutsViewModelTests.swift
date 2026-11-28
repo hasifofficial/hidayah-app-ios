@@ -29,7 +29,7 @@ final class HomeShortcutsViewModelTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(vm.selected, [.quran, .mathurat, .tasbih])
-        XCTAssertEqual(vm.available, [.qibla, .rakaat, .tracker])
+        XCTAssertEqual(vm.available, [.qibla, .rakaat, .qada, .tracker])
         XCTAssertFalse(vm.canAdd)
         XCTAssertTrue(vm.isDefault)
     }
@@ -97,4 +97,35 @@ final class HomeShortcutsViewModelTests: XCTestCase {
         XCTAssertEqual(vm.selected, [.quran, .mathurat, .tasbih])
         XCTAssertEqual(HomeShortcuts.load(from: store), [.quran, .mathurat, .tasbih])
     }
+
+    // MARK: Feature flags
+
+    func test_init_should_hideDisabledFeatures() {
+        // Arrange
+        let availability = FeatureAvailability(disabled: [.mathurat, .qada])
+
+        // Act
+        let vm = HomeShortcutsViewModel(store: store, availability: availability)
+
+        // Assert
+        XCTAssertEqual(vm.selected, [.quran, .tasbih])
+        XCTAssertEqual(vm.available, [.qibla, .rakaat, .tracker])
+        XCTAssertTrue(vm.isDefault)
+    }
+
+    func test_save_should_keepDisabledShortcut_forWhenItReturns() {
+        // Arrange
+        let vm = HomeShortcutsViewModel(store: store, availability: FeatureAvailability(disabled: [.mathurat]))
+
+        // Act
+        vm.add(.qibla)
+
+        // Assert
+        XCTAssertEqual(HomeShortcuts.load(from: store), [.quran, .tasbih, .qibla])
+        XCTAssertEqual(
+            store.string(forKey: Storage.StorageKey.homeShortcuts.rawValue),
+            "quran,tasbih,qibla,mathurat"
+        )
+    }
+
 }

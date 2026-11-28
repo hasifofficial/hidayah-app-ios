@@ -24,7 +24,24 @@ class DeeplinkManager: NSObject {
         case tracker
         case mathurat(order: Int?)
         case qibla
-        
+        case qada
+
+        /// The main feature the link opens.
+        var feature: AppFeature {
+            switch self {
+            case .quran, .quranDetail, .bookmark:
+                return .quran
+            case .tracker:
+                return .tracker
+            case .mathurat:
+                return .mathurat
+            case .qibla:
+                return .qibla
+            case .qada:
+                return .qada
+            }
+        }
+
         static func build(from url: URL) -> DeepLink? {
             guard let components = URLComponents(url: url, resolvingAgainstBaseURL: true),
                   let host = components.host else { return nil }
@@ -66,6 +83,8 @@ class DeeplinkManager: NSObject {
                 return .mathurat(order: pathComponents[safe: 1].flatMap { Int($0) })
             case "qibla":
                 return .qibla
+            case "qada":
+                return .qada
             default:
                 return nil
             }
@@ -87,6 +106,15 @@ class DeeplinkManager: NSObject {
             return false
         }
 
+        // A feature turned off by its flag can't be opened from a link
+        // either, such as an old notification.
+        guard router.availability.isEnabled(deepLink.feature) else {
+            #if DEBUG
+            print("⚠️ Deeplink ignored: \(deepLink.feature) is turned off")
+            #endif
+            return false
+        }
+
         router.settingsPresented = false
 
         switch deepLink {
@@ -100,6 +128,8 @@ class DeeplinkManager: NSObject {
             router.openMathurat(focusOrder: order)
         case .qibla:
             router.openHome([.explore, .qibla])
+        case .qada:
+            router.openHome([.explore, .qadaFasting])
         case .quranDetail(let surahNumber, let selectedAyahNumber):
             router.openReading([
                 .quranList,

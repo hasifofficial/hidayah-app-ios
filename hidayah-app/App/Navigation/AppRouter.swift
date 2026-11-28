@@ -25,6 +25,9 @@ final class AppRouter {
     var settingsPresented = false
     var whatsNewPresented = false
     var errorMessage: String?
+    /// The features the feature flags leave on. Opening a feature that is
+    /// off does nothing.
+    private(set) var availability: FeatureAvailability = .all
 
     func selectTab(
         _ tab: AppTab,
@@ -95,6 +98,8 @@ final class AppRouter {
     /// Opens a feature from Explore or the Home shortcuts: screens push onto
     /// the current tab's stack, tab features switch tab.
     func open(_ feature: AppFeature) {
+        guard availability.isEnabled(feature) else { return }
+
         switch feature.destination {
         case .route(let route):
             push(route)
@@ -119,6 +124,29 @@ final class AppRouter {
         readingPath = path
     }
 
+    /// Applies new feature flags: closes screens of features turned off,
+    /// and leaves a tab that is now hidden for Home.
+    func apply(_ availability: FeatureAvailability) {
+        guard availability != self.availability else { return }
+        self.availability = availability
+
+        homePath = availability.allowedPrefix(of: homePath)
+        readingPath = availability.allowedPrefix(of: readingPath)
+        searchPath = availability.allowedPrefix(of: searchPath)
+        trackerPath = availability.allowedPrefix(of: trackerPath)
+        savedHomePath = availability.allowedPrefix(of: savedHomePath)
+        savedReadingPath = availability.allowedPrefix(of: savedReadingPath)
+        savedSearchPath = availability.allowedPrefix(of: savedSearchPath)
+        savedTrackerPath = availability.allowedPrefix(of: savedTrackerPath)
+
+        if !availability.isEnabled(.mathurat) {
+            mathuratFocusOrder = nil
+        }
+        if !availability.isVisible(selectedTab) {
+            selectTab(.home)
+        }
+    }
+
     /// Opens Al-Mathurat in the Reading tab, scrolled to the entry with
     /// `focusOrder` when given.
     func openMathurat(focusOrder: Int? = nil) {
@@ -134,6 +162,7 @@ enum AppRoute: Hashable {
     case tasbih
     case qibla
     case rakaat
+    case qadaFasting
     case surahDetail(
         surahNumber: Int,
         title: String?,

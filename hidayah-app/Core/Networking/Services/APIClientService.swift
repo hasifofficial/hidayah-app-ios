@@ -28,7 +28,9 @@ final class APIClientService: Sendable {
         }
 
         var request = URLRequest(
-            url: url
+            url: url,
+            cachePolicy: endpoint.cachePolicy,
+            timeoutInterval: endpoint.timeoutInterval
         )
         request.httpMethod = endpoint.method.rawValue
         request.allHTTPHeaderFields = endpoint.header

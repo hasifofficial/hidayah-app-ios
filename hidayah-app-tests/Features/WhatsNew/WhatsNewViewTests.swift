@@ -14,20 +14,30 @@ private final class WhatsNewSheetState: ObservableObject {
     @Published var isPresented = true
 }
 
+/// Three pages, so paging can be tested; the app's own fallback has one.
+private let testRelease = WhatsNewRelease(
+    version: "test-1.0",
+    features: [
+        WhatsNewFeature(illustration: "WhatsNewRefresh", titleKey: "A Fresh New Look", bodyKey: "First page"),
+        WhatsNewFeature(illustration: "WhatsNewQibla", titleKey: "Find the Qibla", bodyKey: "Second page"),
+        WhatsNewFeature(illustration: "WhatsNewQada", titleKey: "Make Up Missed Fasts", bodyKey: "Third page")
+    ]
+)
+
 private struct WhatsNewHarness: View {
     @ObservedObject var state: WhatsNewSheetState
 
     var body: some View {
         Color.clear
             .sheet(isPresented: $state.isPresented) {
-                WhatsNewView()
+                WhatsNewView(release: testRelease)
             }
     }
 }
 
 @MainActor
 final class WhatsNewViewTests: ViewsTestCase {
-    private var pageCount: Int { WhatsNewRelease.current.features.count }
+    private var pageCount: Int { testRelease.features.count }
 
     override func setUp() {
         super.setUp()
@@ -65,7 +75,7 @@ final class WhatsNewViewTests: ViewsTestCase {
         _ = present(state)
 
         // Assert
-        XCTAssertFalse(WhatsNewRelease.current.isUnseen)
+        XCTAssertFalse(testRelease.isUnseen)
     }
 
     func test_whatsNewView_should_moveToNextFeature_when_nextTapped() {

@@ -13,15 +13,26 @@ final class HomeShortcutsViewModel {
     private(set) var selected: [AppFeature]
 
     @ObservationIgnored private let store: UserDefaults?
+    @ObservationIgnored private let availability: FeatureAvailability
+    /// Saved shortcuts whose feature is turned off: not listed, but saved
+    /// back so they return when the feature is turned on again.
+    @ObservationIgnored private var hiddenSelected: [AppFeature]
 
-    init(store: UserDefaults? = Storage.userDefaults) {
+    init(
+        store: UserDefaults? = Storage.userDefaults,
+        availability: FeatureAvailability = .all
+    ) {
         self.store = store
-        self.selected = HomeShortcuts.load(from: store)
+        self.availability = availability
+
+        let saved = HomeShortcuts.load(from: store)
+        self.selected = saved.filter(availability.isEnabled)
+        self.hiddenSelected = saved.filter { !availability.isEnabled($0) }
     }
 
     /// Features not on Home yet, in Explore order.
     var available: [AppFeature] {
-        AppFeature.allCases.filter { !selected.contains($0) }
+        availability.exploreFeatures.filter { !selected.contains($0) }
     }
 
     var canAdd: Bool {
@@ -34,7 +45,7 @@ final class HomeShortcutsViewModel {
     }
 
     var isDefault: Bool {
-        selected == HomeShortcuts.defaults
+        selected == HomeShortcuts.defaults.filter(availability.isEnabled)
     }
 
     func add(_ feature: AppFeature) {
@@ -61,11 +72,12 @@ final class HomeShortcutsViewModel {
     }
 
     func resetToDefault() {
-        selected = HomeShortcuts.defaults
+        selected = HomeShortcuts.defaults.filter(availability.isEnabled)
+        hiddenSelected = HomeShortcuts.defaults.filter { !availability.isEnabled($0) }
         save()
     }
 
     private func save() {
-        HomeShortcuts.save(selected, to: store)
+        HomeShortcuts.save(selected + hiddenSelected, to: store)
     }
 }

@@ -30,14 +30,16 @@ final class SettingsViewTests: ViewsTestCase {
     private func makeHost(
         _ viewModel: SettingsViewModel,
         onOpenTrackerSettings: (() -> Void)? = nil,
-        onOpenWidgetGuide: (() -> Void)? = nil
+        onOpenWidgetGuide: (() -> Void)? = nil,
+        rakaatFocusMode: Binding<Bool>? = nil
     ) -> ViewHost<some View> {
         sceneHost(
             NavigationStack {
                 SettingsView(
                     viewModel: viewModel,
                     onOpenTrackerSettings: onOpenTrackerSettings,
-                    onOpenWidgetGuide: onOpenWidgetGuide
+                    onOpenWidgetGuide: onOpenWidgetGuide,
+                    rakaatFocusMode: rakaatFocusMode
                 )
             }
         )
@@ -75,11 +77,11 @@ final class SettingsViewTests: ViewsTestCase {
 
         // Act
         host.tap("What’s New")
-        host.pump(until: { host.contains("A Fresh New Look") })
+        host.pump(until: { host.contains("Faster and More Reliable") })
 
         // Assert
-        XCTAssertTrue(host.contains("A Fresh New Look"))
-        XCTAssertTrue(host.contains("Feature 1 of 8"))
+        XCTAssertTrue(host.contains("Faster and More Reliable"))
+        XCTAssertTrue(host.contains("Feature 1 of \(WhatsNewRelease.current.features.count)"))
     }
 
     func test_settingsView_should_chooseRecitationFromSheet() async {
@@ -217,5 +219,33 @@ final class SettingsViewTests: ViewsTestCase {
         // Assert
         XCTAssertNil(host.controller.presentedViewController)
         XCTAssertTrue(host.contains("Tracker Settings"))
+    }
+
+    func test_settingsView_should_hideRakaatSection_when_noFocusBinding() {
+        // Arrange
+        ViewsFixtures.route()
+
+        // Act
+        let host = makeHost(makeViewModel())
+
+        // Assert
+        XCTAssertFalse(host.contains("Rakaat Counter"))
+        XCTAssertFalse(host.contains("Focus Mode"))
+    }
+
+    func test_settingsView_should_toggleRakaatFocusMode() {
+        // Arrange
+        ViewsFixtures.route()
+        var focusMode = true
+        let binding = Binding(get: { focusMode }, set: { focusMode = $0 })
+        let host = makeHost(makeViewModel(), rakaatFocusMode: binding)
+        XCTAssertTrue(host.contains("Rakaat Counter"))
+        XCTAssertTrue(host.contains("Focus Mode"))
+
+        // Act
+        host.toggleSwitch(at: 0)
+
+        // Assert
+        XCTAssertFalse(focusMode)
     }
 }

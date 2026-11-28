@@ -187,6 +187,21 @@ final class DeeplinkManagerTests: XCTestCase {
         XCTAssertFalse(router.settingsPresented)
     }
 
+    func test_handleDeepLink_should_openQadaFastingFromExplore() {
+        // Arrange
+        router.selectTab(.tracker)
+        router.settingsPresented = true
+
+        // Act
+        let handled = handle("hidayahapp://inAppDeeplink/qada")
+
+        // Assert
+        XCTAssertTrue(handled)
+        XCTAssertEqual(router.selectedTab, .home)
+        XCTAssertEqual(router.homePath, [.explore, .qadaFasting])
+        XCTAssertFalse(router.settingsPresented)
+    }
+
     func test_handleDeepLink_should_rejectUnknownHost() {
         // Arrange
         router.settingsPresented = true
@@ -232,4 +247,32 @@ final class DeeplinkManagerTests: XCTestCase {
         // Assert
         XCTAssertFalse(handled)
     }
+
+    func test_handleDeepLink_should_ignoreLink_when_featureDisabled() {
+        // Arrange
+        router.apply(FeatureAvailability(disabled: [.quran]))
+        router.settingsPresented = true
+
+        // Act
+        let handled = handle("hidayahapp://inAppDeeplink/quran/18")
+
+        // Assert
+        XCTAssertFalse(handled)
+        XCTAssertEqual(router.selectedTab, .home)
+        XCTAssertTrue(router.readingPath.isEmpty)
+        XCTAssertTrue(router.settingsPresented)
+    }
+
+    func test_handleDeepLink_should_openOtherFeatures_when_oneDisabled() {
+        // Arrange
+        router.apply(FeatureAvailability(disabled: [.quran]))
+
+        // Act
+        let handled = handle("hidayahapp://inAppDeeplink/qada")
+
+        // Assert
+        XCTAssertTrue(handled)
+        XCTAssertEqual(router.homePath, [.explore, .qadaFasting])
+    }
+
 }

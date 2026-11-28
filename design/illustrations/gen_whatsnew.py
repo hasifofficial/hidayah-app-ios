@@ -205,6 +205,46 @@ def rakaat(t):
     return doc(t, defs, body)
 scenes['rakaat'] = rakaat
 
+# Qada fasting: the bowl of dates, and a phone showing the night-sky card
+# with its waxing crescent above the day beads, some made up.
+def qada(t):
+    pd, pb, (sx, sy, sw, sh) = phone(t, 190, 34, 86, 160, 'q')
+    defs = pd + lg('qnight', '#0D3329', '#13664B', 0, 0, 1, 1) + lg('qmoon', '#FFF0B0', '#F2B437', 0, 0, 1, 1)
+    body = art('Qada', 22, 26, 168) + pb
+    # The night card across the top of the screen.
+    nx, ny, nw, nh = sx + 5, sy + 16, sw - 10, 60
+    body += f'<rect x="{nx}" y="{ny}" width="{nw}" height="{nh}" rx="9" fill="url(#qnight)"/>'
+    for px, py, pr in ((nx + 44, ny + 10, 1.2), (nx + 62, ny + 20, 1), (nx + 54, ny + 46, 1.1), (nx + 70, ny + 8, 0.9)):
+        body += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{pr}" fill="#fff" fill-opacity="0.8"/>'
+    # Crescent from two circles, opening to the upper right like the app's.
+    c1, r1 = (nx + 20, ny + 31), 13
+    c2, r2 = (nx + 27, ny + 25), 11
+    d = math.dist(c1, c2); a = (r1*r1 - r2*r2 + d*d) / (2*d); h = math.sqrt(r1*r1 - a*a)
+    mx, my = c1[0] + a*(c2[0]-c1[0])/d, c1[1] + a*(c2[1]-c1[1])/d
+    p1 = (mx + h*(c2[1]-c1[1])/d, my - h*(c2[0]-c1[0])/d); p2 = (mx - h*(c2[1]-c1[1])/d, my + h*(c2[0]-c1[0])/d)
+    body += f'<circle cx="{c1[0]}" cy="{c1[1]}" r="{r1}" fill="#fff" fill-opacity="0.08"/>'
+    body += f'<path d="M{p1[0]:.2f} {p1[1]:.2f} A{r1} {r1} 0 1 0 {p2[0]:.2f} {p2[1]:.2f} A{r2} {r2} 0 0 1 {p1[0]:.2f} {p1[1]:.2f} Z" fill="url(#qmoon)"/>'
+    # The count: a big "3" as a stroke, with a short label line.
+    tx, ty = nx + 50, ny + 30
+    body += (f'<path d="M{tx-5} {ty-9} Q{tx} {ty-13} {tx+5} {ty-9} Q{tx+8} {ty-5} {tx+1} {ty-2} '
+             f'Q{tx+9} {ty} {tx+5} {ty+6} Q{tx} {ty+10} {tx-5} {ty+6}" stroke="#fff" stroke-width="2.8" '
+             f'fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+    body += f'<rect x="{tx-6}" y="{ty+14}" width="18" height="3" rx="1.5" fill="#FFE18A" fill-opacity="0.8"/>'
+    # Day beads: three made up, two still owed.
+    by = ny + nh + 22
+    for i in range(5):
+        bx = sx + 14 + i * 14
+        if i < 3:
+            body += f'<circle cx="{bx}" cy="{by}" r="5.2" fill="#2FB872"/>'
+            body += f'<path d="M{bx-2.3} {by} l1.6 1.7 l3 -3.3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+        else:
+            body += f'<circle cx="{bx}" cy="{by}" r="4.6" fill="none" stroke="#2FB872" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="2 1.6"/>'
+    body += lines(t, sx + 10, by + 16, (sw - 20, sw - 36), 8)
+    body += lines(t, sx + 10, by + 40, (sw - 28, sw - 44), 8)
+    body += sparkles([(48, 46, 7), (290, 58, 5), (176, 186, 4, '#E6B54A', 0.8)])
+    return doc(t, defs, body)
+scenes['qada'] = qada
+
 # Apple Watch: a watch showing the tracker ring, with Tasbih and Qibla beside it.
 def watch(t):
     defs = lg('wstrap', '#3B4541', '#1C2220') + lg('wcase', '#6A7470', '#232A27', 0, 0, 1, 1)
@@ -227,6 +267,88 @@ def watch(t):
     body += sparkles([(64, 52, 7), (274, 160, 5), (230, 40, 4, '#E6B54A', 0.8)])
     return doc(t, defs, body)
 scenes['watch'] = watch
+
+# Performance and bug fixes: a phone with a speed gauge near full and a list
+# of ticked fixes, a gear on the left, and a lightning bolt and a fixed bug
+# on the right.
+def gear(cx, cy, R, r, teeth, hole, uid):
+    """A cog with a darker copy below it for depth."""
+    defs = lg(f'{uid}g', '#5ADB98', '#128A4E', 0, 0, 1, 1)
+    pts = []
+    for i in range(teeth * 4):
+        a = math.radians(i * 360 / (teeth * 4) - 90)
+        rad = R if i % 4 in (1, 2) else r
+        pts.append(f'{cx + math.cos(a) * rad:.2f} {cy + math.sin(a) * rad:.2f}')
+    path = 'M' + ' L'.join(pts) + ' Z'
+    hole_path = f'M{cx + hole} {cy} A{hole} {hole} 0 1 0 {cx - hole} {cy} A{hole} {hole} 0 1 0 {cx + hole} {cy} Z'
+    body = (f'<g transform="translate(0 5)"><path d="{path} {hole_path}" fill="#0C5C34" fill-rule="evenodd"/></g>'
+            f'<path d="{path} {hole_path}" fill="url(#{uid}g)" fill-rule="evenodd"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{(r + hole) / 2:.1f}" fill="none" stroke="#fff" stroke-opacity="0.25" stroke-width="2"/>'
+            f'<path d="M{cx - r * 0.7:.1f} {cy - r * 0.45:.1f} A{r * 0.85:.1f} {r * 0.85:.1f} 0 0 1 {cx - r * 0.1:.1f} {cy - r * 0.85:.1f}" '
+            f'stroke="#fff" stroke-opacity="0.5" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    return defs, body
+
+def bolt(x, y, s, uid):
+    defs = lg(f'{uid}b', '#FFE68A', '#F2A20F', 0, 0, 1, 1)
+    d = 'M14 0 L0 30 L12 30 L6 54 L28 20 L15 20 L22 0 Z'
+    body = (f'<g transform="translate({x} {y}) scale({s})">'
+            f'<path d="{d}" transform="translate(1.5 3.5)" fill="#B8700A"/>'
+            f'<path d="{d}" fill="url(#{uid}b)" stroke="#FFF6CC" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>'
+            f'<path d="M14 4 L5 25" stroke="#fff" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round"/></g>')
+    return defs, body
+
+def bug(cx, cy, s, uid, ink):
+    """A ladybird-style bug with a check badge: fixed. `ink` colours its
+    head and legs; the spots stay dark on the red shell."""
+    defs = lg(f'{uid}u', '#FF8A78', '#D93A2B', 0, 0, 1, 1)
+    legs = ''.join(f'<path d="M{cx + side * 12 * s:.1f} {cy + dy * s:.1f} l{side * 9 * s:.1f} {ly * s:.1f}" stroke="{ink}" '
+                   f'stroke-width="{2.2 * s:.1f}" stroke-linecap="round"/>'
+                   for side in (-1, 1) for dy, ly in ((-6, -4), (2, 0), (10, 5)))
+    body = (legs +
+            f'<path d="M{cx - 4 * s:.1f} {cy - 20 * s:.1f} q{-3 * s:.1f} {-7 * s:.1f} {-8 * s:.1f} {-9 * s:.1f} M{cx + 4 * s:.1f} {cy - 20 * s:.1f} '
+            f'q{3 * s:.1f} {-7 * s:.1f} {8 * s:.1f} {-9 * s:.1f}" stroke="{ink}" stroke-width="{2 * s:.1f}" fill="none" stroke-linecap="round"/>'
+            f'<circle cx="{cx}" cy="{cy - 16 * s:.1f}" r="{7 * s:.1f}" fill="{ink}"/>'
+            f'<ellipse cx="{cx + 1.5 * s:.1f}" cy="{cy + 4 * s:.1f}" rx="{14 * s:.1f}" ry="{17 * s:.1f}" fill="#9E2418"/>'
+            f'<ellipse cx="{cx}" cy="{cy + 2 * s:.1f}" rx="{14 * s:.1f}" ry="{17 * s:.1f}" fill="url(#{uid}u)"/>'
+            f'<path d="M{cx} {cy - 14 * s:.1f} L{cx} {cy + 19 * s:.1f}" stroke="#7A1C12" stroke-width="{1.6 * s:.1f}"/>'
+            + ''.join(f'<circle cx="{cx + dx * s:.1f}" cy="{cy + dy * s:.1f}" r="{2.8 * s:.1f}" fill="#3A2A28"/>'
+                      for dx, dy in ((-7, -3), (7, -3), (-6, 9), (6, 9)))
+            + f'<ellipse cx="{cx - 6 * s:.1f}" cy="{cy - 6 * s:.1f}" rx="{3 * s:.1f}" ry="{5 * s:.1f}" fill="#fff" fill-opacity="0.45"/>')
+    kd, kb = check_badge(cx + 14 * s, cy + 15 * s, 8 * s, uid)
+    return defs + kd, body + kb
+
+def performance(t):
+    pd, pb, (sx, sy, sw, sh) = phone(t, 112, 14, 96, 186, 'p')
+    defs = pd + lg('parc', '#5ADB98', '#139454', 0, 0, 1, 0)
+    body = pb
+    # Speed gauge: a half ring filled most of the way, with the needle high.
+    gx, gy, gr = sx + sw / 2, sy + 74, 28
+    def at(deg, rad):
+        a = math.radians(deg)
+        return gx + math.cos(a) * rad, gy + math.sin(a) * rad
+    x0, y0 = at(180, gr); x1, y1 = at(360, gr); xe, ye = at(180 + 150, gr)
+    body += f'<path d="M{x0:.2f} {y0:.2f} A{gr} {gr} 0 0 1 {x1:.2f} {y1:.2f}" stroke="{t["line2"]}" stroke-width="8" fill="none" stroke-linecap="round"/>'
+    body += f'<path d="M{x0:.2f} {y0:.2f} A{gr} {gr} 0 0 1 {xe:.2f} {ye:.2f}" stroke="url(#parc)" stroke-width="8" fill="none" stroke-linecap="round"/>'
+    for deg in range(180, 361, 30):
+        ax, ay = at(deg, gr - 9); bx, by = at(deg, gr - 13)
+        body += f'<path d="M{ax:.2f} {ay:.2f} L{bx:.2f} {by:.2f}" stroke="{t["line"]}" stroke-width="1.6" stroke-linecap="round"/>'
+    nx, ny = at(180 + 140, gr - 6)
+    body += f'<path d="M{gx} {gy} L{nx:.2f} {ny:.2f}" stroke="{t["ink"]}" stroke-width="3" stroke-linecap="round"/>'
+    body += f'<circle cx="{gx}" cy="{gy}" r="5" fill="{t["ink"]}"/><circle cx="{gx}" cy="{gy}" r="2" fill="#5ADB98"/>'
+    # Ticked fixes below.
+    for i in range(3):
+        ry = gy + 22 + i * 18
+        body += f'<circle cx="{sx + 15}" cy="{ry}" r="5" fill="#2FB872"/>'
+        body += f'<path d="M{sx + 12.7} {ry} l1.6 1.7 l3 -3.3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+        body += lines(t, sx + 26, ry - 2.5, (sw - 40 - i * 8,), 8)
+    gd, gb = gear(70, 116, 30, 23, 8, 9, 'pg')
+    bd, bb = bolt(222, 40, 1.15, 'pb')
+    ud, ub = bug(254, 146, 1.1, 'pu', '#3A2A28' if t is THEMES['light'] else '#A88A82')
+    defs += gd + bd + ud
+    body += gb + bb + ub
+    body += sparkles([(52, 58, 7), (290, 100, 5), (96, 176, 4, '#E6B54A', 0.8)])
+    return doc(t, defs, body)
+scenes['performance'] = performance
 
 os.makedirs(OUT, exist_ok=True)
 for name, make in scenes.items():
