@@ -19,10 +19,11 @@ enum FeatureFlagKey: String, CaseIterable, Sendable {
     /// json: the surah numbers in Quran Quick Access, in order, such as
     /// `[18, 36, 67]`. `[]` hides the section.
     case quranQuickAccessSurahs
-    /// json: the What's New screen, `{ "version": "2.1", "pages": [ {
+    /// json: the iOS What's New screen, `{ "version": "2.1", "pages": [ {
     /// "image", "title", "description", "position" } ] }`. Replaces the
-    /// bundled pages; `"pages": []` shows no What's New.
-    case whatsNewPagesConfig
+    /// bundled pages; `"pages": []` shows no What's New. Android reads its
+    /// own `androidWhatsNewPagesConfig`, since its versions differ.
+    case iosWhatsNewPagesConfig
 }
 
 /// The remote feature flags, read from the backend on launch and whenever
@@ -115,7 +116,7 @@ final class FeatureFlags {
     /// one, else `bundled` without pages of features that are off. Nil when
     /// no page is left.
     func whatsNew(_ bundled: WhatsNewRelease?) -> WhatsNewRelease? {
-        let release = WhatsNewRelease(config: json(FeatureFlagKey.whatsNewPagesConfig.rawValue))
+        let release = WhatsNewRelease(config: json(FeatureFlagKey.iosWhatsNewPagesConfig.rawValue))
             ?? bundled?.filtered(by: availability)
 
         guard let release, !release.features.isEmpty else { return nil }

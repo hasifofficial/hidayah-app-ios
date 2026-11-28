@@ -181,7 +181,7 @@ final class FeatureFlagsTests: XCTestCase {
     func test_whatsNew_should_useConfig_when_present() async {
         // Arrange
         let service = StubFeatureService(file("""
-            { "key": "whatsNewPagesConfig", "type": "json", "value": {
+            { "key": "iosWhatsNewPagesConfig", "type": "json", "value": {
               "version": "2.1",
               "pages": [ { "image": "WhatsNewQada", "title": "Qada", "description": "Track fasts", "position": 1 } ]
             } }
@@ -195,6 +195,23 @@ final class FeatureFlagsTests: XCTestCase {
         // Assert
         XCTAssertEqual(release?.version, "2.1")
         XCTAssertEqual(release?.features.map(\.titleKey), ["Qada"])
+    }
+
+    func test_whatsNew_should_ignoreAndroidConfig() async {
+        // Arrange
+        let service = StubFeatureService(file("""
+            { "key": "androidWhatsNewPagesConfig", "type": "json", "value": {
+              "version": "3.0",
+              "pages": [ { "image": "WhatsNewQada", "title": "Android", "description": "x" } ]
+            } }
+            """))
+        let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")
+
+        // Act
+        await sut.refresh()
+
+        // Assert
+        XCTAssertEqual(sut.whatsNew(.current), .current)
     }
 
     func test_whatsNew_should_dropBundledPagesOfDisabledFeatures_when_noConfig() async {
@@ -215,7 +232,7 @@ final class FeatureFlagsTests: XCTestCase {
     func test_whatsNew_should_beNil_when_configHasNoPages() async {
         // Arrange
         let service = StubFeatureService(file("""
-            { "key": "whatsNewPagesConfig", "type": "json", "value": { "version": "2.1", "pages": [] } }
+            { "key": "iosWhatsNewPagesConfig", "type": "json", "value": { "version": "2.1", "pages": [] } }
             """))
         let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")
 

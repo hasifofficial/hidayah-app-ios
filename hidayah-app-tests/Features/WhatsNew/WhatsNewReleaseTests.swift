@@ -148,24 +148,4 @@ final class WhatsNewReleaseTests: XCTestCase {
         XCTAssertFalse(first.isUnseen)
         XCTAssertTrue(next.isUnseen)
     }
-
-    func test_initConfig_should_keepOnlyPagesForIOS() throws {
-        // Arrange
-        let value = try config("""
-            { "version": "2.1", "pages": [
-              { "image": "WhatsNewQada", "title": "iOS text", "description": "x", "position": 1, "os": ["ios"] },
-              { "image": "WhatsNewQada", "title": "Android text", "description": "x", "position": 1, "os": ["android"] },
-              { "image": "WhatsNewQibla", "title": "Both", "description": "x", "position": 2, "os": ["android", "iOS"] },
-              { "image": "WhatsNewMushaf", "title": "Everywhere", "description": "x", "position": 3 },
-              { "image": "WhatsNewTasbih", "title": "Single string", "description": "x", "position": 4, "os": "ios" },
-              { "image": "WhatsNewRakaat", "title": "Bad os", "description": "x", "position": 5, "os": 1 }
-            ] }
-            """)
-
-        // Act
-        let release = try XCTUnwrap(WhatsNewRelease(config: value))
-
-        // Assert
-        XCTAssertEqual(release.features.map(\.titleKey), ["iOS text", "Both", "Everywhere", "Single string"])
-    }
 }

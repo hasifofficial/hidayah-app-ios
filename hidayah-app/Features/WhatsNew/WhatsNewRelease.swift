@@ -109,18 +109,15 @@ struct WhatsNewRelease: Equatable {
 }
 
 extension WhatsNewRelease {
-    /// The release described by the `whatsNewPagesConfig` feature flag:
+    /// The release described by the `iosWhatsNewPagesConfig` feature flag:
     ///
     ///     { "version": "2.1",
     ///       "pages": [ { "image": "WhatsNewQada", "title": "…",
-    ///                    "description": "…", "position": 1,
-    ///                    "os": ["ios"] } ] }
+    ///                    "description": "…", "position": 1 } ] }
     ///
     /// Nil when the flag is missing, isn't an object, or has no `version`,
     /// so the bundled release is used. Pages are sorted by `position`
-    /// (pages without one go last, in file order). `os` (an array, or one
-    /// string) limits a page to those platforms; without it the page shows
-    /// everywhere. A page is also skipped when
+    /// (pages without one go last, in file order). A page is skipped when
     /// it is missing its image, title or description, or when its image
     /// isn't in this build's asset catalog (one added in a later version).
     init?(
@@ -138,8 +135,7 @@ extension WhatsNewRelease {
             guard case .object(let page) = item,
                   case .string(let image)? = page["image"], hasImage(image),
                   case .string(let title)? = page["title"], !title.isEmpty,
-                  case .string(let description)? = page["description"],
-                  Self.isForThisPlatform(page["os"]) else {
+                  case .string(let description)? = page["description"] else {
                 return nil
             }
 
@@ -154,23 +150,5 @@ extension WhatsNewRelease {
             version: version,
             features: pages.sorted { ($0.0, $0.1) < ($1.0, $1.1) }.map(\.2)
         )
-    }
-
-    /// Whether a page's `os` value includes iOS. Missing means every
-    /// platform; a value that isn't a string or list of strings matches none.
-    private static func isForThisPlatform(_ os: JSONValue?) -> Bool {
-        switch os {
-        case nil, .null?:
-            return true
-        case .string(let name)?:
-            return name.lowercased() == "ios"
-        case .array(let names)?:
-            return names.contains { name in
-                if case .string(let name) = name { return name.lowercased() == "ios" }
-                return false
-            }
-        default:
-            return false
-        }
     }
 }
