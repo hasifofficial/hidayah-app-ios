@@ -65,6 +65,11 @@ struct WhatsNewRelease: Equatable {
                 bodyKey: "whats_new_rakaat_body"
             ),
             WhatsNewFeature(
+                illustration: "WhatsNewQada",
+                titleKey: "whats_new_qada_title",
+                bodyKey: "whats_new_qada_body"
+            ),
+            WhatsNewFeature(
                 illustration: "WhatsNewWatch",
                 titleKey: "whats_new_watch_title",
                 bodyKey: "whats_new_watch_body"

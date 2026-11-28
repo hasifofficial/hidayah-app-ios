@@ -205,6 +205,46 @@ def rakaat(t):
     return doc(t, defs, body)
 scenes['rakaat'] = rakaat
 
+# Qada fasting: the bowl of dates, and a phone showing the night-sky card
+# with its waxing crescent above the day beads, some made up.
+def qada(t):
+    pd, pb, (sx, sy, sw, sh) = phone(t, 190, 34, 86, 160, 'q')
+    defs = pd + lg('qnight', '#0D3329', '#13664B', 0, 0, 1, 1) + lg('qmoon', '#FFF0B0', '#F2B437', 0, 0, 1, 1)
+    body = art('Qada', 22, 26, 168) + pb
+    # The night card across the top of the screen.
+    nx, ny, nw, nh = sx + 5, sy + 16, sw - 10, 60
+    body += f'<rect x="{nx}" y="{ny}" width="{nw}" height="{nh}" rx="9" fill="url(#qnight)"/>'
+    for px, py, pr in ((nx + 44, ny + 10, 1.2), (nx + 62, ny + 20, 1), (nx + 54, ny + 46, 1.1), (nx + 70, ny + 8, 0.9)):
+        body += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{pr}" fill="#fff" fill-opacity="0.8"/>'
+    # Crescent from two circles, opening to the upper right like the app's.
+    c1, r1 = (nx + 20, ny + 31), 13
+    c2, r2 = (nx + 27, ny + 25), 11
+    d = math.dist(c1, c2); a = (r1*r1 - r2*r2 + d*d) / (2*d); h = math.sqrt(r1*r1 - a*a)
+    mx, my = c1[0] + a*(c2[0]-c1[0])/d, c1[1] + a*(c2[1]-c1[1])/d
+    p1 = (mx + h*(c2[1]-c1[1])/d, my - h*(c2[0]-c1[0])/d); p2 = (mx - h*(c2[1]-c1[1])/d, my + h*(c2[0]-c1[0])/d)
+    body += f'<circle cx="{c1[0]}" cy="{c1[1]}" r="{r1}" fill="#fff" fill-opacity="0.08"/>'
+    body += f'<path d="M{p1[0]:.2f} {p1[1]:.2f} A{r1} {r1} 0 1 0 {p2[0]:.2f} {p2[1]:.2f} A{r2} {r2} 0 0 1 {p1[0]:.2f} {p1[1]:.2f} Z" fill="url(#qmoon)"/>'
+    # The count: a big "3" as a stroke, with a short label line.
+    tx, ty = nx + 50, ny + 30
+    body += (f'<path d="M{tx-5} {ty-9} Q{tx} {ty-13} {tx+5} {ty-9} Q{tx+8} {ty-5} {tx+1} {ty-2} '
+             f'Q{tx+9} {ty} {tx+5} {ty+6} Q{tx} {ty+10} {tx-5} {ty+6}" stroke="#fff" stroke-width="2.8" '
+             f'fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+    body += f'<rect x="{tx-6}" y="{ty+14}" width="18" height="3" rx="1.5" fill="#FFE18A" fill-opacity="0.8"/>'
+    # Day beads: three made up, two still owed.
+    by = ny + nh + 22
+    for i in range(5):
+        bx = sx + 14 + i * 14
+        if i < 3:
+            body += f'<circle cx="{bx}" cy="{by}" r="5.2" fill="#2FB872"/>'
+            body += f'<path d="M{bx-2.3} {by} l1.6 1.7 l3 -3.3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+        else:
+            body += f'<circle cx="{bx}" cy="{by}" r="4.6" fill="none" stroke="#2FB872" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="2 1.6"/>'
+    body += lines(t, sx + 10, by + 16, (sw - 20, sw - 36), 8)
+    body += lines(t, sx + 10, by + 40, (sw - 28, sw - 44), 8)
+    body += sparkles([(48, 46, 7), (290, 58, 5), (176, 186, 4, '#E6B54A', 0.8)])
+    return doc(t, defs, body)
+scenes['qada'] = qada
+
 # Apple Watch: a watch showing the tracker ring, with Tasbih and Qibla beside it.
 def watch(t):
     defs = lg('wstrap', '#3B4541', '#1C2220') + lg('wcase', '#6A7470', '#232A27', 0, 0, 1, 1)
