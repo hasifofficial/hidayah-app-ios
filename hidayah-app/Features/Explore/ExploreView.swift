@@ -11,10 +11,12 @@ struct ExploreView: View {
     var onOpenSettings: (() -> Void)? = nil
     let onOpen: (AppFeature) -> Void
 
+    @Environment(\.featureAvailability) private var availability
+
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                ForEach(Array(AppFeature.allCases.enumerated()), id: \.element.id) { index, feature in
+                ForEach(Array(availability.exploreFeatures.enumerated()), id: \.element.id) { index, feature in
                     FeatureCard(
                         icon: feature.icon,
                         assetIcon: feature.assetIcon,

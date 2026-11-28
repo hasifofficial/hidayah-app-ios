@@ -116,10 +116,11 @@ final class StorageTests: XCTestCase {
         let rawValues = keys.map(\.rawValue)
 
         // Assert
-        XCTAssertEqual(keys.count, 19)
+        XCTAssertEqual(keys.count, 20)
         XCTAssertTrue(rawValues.contains("rakaatLastPrayer"))
         XCTAssertTrue(rawValues.contains("mushafScrollsVertically"))
         XCTAssertTrue(rawValues.contains("widgetContext"))
         XCTAssertTrue(rawValues.contains("hasMigratedToSwiftData"))
+        XCTAssertTrue(rawValues.contains("featureFlagConfig"))
     }
 }

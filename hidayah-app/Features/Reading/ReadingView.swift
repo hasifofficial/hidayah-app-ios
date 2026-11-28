@@ -12,26 +12,32 @@ struct ReadingView: View {
     let onOpenMathurat: () -> Void
     let onOpenSettings: () -> Void
 
+    @Environment(\.featureAvailability) private var availability
+
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                FeatureCard(
-                    icon: "book.fill",
-                    illustration: AppFeature.quran.illustration,
-                    title: NSLocalizedString("surah_list_header_title", comment: ""),
-                    subtitle: NSLocalizedString("reading_quran_subtitle", comment: ""),
-                    action: onOpenQuran
-                )
-                .loadAnimation(offset: 12)
+                if availability.isEnabled(.quran) {
+                    FeatureCard(
+                        icon: "book.fill",
+                        illustration: AppFeature.quran.illustration,
+                        title: NSLocalizedString("surah_list_header_title", comment: ""),
+                        subtitle: NSLocalizedString("reading_quran_subtitle", comment: ""),
+                        action: onOpenQuran
+                    )
+                    .loadAnimation(offset: 12)
+                }
 
-                FeatureCard(
-                    icon: "sun.horizon.fill",
-                    illustration: AppFeature.mathurat.illustration,
-                    title: NSLocalizedString("mathurat_header_title", comment: ""),
-                    subtitle: NSLocalizedString("reading_mathurat_subtitle", comment: ""),
-                    action: onOpenMathurat
-                )
-                .loadAnimation(delay: 0.05, offset: 12)
+                if availability.isEnabled(.mathurat) {
+                    FeatureCard(
+                        icon: "sun.horizon.fill",
+                        illustration: AppFeature.mathurat.illustration,
+                        title: NSLocalizedString("mathurat_header_title", comment: ""),
+                        subtitle: NSLocalizedString("reading_mathurat_subtitle", comment: ""),
+                        action: onOpenMathurat
+                    )
+                    .loadAnimation(delay: 0.05, offset: 12)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)

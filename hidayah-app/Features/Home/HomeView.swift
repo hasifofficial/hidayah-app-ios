@@ -28,6 +28,8 @@ struct HomeView: View {
     var onOpenQada: () -> Void = {}
 
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.featureAvailability) private var availability
+    @Environment(\.quickAccessSurahNumbers) private var quickAccessSurahNumbers
     @State private var today = Date()
     /// The user's chosen shortcuts, watched so Home updates as soon as
     /// they change in Settings.
@@ -49,14 +51,18 @@ struct HomeView: View {
                     .padding(.bottom, 10)
                     .loadAnimation(delay: 0.04, offset: 12)
 
-                todaySection
-                    .loadAnimation(delay: 0.08, offset: 12)
+                if showsTracker || showsQada {
+                    todaySection
+                        .loadAnimation(delay: 0.08, offset: 12)
+                }
 
-                quickAccess
-                    .loadAnimation(delay: 0.12, offset: 12)
+                if availability.isEnabled(.quran) {
+                    quickAccess
+                        .loadAnimation(delay: 0.12, offset: 12)
 
-                bookmarksSection
-                    .loadAnimation(delay: 0.16, offset: 12)
+                    bookmarksSection
+                        .loadAnimation(delay: 0.16, offset: 12)
+                }
             }
             .padding(.top, 4)
             .padding(.bottom, 100)
@@ -147,7 +153,7 @@ struct HomeView: View {
 
     private var exploreShortcuts: some View {
         HomeShortcutRow(
-            features: HomeShortcuts.decode(shortcutsSetting),
+            features: HomeShortcuts.decode(shortcutsSetting).filter(availability.isEnabled),
             onOpen: onOpenFeature,
             onOpenAll: onOpenExplore
         )
@@ -160,9 +166,11 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionHeader(NSLocalizedString("home_today_title", comment: ""))
 
-            trackerCard
+            if showsTracker {
+                trackerCard
+            }
 
-            if let qadaManager, qadaManager.ledger.totalRemaining > 0 {
+            if showsQada, let qadaManager {
                 HomeQadaCard(
                     ledger: qadaManager.ledger,
                     daysUntilRamadan: qadaManager.daysUntilNextRamadan,
@@ -172,6 +180,16 @@ struct HomeView: View {
             }
         }
         .readableColumn()
+    }
+
+    private var showsTracker: Bool {
+        availability.isEnabled(.tracker)
+    }
+
+    /// The Qada card shows while fasts are still owed.
+    private var showsQada: Bool {
+        guard availability.isEnabled(.qada), let qadaManager else { return false }
+        return qadaManager.ledger.totalRemaining > 0
     }
 
     private var trackerCard: some View {
@@ -306,7 +324,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private var quickAccess: some View {
-        let surahs = quranViewModel.surahs.quickAccessSurahs
+        let surahs = quranViewModel.surahs.quickAccessSurahs(quickAccessSurahNumbers)
 
         if !surahs.isEmpty {
             VStack(alignment: .leading, spacing: 10) {

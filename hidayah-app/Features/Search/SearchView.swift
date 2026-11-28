@@ -10,6 +10,8 @@ import SwiftUI
 struct SearchView: View {
     let viewModel: SearchViewModel
 
+    @Environment(\.featureAvailability) private var availability
+
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.surahList.isEmpty {
@@ -26,15 +28,15 @@ struct SearchView: View {
                 in: .whitespacesAndNewlines
             ).isEmpty {
                 emptyState
-            } else if viewModel.filteredSurahList.isEmpty
-                        && viewModel.filteredBookmarkedSurahs.isEmpty
-                        && viewModel.filteredMathurat.isEmpty {
+            } else if surahResults.isEmpty
+                        && bookmarkResults.isEmpty
+                        && mathuratResults.isEmpty {
                 emptyState
             } else {
                 List {
-                    if !viewModel.filteredBookmarkedSurahs.isEmpty {
+                    if !bookmarkResults.isEmpty {
                         Section {
-                            ForEach(viewModel.filteredBookmarkedSurahs) { item in
+                            ForEach(bookmarkResults) { item in
                                 Button {
                                     viewModel.onSelectBookmark?(item)
                                 } label: {
@@ -61,9 +63,9 @@ struct SearchView: View {
                         }
                     }
 
-                    if !viewModel.filteredSurahList.isEmpty {
+                    if !surahResults.isEmpty {
                         Section {
-                            ForEach(viewModel.filteredSurahList, id: \.number) { surah in
+                            ForEach(surahResults, id: \.number) { surah in
                                 Button {
                                     viewModel.onSelectSurah?(surah)
                                 } label: {
@@ -84,9 +86,9 @@ struct SearchView: View {
                         }
                     }
 
-                    if !viewModel.filteredMathurat.isEmpty {
+                    if !mathuratResults.isEmpty {
                         Section {
-                            ForEach(viewModel.filteredMathurat) { entry in
+                            ForEach(mathuratResults) { entry in
                                 Button {
                                     viewModel.onSelectMathurat?(entry)
                                 } label: {
@@ -110,6 +112,20 @@ struct SearchView: View {
                 .listStyle(.plain)
             }
         }
+    }
+
+    // Results only from features the feature flags leave on.
+
+    private var surahResults: [SurahListResponse] {
+        availability.isEnabled(.quran) ? viewModel.filteredSurahList : []
+    }
+
+    private var bookmarkResults: [SearchBookmark] {
+        availability.isEnabled(.quran) ? viewModel.filteredBookmarkedSurahs : []
+    }
+
+    private var mathuratResults: [MathuratEntry] {
+        availability.isEnabled(.mathurat) ? viewModel.filteredMathurat : []
     }
 
     private var emptyState: some View {

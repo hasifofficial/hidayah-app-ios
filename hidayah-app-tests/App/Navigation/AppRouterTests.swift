@@ -226,4 +226,49 @@ final class AppRouterTests: XCTestCase {
         // Assert
         XCTAssertEqual(count, 3)
     }
+
+    // MARK: Feature flags
+
+    func test_apply_should_closeScreensOfDisabledFeature() {
+        // Arrange
+        sut.selectTab(.home)
+        sut.homePath = [.explore, .qadaFasting]
+        sut.savedReadingPath = [.quranList]
+
+        // Act
+        sut.apply(FeatureAvailability(disabled: [.qada]))
+
+        // Assert
+        XCTAssertEqual(sut.homePath, [.explore])
+        XCTAssertEqual(sut.savedReadingPath, [.quranList])
+    }
+
+    func test_apply_should_leaveHiddenTabForHome() {
+        // Arrange
+        sut.selectTab(.tracker)
+        sut.trackerPath = [.trackerCalendar]
+
+        // Act
+        sut.apply(FeatureAvailability(disabled: [.tracker]))
+
+        // Assert
+        XCTAssertEqual(sut.selectedTab, .home)
+        XCTAssertTrue(sut.trackerPath.isEmpty)
+        XCTAssertTrue(sut.savedTrackerPath.isEmpty)
+    }
+
+    func test_open_should_doNothing_when_featureDisabled() {
+        // Arrange
+        sut.selectTab(.home)
+        sut.apply(FeatureAvailability(disabled: [.qibla, .tracker]))
+
+        // Act
+        sut.open(.qibla)
+        sut.open(.tracker)
+
+        // Assert
+        XCTAssertEqual(sut.selectedTab, .home)
+        XCTAssertTrue(sut.homePath.isEmpty)
+    }
+
 }

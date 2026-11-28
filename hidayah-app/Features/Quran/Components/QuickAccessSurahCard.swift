@@ -8,9 +8,6 @@ import SwiftUI
 /// A compact surah card, shown in the Quick Access rows of the Quran list
 /// and Home, and for bookmarks on Home (with the verse as `detail`).
 struct QuickAccessSurahCard: View {
-    /// Surahs offered for quick access, in display order.
-    static let surahNumbers = [18, 32, 36, 56, 67]
-
     let surah: SurahListResponse
     /// An extra line under the name, such as the bookmarked verse.
     var detail: String? = nil
@@ -90,10 +87,39 @@ struct QuickAccessSurahCard: View {
     }
 }
 
+/// Which surahs Quran Quick Access offers, set by the
+/// `quranQuickAccessSurahs` feature flag.
+enum QuickAccessSurahs {
+    /// Used when the flag is missing or isn't a list of numbers.
+    static let defaultNumbers = [18, 32, 36, 56, 67]
+
+    /// The surah numbers in `value`, in order. Numbers outside 1...114,
+    /// repeats and anything that isn't a whole number are skipped. An empty
+    /// list stays empty, which hides Quick Access.
+    static func numbers(from value: JSONValue?) -> [Int] {
+        guard case .array(let items) = value else { return defaultNumbers }
+
+        var numbers: [Int] = []
+        for item in items {
+            guard case .number(let raw) = item,
+                  let number = Int(exactly: raw),
+                  (1...114).contains(number),
+                  !numbers.contains(number) else { continue }
+            numbers.append(number)
+        }
+        return numbers
+    }
+}
+
+extension EnvironmentValues {
+    /// The surahs Quran Quick Access shows, in order, from the feature flags.
+    @Entry var quickAccessSurahNumbers: [Int] = QuickAccessSurahs.defaultNumbers
+}
+
 extension Array where Element == SurahListResponse {
-    /// The quick access surahs found in this list, in display order.
-    var quickAccessSurahs: [SurahListResponse] {
-        QuickAccessSurahCard.surahNumbers.compactMap { number in
+    /// The surahs from `numbers` found in this list, in that order.
+    func quickAccessSurahs(_ numbers: [Int]) -> [SurahListResponse] {
+        numbers.compactMap { number in
             first { $0.number == number }
         }
     }

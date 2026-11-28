@@ -72,6 +72,7 @@ enum AppTab: Int, Hashable, Identifiable, CaseIterable {
 struct RootView: View {
     private let surahService: SurahService
     private let taskManager: TaskManager
+    private let featureFlags: FeatureFlags
 
     @Bindable private var router: AppRouter
 
@@ -92,8 +93,8 @@ struct RootView: View {
     @State private var qadaViewModel: QadaFastingViewModel
 
     /// The release whose What's New screen shows on launch until seen;
-    /// nil never shows it.
-    private let whatsNewRelease: WhatsNewRelease?
+    /// nil never shows it. The feature flags can hide it or some pages.
+    private let bundledWhatsNewRelease: WhatsNewRelease?
 
     init(
         surahService: SurahService,
@@ -103,16 +104,18 @@ struct RootView: View {
         reflectionGenerator: any TrackerReflectionGenerating = TrackerReflection.makeDefault(),
         whatsNewRelease: WhatsNewRelease? = .current,
         qiblaSensor: QiblaSensing? = nil,
-        qadaManager: QadaFastingManager = .shared
+        qadaManager: QadaFastingManager = .shared,
+        featureFlags: FeatureFlags = .shared
     ) {
         self.surahService = surahService
+        self.featureFlags = featureFlags
         _qadaViewModel = State(initialValue: QadaFastingViewModel(manager: qadaManager))
         _qiblaViewModel = State(
             initialValue: QiblaViewModel(sensor: qiblaSensor ?? CoreLocationQiblaSensor())
         )
         self.taskManager = taskManager
         self.router = router
-        self.whatsNewRelease = whatsNewRelease
+        self.bundledWhatsNewRelease = whatsNewRelease
 
         let quranViewModel = SurahListViewModel(
             surahService: surahService
@@ -208,6 +211,9 @@ struct RootView: View {
             }
         }
         .task {
+            // Waits for the flags download so a release turned off in the
+            // config never flashes up; offline it shows after the timeout.
+            await featureFlags.refresh()
             if whatsNewRelease?.isUnseen == true {
                 router.whatsNewPresented = true
             }
@@ -227,6 +233,24 @@ struct RootView: View {
                 router.errorMessage = nil
             }
         }
+        .onChange(of: availability, initial: true) { _, availability in
+            router.apply(availability)
+        }
+        // Last, so every screen and sheet above can hide features that are
+        // turned off.
+        .environment(\.featureAvailability, availability)
+        .environment(\.quickAccessSurahNumbers, featureFlags.quickAccessSurahNumbers)
+        .environment(\.whatsNewRelease, featureFlags.whatsNew(.current))
+    }
+
+    /// What's New as the feature flags allow it.
+    private var whatsNewRelease: WhatsNewRelease? {
+        featureFlags.whatsNew(bundledWhatsNewRelease)
+    }
+
+    /// The features the remote feature flags leave on.
+    private var availability: FeatureAvailability {
+        featureFlags.availability
     }
 
     private var hasPushedNavigation: Bool {
@@ -243,7 +267,7 @@ struct RootView: View {
     private var splitView: some View {
         NavigationSplitView {
             List(selection: selectedTabBinding) {
-                ForEach(AppTab.allCases) { tab in
+                ForEach(availability.visibleTabs) { tab in
                     Label {
                         Text(tab.title)
                     } icon: {
@@ -329,25 +353,31 @@ struct RootView: View {
                 }
                 .tag(AppTab.home)
 
-            readingTab
-                .tabItem {
-                    tabLabel(.reading)
-                }
-                .tag(AppTab.reading)
+            if availability.isVisible(.reading) {
+                readingTab
+                    .tabItem {
+                        tabLabel(.reading)
+                    }
+                    .tag(AppTab.reading)
+            }
 
-            trackerTab
-                .tabItem {
-                    tabLabel(.tracker)
-                }
-                .tag(AppTab.tracker)
+            if availability.isVisible(.tracker) {
+                trackerTab
+                    .tabItem {
+                        tabLabel(.tracker)
+                    }
+                    .tag(AppTab.tracker)
+            }
 
-            searchTab
-                .tabItem {
-                    tabLabel(.search)
-                }
-                .tag(AppTab.search)
+            if availability.isVisible(.search) {
+                searchTab
+                    .tabItem {
+                        tabLabel(.search)
+                    }
+                    .tag(AppTab.search)
+            }
         }
-        .background(TabBarIconConfigurator())
+        .background(TabBarIconConfigurator(tabs: availability.visibleTabs))
     }
 
     private func tabLabel(_ tab: AppTab) -> some View {
@@ -589,7 +619,7 @@ struct RootView: View {
         case .rakaat:
             RakaatView(
                 viewModel: rakaatViewModel,
-                onOpenTasbih: { router.open(.tasbih) },
+                onOpenTasbih: availability.isEnabled(.tasbih) ? { router.open(.tasbih) } : nil,
                 onOpenSettings: { router.settingsPresented = true }
             )
         case .qadaFasting:
@@ -657,6 +687,7 @@ private struct SettingsSheet: View {
     @Binding var rakaatFocusMode: Bool
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.featureAvailability) private var availability
     @State private var path: [SettingsRoute] = []
     @State private var viewModel: SettingsViewModel
     @State private var errorMessage: String?
@@ -710,7 +741,9 @@ private struct SettingsSheet: View {
             .navigationDestination(for: SettingsRoute.self) { route in
                 switch route {
                 case .homeShortcuts:
-                    HomeShortcutsView()
+                    HomeShortcutsView(
+                        viewModel: HomeShortcutsViewModel(availability: availability)
+                    )
                 case .trackerSettings:
                     TrackerSettingsView(
                         onManageCategories: {
@@ -779,6 +812,9 @@ private struct SettingsSheet: View {
 }
 
 private struct TabBarIconConfigurator: UIViewRepresentable {
+    /// The tabs shown, in tab bar order.
+    let tabs: [AppTab]
+
     func makeUIView(context: Context) -> UIView {
         let view = UIView(frame: .zero)
         view.backgroundColor = .clear
@@ -811,11 +847,11 @@ private struct TabBarIconConfigurator: UIViewRepresentable {
                 in: rootViewController
               ),
               let items = tabBarController.tabBar.items,
-              items.count == AppTab.allCases.count else {
+              items.count == tabs.count else {
             return
         }
 
-        for (tab, item) in zip(AppTab.allCases, items) {
+        for (tab, item) in zip(tabs, items) {
             let image = UIImage(systemName: tab.icon)
             let selectedImage = UIImage(systemName: tab.selectedIcon)
             item.image = image?.withRenderingMode(.alwaysTemplate)
