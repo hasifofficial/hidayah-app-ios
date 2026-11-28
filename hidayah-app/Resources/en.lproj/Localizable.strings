@@ -286,7 +286,6 @@
 
 "setting_manage_category_section_title" = "Custom Categories";
 
-"tasbih_header_title" = "Tasbih";
 "tasbih_free_count" = "Free count";
 "tasbih_free_count_active" = "Free count active";
 "tasbih_count_of_format" = "of %d";
@@ -304,12 +303,10 @@
 
 "common_ok" = "OK";
 "common_delete" = "Delete";
-"common_shared_from_hidayah" = "Shared from Hidayah App";
 "quran_font_size_value_format" = "%d pt";
 "quran_revelation_makkan" = "Makkiyah";
 "quran_revelation_madani" = "Madaniyah";
 "quran_language_unknown" = "Unknown";
-"quran_reading_preview_translation" = "In the name of Allah, the Entirely Merciful, the Especially Merciful.";
 "default_category_morning" = "Upon Waking Up";
 "default_category_tahajjud" = "Tahajjud Companions";
 "default_category_fajr" = "Fajr (Dawn Prayer)";
@@ -401,7 +398,6 @@
 "reading_quran_subtitle" = "The Holy Quran";
 "reading_mathurat_subtitle" = "Morning and evening dhikr and wird.";
 
-"mathurat_tab_title" = "Mathurat";
 "mathurat_header_title" = "Al-Mathurat";
 "mathurat_time_morning" = "Morning";
 "mathurat_time_evening" = "Evening";
@@ -501,7 +497,6 @@
 "qada_header_title" = "Qada Fasting";
 "qada_empty_title" = "Track the fasts you owe";
 "qada_empty_message" = "Add each Ramadan you missed days in and how many, then log every Qada fast as you keep it.";
-"qada_summary_title" = "Qada fasts";
 "qada_summary_made_up" = "%1$d of %2$d made up";
 "qada_days_left" = "days left";
 "qada_day_left" = "day left";

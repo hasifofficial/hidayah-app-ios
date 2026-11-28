@@ -26,11 +26,6 @@ struct SettingsView: View {
     @State private var showingQuranReadingSettings = false
     @State private var showingWhatsNew = false
 
-    @AppStorage(
-        Storage.StorageKey.quranArabicFontSize.rawValue,
-        store: Storage.userDefaults
-    ) private var arabicFontSize = 22.0
-
     var body: some View {
         List {
             SettingsSectionHeader(

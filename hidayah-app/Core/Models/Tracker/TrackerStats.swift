@@ -96,16 +96,7 @@ struct TrackerStats {
     }
 
     func progress(for badge: TrackerBadge) -> Double {
-        let current: Int
-        switch badge {
-        case .firstStep, .century, .devoted:
-            current = totalCompletedTasks
-        case .streak3, .streak7, .streak30:
-            current = longestStreak
-        case .perfectDay, .perfectTen:
-            current = perfectDays
-        }
-        return min(1, Double(current) / Double(max(badge.target, 1)))
+        min(1, Double(badgeCurrentValue(badge)) / Double(max(badge.target, 1)))
     }
 
     func badgeCurrentValue(_ badge: TrackerBadge) -> Int {
