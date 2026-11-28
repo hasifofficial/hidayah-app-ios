@@ -113,11 +113,10 @@ final class FeatureFlags {
     }
 
     /// The What's New screen to show: the one in the config when it has
-    /// one, else `bundled` without pages of features that are off. Nil when
-    /// no page is left.
-    func whatsNew(_ bundled: WhatsNewRelease?) -> WhatsNewRelease? {
+    /// one, else `fallback`. Nil when it has no pages.
+    func whatsNew(_ fallback: WhatsNewRelease?) -> WhatsNewRelease? {
         let release = WhatsNewRelease(config: json(FeatureFlagKey.iosWhatsNewPagesConfig.rawValue))
-            ?? bundled?.filtered(by: availability)
+            ?? fallback
 
         guard let release, !release.features.isEmpty else { return nil }
         return release

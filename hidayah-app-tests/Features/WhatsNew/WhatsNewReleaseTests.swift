@@ -72,19 +72,33 @@ final class WhatsNewReleaseTests: XCTestCase {
         try JSONDecoder().decode(JSONValue.self, from: Data(json.utf8))
     }
 
-    func test_filtered_should_dropPagesOfDisabledFeatures() {
-        // Arrange
-        let availability = FeatureAvailability(disabled: [.qada, .quran])
-
-        // Act
-        let filtered = WhatsNewRelease.current.filtered(by: availability)
+    func test_current_should_beOnePerformancePage_forThisAppVersion() {
+        // Arrange & Act
+        let release = WhatsNewRelease.current
 
         // Assert
-        let illustrations = filtered.features.map(\.illustration)
-        XCTAssertEqual(filtered.features.count, 8)
-        XCTAssertFalse(illustrations.contains("WhatsNewQada"))
-        XCTAssertFalse(illustrations.contains("WhatsNewMushaf"))
-        XCTAssertTrue(illustrations.contains("WhatsNewWatch"))
+        XCTAssertEqual(release.version, AppVersion.current)
+        XCTAssertEqual(release.features.map(\.illustration), ["WhatsNewPerformance"])
+        XCTAssertEqual(
+            NSLocalizedString(release.features[0].titleKey, comment: ""),
+            "Faster and More Reliable"
+        )
+    }
+
+    func test_initConfig_should_beNil_when_noPageCanShow() throws {
+        // Arrange
+        let value = try config("""
+            { "version": "2.1", "pages": [
+              { "image": "WhatsNewMisspelt", "title": "Bad image", "description": "x" },
+              { "image": "WhatsNewQada", "description": "No title" }
+            ] }
+            """)
+
+        // Act
+        let release = WhatsNewRelease(config: value)
+
+        // Assert
+        XCTAssertNil(release)
     }
 
     func test_initConfig_should_readVersionAndPagesSortedByPosition() throws {

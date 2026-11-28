@@ -214,10 +214,13 @@ final class FeatureFlagsTests: XCTestCase {
         XCTAssertEqual(sut.whatsNew(.current), .current)
     }
 
-    func test_whatsNew_should_dropBundledPagesOfDisabledFeatures_when_noConfig() async {
+    func test_whatsNew_should_useFallback_when_configPagesAllInvalid() async {
         // Arrange
         let service = StubFeatureService(file("""
-            { "key": "isQadaFastingEnabled", "type": "bool", "value": false }
+            { "key": "iosWhatsNewPagesConfig", "type": "json", "value": {
+              "version": "2.1",
+              "pages": [ { "image": "WhatsNewMisspelt", "title": "x", "description": "x" } ]
+            } }
             """))
         let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")
 
@@ -225,8 +228,7 @@ final class FeatureFlagsTests: XCTestCase {
         await sut.refresh()
 
         // Assert
-        XCTAssertEqual(sut.whatsNew(.current)?.version, "2.0")
-        XCTAssertEqual(sut.whatsNew(.current)?.features.count, 9)
+        XCTAssertEqual(sut.whatsNew(.current), .current)
     }
 
     func test_whatsNew_should_beNil_when_configHasNoPages() async {

@@ -77,10 +77,10 @@ final class SettingsViewTests: ViewsTestCase {
 
         // Act
         host.tap("What’s New")
-        host.pump(until: { host.contains("A Fresh New Look") })
+        host.pump(until: { host.contains("Faster and More Reliable") })
 
         // Assert
-        XCTAssertTrue(host.contains("A Fresh New Look"))
+        XCTAssertTrue(host.contains("Faster and More Reliable"))
         XCTAssertTrue(host.contains("Feature 1 of \(WhatsNewRelease.current.features.count)"))
     }
 

@@ -15,9 +15,6 @@ struct WhatsNewFeature: Identifiable, Equatable {
     let titleKey: String
     /// A localization key, or the text itself for pages from the config.
     let bodyKey: String
-    /// The main feature the page shows. The page hides while that feature
-    /// is turned off.
-    var feature: AppFeature? = nil
 
     var id: String { illustration + "|" + titleKey }
 }
@@ -27,74 +24,18 @@ struct WhatsNewRelease: Equatable {
     let version: String
     let features: [WhatsNewFeature]
 
-    static let current = WhatsNewRelease(
-        version: "2.0",
-        features: [
-            WhatsNewFeature(
-                illustration: "WhatsNewRefresh",
-                titleKey: "whats_new_refresh_title",
-                bodyKey: "whats_new_refresh_body"
-            ),
-            WhatsNewFeature(
-                illustration: "WhatsNewMushaf",
-                titleKey: "whats_new_mushaf_title",
-                bodyKey: "whats_new_mushaf_body",
-                feature: .quran
-            ),
-            WhatsNewFeature(
-                illustration: "WhatsNewMathurat",
-                titleKey: "whats_new_mathurat_title",
-                bodyKey: "whats_new_mathurat_body",
-                feature: .mathurat
-            ),
-            WhatsNewFeature(
-                illustration: "WhatsNewTasbih",
-                titleKey: "whats_new_tasbih_title",
-                bodyKey: "whats_new_tasbih_body",
-                feature: .tasbih
-            ),
-            WhatsNewFeature(
-                illustration: "WhatsNewTracker",
-                titleKey: "whats_new_tracker_title",
-                bodyKey: "whats_new_tracker_body",
-                feature: .tracker
-            ),
-            WhatsNewFeature(
-                illustration: "WhatsNewWidgets",
-                titleKey: "whats_new_widgets_title",
-                bodyKey: "whats_new_widgets_body"
-            ),
-            WhatsNewFeature(
-                illustration: "WhatsNewQibla",
-                titleKey: "whats_new_qibla_title",
-                bodyKey: "whats_new_qibla_body",
-                feature: .qibla
-            ),
-            WhatsNewFeature(
-                illustration: "WhatsNewRakaat",
-                titleKey: "whats_new_rakaat_title",
-                bodyKey: "whats_new_rakaat_body",
-                feature: .rakaat
-            ),
-            WhatsNewFeature(
-                illustration: "WhatsNewQada",
-                titleKey: "whats_new_qada_title",
-                bodyKey: "whats_new_qada_body",
-                feature: .qada
-            ),
-            WhatsNewFeature(
-                illustration: "WhatsNewWatch",
-                titleKey: "whats_new_watch_title",
-                bodyKey: "whats_new_watch_body"
-            )
-        ]
-    )
-
-    /// This release without the pages of features that are turned off.
-    func filtered(by availability: FeatureAvailability) -> WhatsNewRelease {
+    /// Shown when the config has no `iosWhatsNewPagesConfig`: one general
+    /// "performance and bug fixes" page, once per app version.
+    static var current: WhatsNewRelease {
         WhatsNewRelease(
-            version: version,
-            features: features.filter { page in page.feature.map(availability.isEnabled) ?? true }
+            version: AppVersion.current,
+            features: [
+                WhatsNewFeature(
+                    illustration: "WhatsNewPerformance",
+                    titleKey: "whats_new_performance_title",
+                    bodyKey: "whats_new_performance_body"
+                )
+            ]
         )
     }
 
@@ -115,8 +56,9 @@ extension WhatsNewRelease {
     ///       "pages": [ { "image": "WhatsNewQada", "title": "…",
     ///                    "description": "…", "position": 1 } ] }
     ///
-    /// Nil when the flag is missing, isn't an object, or has no `version`,
-    /// so the bundled release is used. Pages are sorted by `position`
+    /// Nil, so the fallback page is used, when the flag is missing, isn't
+    /// an object, has no `version`, or lists pages none of which can show.
+    /// `"pages": []` is kept as an empty release: no What's New. Pages are sorted by `position`
     /// (pages without one go last, in file order). A page is skipped when
     /// it is missing its image, title or description, or when its image
     /// isn't in this build's asset catalog (one added in a later version).
@@ -145,6 +87,8 @@ extension WhatsNewRelease {
             }
             return (position, offset, WhatsNewFeature(illustration: image, titleKey: title, bodyKey: description))
         }
+
+        guard !pages.isEmpty || items.isEmpty else { return nil }
 
         self.init(
             version: version,
