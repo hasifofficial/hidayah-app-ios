@@ -93,6 +93,7 @@ Examples:
 - `TasbihView` owns animation/gesture presentation; `TasbihViewModel` owns counting, phrase state, and completion flow.
 - `WidgetGuideView` owns presentation; `WidgetGuideViewModel` owns selection and tracker-derived preview data.
 - State that must survive tab switches (for example `MathuratViewModel`) is held in `@State` by `RootView`.
+- One view model can serve several places through `RootView`. `QadaFastingViewModel` backs the Qada screen, and Home's Qada card reads its `QadaFastingManager`, so logging a fast updates both. Settings' Rakaat focus mode toggle is bound to `RakaatViewModel.usesFocusScreen` itself, so a counter open behind the Settings sheet changes at once.
 
 ## Shared
 
@@ -140,13 +141,14 @@ hidayah-app-watch/
   Tracker/     Today's tasks
   Tasbih/      Counter with tap and Digital Crown
   Qibla/       Compass
+  Rakaat/      Mirrors the iPhone's live rakaat count and plays its cues
   Resources/   Assets, en.lproj/Localizable.strings
   HidayahWatchApp.swift
   WatchRootView.swift
   PrivacyInfo.xcprivacy
 ```
 
-A companion watchOS app (`com.hasifofficial.simple-quran.watchkitapp`) embedded in the iPhone app by the **Embed Watch Content** phase. It needs the iPhone app (`WKRunsIndependentlyOfCompanionApp = NO`) and has three screens: Istiqamah tracker, Tasbih and Qibla.
+A companion watchOS app (`com.hasifofficial.simple-quran.watchkitapp`) embedded in the iPhone app by the **Embed Watch Content** phase. It needs the iPhone app (`WKRunsIndependentlyOfCompanionApp = NO`) and has four screens: Istiqamah tracker, Tasbih, Rakaat and Qibla.
 
 ### Tracker sync
 
@@ -189,19 +191,23 @@ Some `Core` files are shared with the widget to support task toggling and snapsh
 
 The shared files are listed in **two** exception sets on the `hidayah-app` folder: one for `hidayah-app-widget` and one for `hidayah-app-widget-tests`, which compiles the same Core files. The two lists must stay identical; a file added to only one breaks the other target's build.
 
-`hidayah-app-watch` has its own exception set on the `hidayah-app` folder listing the files it compiles: `Category`, `TaskDetails`, `QiblaMath`, `QiblaSensor`, `WatchTrackerSnapshot`, `WatchTrackerState`, `QiblaViewModel`, `TasbihViewModel`, `AppHaptics` and `LevelColor`. Anything added to that list must build for watchOS (no UIKit, SwiftData or WidgetKit). `WatchSyncService` is iPhone only and stays out of it.
+`hidayah-app-watch` has its own exception set on the `hidayah-app` folder listing the files it compiles: `Category`, `TaskDetails`, `QiblaMath`, `QiblaSensor`, `RakaatCounter`, `RakaatFeedback`, `RakaatLiveState`, `RakaatPrayer`, `WatchTrackerSnapshot`, `WatchTrackerState`, `QiblaViewModel`, `TasbihViewModel`, `AppHaptics`, `Illustration` and `LevelColor`. Anything added to that list must build for watchOS (no UIKit, SwiftData or WidgetKit). `WatchSyncService` is iPhone only and stays out of it.
 
 `hidayah-app-widget-tests` excludes `HidayahAppWidgetBundle.swift` (it has `@main`) and `Info.plist` from the `hidayah-app-widget/` folder.
 
 ## Persistence
 
 - SwiftData store in App Group container: `group.com.hasifofficial.simple-quran`.
-- The schema is versioned. `HidayahSchemaV1` is frozen as shipped; `HidayahSchemaV2` adds `StoredQadaYear` and `StoredQadaFast` through a lightweight stage. `HidayahStoreMigrationTests` opens a V1 store file and checks nothing is lost. Freeze V2 the same way before changing any model.
+- The schema is versioned. `HidayahSchemaV1` is frozen as first built (on development and TestFlight installs; no App Store release has used SwiftData); `HidayahSchemaV2` adds `StoredQadaYear` and `StoredQadaFast` through a lightweight stage. `HidayahStoreMigrationTests` opens a V1 store file and checks nothing is lost. Freeze V2 the same way before changing any model.
 - Resetting the tracker leaves the Qada ledger alone.
 - App Group `UserDefaults` for small preferences and the widget snapshot.
 - Widget display data comes from the snapshot; widget task toggles use the shared tracker domain.
 - No automatic destructive reset is allowed.
 - Clearing tracker data requires an explicit user action.
+
+### Known gap: data from 1.x
+
+The App Store app (Simple Quran 1.0–1.2, same bundle ID) kept everything in App Group `UserDefaults`. 2.0 reuses its settings keys (`selectedRecitation`, `selectedTranslation`, `allowKahfReminder`) but does not yet read `bookmarkRecitations` (`[SurahBookmark]` JSON) or `trackerContext` (`TrackerContext` JSON), so updating from 1.x loses bookmarks and tracker tasks. A one-time import into SwiftData is needed before 2.0 ships; clear the old keys only after it saves, and test it with data in the format from the `1.2` tag.
 
 ### Schema versioning
 
