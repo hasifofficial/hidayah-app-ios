@@ -206,15 +206,18 @@ struct QadaMoonView: View {
                         .fill(
                             RadialGradient(
                                 colors: [QadaPalette.moonLight, QadaPalette.moonDeep],
-                                center: UnitPoint(x: 0.65, y: 0.35),
+                                center: UnitPoint(x: 0.35, y: 0.35),
                                 startRadius: 2,
                                 endRadius: size * 0.7
                             )
                         )
 
+                    // The shadow slides off to the right, so the moon is lit
+                    // from the left and opens to the right, like the Qada
+                    // illustrations.
                     Circle()
                         .fill(.black)
-                        .offset(x: -size * visiblePhase * 1.02)
+                        .offset(x: size * visiblePhase * 1.02)
                         .blendMode(.destinationOut)
                 }
                 .compositingGroup()

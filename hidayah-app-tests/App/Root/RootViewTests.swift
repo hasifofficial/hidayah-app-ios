@@ -63,7 +63,8 @@ final class RootViewTests: ViewsTestCase {
             router: router,
             reflectionGenerator: UnavailableReflectionGenerator(),
             whatsNewRelease: whatsNew,
-            qiblaSensor: FakeQiblaSensor(authorization: .notDetermined)
+            qiblaSensor: FakeQiblaSensor(authorization: .notDetermined),
+            featureFlags: makeAllFeaturesEnabledFlags()
         )
     }
 
