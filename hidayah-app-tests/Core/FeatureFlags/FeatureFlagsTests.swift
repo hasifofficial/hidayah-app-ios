@@ -43,7 +43,7 @@ final class FeatureFlagsTests: XCTestCase {
         #"{ "schemaVersion": 1, "flags": ["# + flags + "] }"
     }
 
-    func test_init_should_enableEveryFeature_when_nothingDownloadedYet() {
+    func test_init_should_useBuiltInDefaults_when_nothingDownloadedYet() {
         // Arrange
         let service = StubFeatureService(file(""))
 
@@ -51,14 +51,23 @@ final class FeatureFlagsTests: XCTestCase {
         let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")
 
         // Assert
-        XCTAssertTrue(AppFeature.allCases.allSatisfy(sut.isEnabled))
-        XCTAssertEqual(sut.availability, .all)
+        XCTAssertEqual(AppFeature.allCases.filter(sut.isEnabled), [.quran, .mathurat, .tracker])
+        XCTAssertEqual(sut.availability.disabled, [.tasbih, .qibla, .rakaat, .qada])
+    }
+
+    func test_isEnabledByDefault_should_beOnOnlyForQuranMathuratAndTracker() {
+        // Arrange & Act
+        let defaults = AppFeature.allCases.filter(\.isEnabledByDefault)
+
+        // Assert
+        XCTAssertEqual(defaults, [.quran, .mathurat, .tracker])
     }
 
     func test_refresh_should_applyAndSaveTheFile() async {
         // Arrange
         let service = StubFeatureService(file("""
-            { "key": "isQadaFastingEnabled", "type": "bool", "value": false }
+            { "key": "isQuranEnabled", "type": "bool", "value": false },
+            { "key": "isQadaFastingEnabled", "type": "bool", "value": true }
             """))
         let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")
 
@@ -67,15 +76,17 @@ final class FeatureFlagsTests: XCTestCase {
         let relaunched = FeatureFlags(store: store, service: OfflineFeatureService(), appVersion: "2.0")
 
         // Assert
-        XCTAssertFalse(sut.isEnabled(.qada))
-        XCTAssertEqual(sut.availability.disabled, [.qada])
-        XCTAssertFalse(relaunched.isEnabled(.qada))
+        XCTAssertFalse(sut.isEnabled(.quran))
+        XCTAssertTrue(sut.isEnabled(.qada))
+        XCTAssertEqual(sut.availability.disabled, [.quran, .tasbih, .qibla, .rakaat])
+        XCTAssertFalse(relaunched.isEnabled(.quran))
+        XCTAssertTrue(relaunched.isEnabled(.qada))
     }
 
     func test_refresh_should_keepLastGoodFile_when_downloadFails() async {
         // Arrange
         let service = StubFeatureService(file("""
-            { "key": "isTasbihEnabled", "type": "bool", "value": false }
+            { "key": "isQuranEnabled", "type": "bool", "value": false }
             """))
         let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")
         await sut.refresh()
@@ -88,16 +99,17 @@ final class FeatureFlagsTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(service.requestCount, 3)
-        XCTAssertFalse(sut.isEnabled(.tasbih))
+        XCTAssertFalse(sut.isEnabled(.quran))
         XCTAssertFalse(
-            FeatureFlags(store: store, service: OfflineFeatureService(), appVersion: "2.0").isEnabled(.tasbih)
+            FeatureFlags(store: store, service: OfflineFeatureService(), appVersion: "2.0").isEnabled(.quran)
         )
     }
 
-    func test_refresh_should_turnFeatureBackOn_when_fileChanges() async {
+    func test_refresh_should_returnToDefaults_when_keysRemoved() async {
         // Arrange
         let service = StubFeatureService(file("""
-            { "key": "isQiblaEnabled", "type": "bool", "value": false }
+            { "key": "isQuranEnabled", "type": "bool", "value": false },
+            { "key": "isQiblaEnabled", "type": "bool", "value": true }
             """))
         let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")
         await sut.refresh()
@@ -107,7 +119,24 @@ final class FeatureFlagsTests: XCTestCase {
         await sut.refresh()
 
         // Assert
-        XCTAssertTrue(sut.isEnabled(.qibla))
+        XCTAssertTrue(sut.isEnabled(.quran))
+        XCTAssertFalse(sut.isEnabled(.qibla))
+    }
+
+    func test_isEnabled_should_useDefault_when_valueHasWrongType() async {
+        // Arrange
+        let service = StubFeatureService(file("""
+            { "key": "isQuranEnabled", "type": "bool", "value": "false" },
+            { "key": "isTasbihEnabled", "type": "bool", "value": "true" }
+            """))
+        let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")
+
+        // Act
+        await sut.refresh()
+
+        // Assert
+        XCTAssertTrue(sut.isEnabled(.quran))
+        XCTAssertFalse(sut.isEnabled(.tasbih))
     }
 
     func test_typedReaders_should_returnValue_or_default() async {

@@ -70,9 +70,10 @@ final class FeatureFlags {
 
     // MARK: Reading
 
-    /// Whether a main feature should show. On unless the file turns it off.
+    /// Whether a main feature should show: its flag, or the feature's
+    /// built-in default when the file doesn't set it.
     func isEnabled(_ feature: AppFeature) -> Bool {
-        bool(feature.flagKey.rawValue, default: true)
+        bool(feature.flagKey.rawValue, default: feature.isEnabledByDefault)
     }
 
     /// The features the file turns off.
@@ -176,6 +177,18 @@ extension AppFeature {
             return .isQadaFastingEnabled
         case .tracker:
             return .isIstiqamahTrackerEnabled
+        }
+    }
+
+    /// Whether the feature shows when the config doesn't set its flag (key
+    /// missing or wrong type, or no config downloaded yet). Only Quran,
+    /// Al-Mathurat and the Istiqamah Tracker are on without the config.
+    var isEnabledByDefault: Bool {
+        switch self {
+        case .quran, .mathurat, .tracker:
+            return true
+        case .tasbih, .qibla, .rakaat, .qada:
+            return false
         }
     }
 }

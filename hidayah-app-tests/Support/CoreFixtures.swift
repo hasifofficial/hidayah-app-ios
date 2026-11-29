@@ -201,3 +201,21 @@ func makeQadaManager(
         now: { clock.now }
     )
 }
+
+// MARK: - Feature flags
+
+/// Feature flags with every main feature turned on, kept in a throwaway
+/// store, for tests about navigation rather than the built-in defaults.
+@MainActor
+func makeAllFeaturesEnabledFlags() -> FeatureFlags {
+    let store = UserDefaults(suiteName: "AllFeaturesEnabled.\(UUID())")
+    let response = FeatureFlagResponse(
+        schemaVersion: 1,
+        updatedAt: nil,
+        flags: FeatureFlagKey.allCases
+            .filter { $0.rawValue.hasPrefix("is") }
+            .map { FeatureFlagResponse.Flag(key: $0.rawValue, type: "bool", value: .bool(true)) }
+    )
+    store?.set(try? JSONEncoder().encode(response), forKey: Storage.StorageKey.featureFlagConfig.rawValue)
+    return FeatureFlags(store: store, service: OfflineFeatureService(), appVersion: "2.0")
+}
