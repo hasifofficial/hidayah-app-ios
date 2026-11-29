@@ -218,20 +218,20 @@ final class QadaFastingViewModelTests: XCTestCase {
         XCTAssertEqual(sut.dayBadge(sections[0].fasts[0]).weekday, "Tue")
     }
 
-    func test_showsAddMenu_should_hide_when_ledgerIsEmpty() {
+    func test_showsQuickActions_should_hide_when_ledgerIsEmpty() {
         // Arrange & Act
-        let shows = sut.showsAddMenu
+        let shows = sut.showsQuickActions
 
         // Assert
         XCTAssertFalse(shows)
     }
 
-    func test_showsAddMenu_should_offerBothActions_when_daysAreOwed() {
+    func test_showsQuickActions_should_offerBothActions_when_daysAreOwed() {
         // Arrange
         sut.saveYear(1447, owedDays: 2)
 
         // Act
-        let shows = sut.showsAddMenu
+        let shows = sut.showsQuickActions
 
         // Assert
         XCTAssertTrue(shows)
@@ -248,7 +248,7 @@ final class QadaFastingViewModelTests: XCTestCase {
 
         // Assert
         XCTAssertFalse(sut.canLogFast)
-        XCTAssertTrue(sut.showsAddMenu)
+        XCTAssertTrue(sut.showsQuickActions)
     }
 
     func test_suggestedLogDate_should_beToday_until_todayIsLogged() {

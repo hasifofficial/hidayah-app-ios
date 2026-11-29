@@ -11,7 +11,8 @@ import Observation
 @MainActor
 @Observable
 final class QadaFastingViewModel {
-    enum Sheet: Identifiable, Equatable {
+    /// A screen pushed over the Qada screen.
+    enum Destination: Hashable, Identifiable {
         case addYear
         case editYear(Int)
         case logFast
@@ -35,7 +36,7 @@ final class QadaFastingViewModel {
         let fasts: [QadaFast]
     }
 
-    var sheet: Sheet?
+    var destination: Destination?
     /// A fast waiting for the user to confirm its removal.
     var fastPendingRemoval: QadaFast?
     /// Bumped each time a fast is logged, to play the celebration.
@@ -193,15 +194,16 @@ final class QadaFastingViewModel {
         ledger.yearForNextFast != nil
     }
 
-    /// Where the log sheet's calendar starts: today, or yesterday once
+    /// Where the Log a Fast calendar starts: today, or yesterday once
     /// today is logged.
     var suggestedLogDate: Date {
         guard manager.hasLoggedToday else { return manager.today }
         return Calendar.current.date(byAdding: .day, value: -1, to: manager.today) ?? manager.today
     }
 
-    /// The floating + menu shows once there's a ledger and it has an item.
-    var showsAddMenu: Bool {
+    /// The Log a Fast and Add Ramadan buttons show once there's a ledger and
+    /// one of them can be used.
+    var showsQuickActions: Bool {
         !isEmpty && (canLogFast || canAddYear)
     }
 

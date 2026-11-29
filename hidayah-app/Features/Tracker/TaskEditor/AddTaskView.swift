@@ -14,82 +14,65 @@ struct AddTaskView: View {
     @State private var viewModel = AddTaskViewModel()
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    AppFormHeader(
-                        icon: "plus.circle.fill",
-                        title: NSLocalizedString(
-                            "add_task_intro_title",
+        ScrollView {
+            VStack(spacing: 16) {
+                AppFormHeader(
+                    icon: "plus.circle.fill",
+                    title: NSLocalizedString(
+                        "add_task_intro_title",
+                        comment: ""
+                    ),
+                    subtitle: NSLocalizedString(
+                        "add_task_intro_subtitle",
+                        comment: ""
+                    )
+                )
+
+                AppFormCard(
+                    title: NSLocalizedString(
+                        "add_task_task_detail_section_title",
+                        comment: ""
+                    )
+                ) {
+                    AppTextField(
+                        label: NSLocalizedString(
+                            "add_task_task_detail_task_name",
                             comment: ""
                         ),
-                        subtitle: NSLocalizedString(
-                            "add_task_intro_subtitle",
+                        placeholder: NSLocalizedString(
+                            "add_task_task_name_placeholder",
                             comment: ""
-                        )
+                        ),
+                        text: $viewModel.taskName,
+                        focusesOnAppear: true
                     )
 
-                    AppFormCard(
-                        title: NSLocalizedString(
-                            "add_task_task_detail_section_title",
-                            comment: ""
-                        )
-                    ) {
-                        AppTextField(
-                            label: NSLocalizedString(
-                                "add_task_task_detail_task_name",
-                                comment: ""
-                            ),
-                            placeholder: NSLocalizedString(
-                                "add_task_task_name_placeholder",
-                                comment: ""
-                            ),
-                            text: $viewModel.taskName,
-                            focusesOnAppear: true
-                        )
-
-                        categoryField
-                    }
-
-                    AppPrimaryButton(
-                        title: NSLocalizedString(
-                            "add_task_task_detail_add_task_button",
-                            comment: ""
-                        ),
-                        icon: "plus",
-                        isEnabled: viewModel.canSave
-                    ) {
-                        if viewModel.save(using: taskManager) {
-                            dismiss()
-                        }
-                    }
+                    categoryField
                 }
-                .padding(16)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .background(.appBackground)
-            .navigationTitle(
-                NSLocalizedString("add_task_header_title", comment: "")
-            )
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(
-                        NSLocalizedString(
-                            "add_task_cancel_button",
-                            comment: ""
-                        )
-                    ) {
+
+                AppPrimaryButton(
+                    title: NSLocalizedString(
+                        "add_task_task_detail_add_task_button",
+                        comment: ""
+                    ),
+                    icon: "plus",
+                    isEnabled: viewModel.canSave
+                ) {
+                    if viewModel.save(using: taskManager) {
                         dismiss()
                     }
-                    .foregroundColor(.primary)
                 }
             }
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
-            .onAppear {
-                viewModel.configure(with: taskManager)
-            }
+            .padding(16)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(.appBackground)
+        .navigationTitle(
+            NSLocalizedString("add_task_header_title", comment: "")
+        )
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            viewModel.configure(with: taskManager)
         }
     }
 

@@ -22,94 +22,60 @@ struct TrackerListContentView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            ScrollView {
-                VStack(spacing: 16) {
-                    TrackerSummaryCardView(onSelectLevel: onOpenLevels)
-                        .loadAnimation(offset: 14)
+        ScrollView {
+            VStack(spacing: 16) {
+                TrackerSummaryCardView(onSelectLevel: onOpenLevels)
+                    .loadAnimation(offset: 14)
 
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(
-                            NSLocalizedString(
-                                "tracker_today_tasks_title",
-                                comment: ""
-                            )
+                addButtons
+                    .loadAnimation(delay: 0.03)
+
+                HStack(alignment: .firstTextBaseline) {
+                    Text(
+                        NSLocalizedString(
+                            "tracker_today_tasks_title",
+                            comment: ""
                         )
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(.title)
+                    )
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundColor(.title)
 
-                        Spacer()
+                    Spacer()
 
-                        Text("\(completedCount)/\(taskManager.tasks.count)")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(.textGray)
-                    }
-                    .padding(.horizontal, 4)
-                    .padding(.top, 4)
-                    .loadAnimation(delay: 0.05)
+                    Text("\(completedCount)/\(taskManager.tasks.count)")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.textGray)
+                }
+                .padding(.horizontal, 4)
+                .padding(.top, 4)
+                .loadAnimation(delay: 0.05)
 
-                    if taskManager.tasks.isEmpty {
-                        emptyState
-                            .loadAnimation(delay: 0.08)
-                    } else {
-                        ForEach(
-                            Array(taskManager.allCategories().enumerated()),
-                            id: \.element.id
-                        ) { index, category in
-                            if !taskManager.tasks(for: category).isEmpty {
-                                TrackerCategoryCardView(category: category)
-                                    .loadAnimation(
-                                        delay: min(
-                                            Double(index) * 0.04,
-                                            0.35
-                                        ),
-                                        offset: 14
-                                    )
-                            }
+                if taskManager.tasks.isEmpty {
+                    emptyState
+                        .loadAnimation(delay: 0.08)
+                } else {
+                    ForEach(
+                        Array(taskManager.allCategories().enumerated()),
+                        id: \.element.id
+                    ) { index, category in
+                        if !taskManager.tasks(for: category).isEmpty {
+                            TrackerCategoryCardView(category: category)
+                                .loadAnimation(
+                                    delay: min(
+                                        Double(index) * 0.04,
+                                        0.35
+                                    ),
+                                    offset: 14
+                                )
                         }
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 100)
             }
-            .background(.appBackground)
-
-            Menu {
-                Button {
-                    showingAddTask = true
-                } label: {
-                    Label(
-                        "tracker_list_add_task_floating_button",
-                        systemImage: "plus.circle"
-                    )
-                }
-
-                Button {
-                    showingAddCategory = true
-                } label: {
-                    Label(
-                        "tracker_list_add_category_floating_button",
-                        systemImage: "square.grid.2x2"
-                    )
-                }
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundColor(.white)
-                    .frame(width: 58, height: 58)
-                    .background(Color.lightGreen)
-                    .clipShape(Circle())
-                    .shadow(
-                        color: Color.lightGreen.opacity(0.32),
-                        radius: 12,
-                        y: 6
-                    )
-            }
-            .padding(.trailing, 20)
-            .padding(.bottom, 24)
-            .menuStyle(BorderlessButtonMenuStyle())
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 16)
         }
+        .background(.appBackground)
         .navigationTitle(
             NSLocalizedString("tracker_list_header_title", comment: "")
         )
@@ -134,14 +100,38 @@ struct TrackerListContentView: View {
                 }
             }
         }
-        .sheet(isPresented: $showingAddCategory) {
+        // Pushed screens take their environment from the navigation stack,
+        // not from this view, so hand them the task manager directly.
+        .navigationDestination(isPresented: $showingAddCategory) {
             AddCategoryView()
+                .environment(taskManager)
         }
-        .sheet(isPresented: $showingAddTask) {
+        .navigationDestination(isPresented: $showingAddTask) {
             AddTaskView()
+                .environment(taskManager)
         }
         .onAppear {
             taskManager.loadTasks()
+        }
+    }
+
+    /// Add Task and Add Category, right under the summary card.
+    private var addButtons: some View {
+        HStack(spacing: 12) {
+            AppPrimaryButton(
+                title: NSLocalizedString("tracker_list_add_task", comment: ""),
+                icon: "plus.circle",
+                isEnabled: true
+            ) {
+                showingAddTask = true
+            }
+
+            AppSecondaryButton(
+                title: NSLocalizedString("tracker_list_add_category", comment: ""),
+                icon: "square.grid.2x2"
+            ) {
+                showingAddCategory = true
+            }
         }
     }
 
