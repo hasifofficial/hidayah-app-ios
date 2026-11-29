@@ -25,7 +25,8 @@ struct AddCategoryView: View {
                     subtitle: NSLocalizedString(
                         "add_category_intro_subtitle",
                         comment: ""
-                    )
+                    ),
+                    illustration: Illustration.categoryAdd
                 )
 
                 AppFormCard(

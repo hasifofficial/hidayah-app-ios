@@ -445,5 +445,64 @@ for d, o in ((8, 0.9), (15, 0.55), (22, 0.3)):
 b += '<path d="M85 66 Q86 63 90 63 L110 63" stroke="#fff" stroke-opacity="0.3" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
 out['RakaatWatch'] = svg_wide(defs, b)
 
+# Task editor headers: the tracker's clipboard with a new row being added
+# (Add Task) or a pencil over it (Edit Task), and the tiles with an empty
+# slot being filled (Add Category).
+def clipboard(rows):
+    """The Tracker clipboard; `rows` is a list of 'done', 'todo' or 'new'."""
+    d = lg('board', '#A78BFF', '#6A45E0') + lg('paper', '#FFFFFF', '#ECE7FF') + lg('clip', '#EEF1F5', '#A9B2BF') + lg('ok', '#5ADB98', '#139454')
+    b = '<rect x="20" y="24" width="68" height="82" rx="13" fill="#4B2BB0"/><rect x="20" y="20" width="68" height="82" rx="13" fill="url(#board)"/>'
+    b += '<rect x="28" y="32" width="52" height="62" rx="7" fill="url(#paper)"/>'
+    b += '<rect x="41" y="13" width="26" height="13" rx="5.5" fill="url(#clip)"/><circle cx="54" cy="19" r="2.5" fill="#8C96A4"/>'
+    for kind, y in zip(rows, (46, 62, 78)):
+        if kind == 'done':
+            b += f'<circle cx="38" cy="{y}" r="5.5" fill="url(#ok)"/><path d="M35.3 {y} l2 2.2 l3.6 -4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+            b += f'<rect x="48" y="{y-2.5}" width="24" height="5" rx="2.5" fill="#CFC6EE"/>'
+        elif kind == 'todo':
+            b += f'<circle cx="38" cy="{y}" r="5" fill="none" stroke="#B6ABE2" stroke-width="1.8"/><rect x="48" y="{y-2.5}" width="18" height="5" rx="2.5" fill="#DDD7F3"/>'
+        else:
+            b += f'<circle cx="38" cy="{y}" r="5" fill="none" stroke="#2FB872" stroke-width="1.8" stroke-dasharray="2.4 1.8"/>'
+            b += f'<rect x="48" y="{y-2.5}" width="24" height="5" rx="2.5" fill="none" stroke="#2FB872" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="3 2"/>'
+    b += '<path d="M24 34 Q24 24 34 24 L60 24" stroke="#fff" stroke-opacity="0.35" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    return d, b
+
+def plus_badge(cx, cy, r):
+    d = lg('plus', '#58D894', '#178F55')
+    b = (f'<circle cx="{cx}" cy="{cy}" r="{r + 3}" fill="#fff"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#plus)"/>'
+         f'<path d="M{cx} {cy - r*0.5} V{cy + r*0.5} M{cx - r*0.5} {cy} H{cx + r*0.5}" stroke="#fff" stroke-width="{r*0.24:.1f}" stroke-linecap="round"/>')
+    return d, b
+
+sd, se = shadow(58, 110, 34, 5)
+cd, cb = clipboard(('done', 'done', 'new'))
+pd, pb = plus_badge(88, 92, 14)
+out['TaskAdd'] = svg(sd + cd + pd, se + cb + pb)
+
+# A gold pencil lying across the corner of the clipboard, writing on it.
+sd, se = shadow(58, 110, 34, 5)
+cd, cb = clipboard(('done', 'todo', 'done'))
+pencil_d = lg('pbody', '#FFD36B', '#E79A16', 0, 0, 1, 0) + lg('pwood', '#F6D9B0', '#D9A86A') + lg('pferrule', '#E6EAEF', '#9AA4B1', 0, 0, 1, 0)
+p = '<g transform="rotate(45 86 82)">'
+p += '<rect x="80" y="54" width="13" height="38" rx="2" fill="#B36F0C" transform="translate(1.5 2)"/>'
+p += '<rect x="80" y="54" width="13" height="38" rx="2" fill="url(#pbody)"/>'
+p += '<rect x="80" y="48" width="13" height="8" rx="1.5" fill="url(#pferrule)"/>'
+p += '<rect x="80" y="42" width="13" height="8" rx="4" fill="#F27A8A"/>'
+p += '<path d="M80 92 L93 92 L86.5 106 Z" fill="url(#pwood)"/>'
+p += '<path d="M84 101.5 L89 101.5 L86.5 106 Z" fill="#3A2A28"/>'
+p += '<path d="M84 56 L84 90" stroke="#fff" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>'
+p += '</g>'
+out['TaskEdit'] = svg(sd + cd + pencil_d, se + cb + p)
+
+# Three of the All tiles and an empty dashed slot with a plus.
+sd, se = shadow(60, 108, 38, 5)
+cols = [('#4FD08F', '#1D8A58', '#13603D'), ('#FFCB5C', '#F08A1C', '#B4600B'), ('#A78BFF', '#6A45E0', '#4B2BB0')]
+d = sd + ''.join(lg(f'ct{i}', a, c) for i, (a, c, _) in enumerate(cols))
+b = se
+for i, (x, y) in enumerate([(22, 20), (62, 20), (22, 60)]):
+    b += f'<rect x="{x}" y="{y+5}" width="36" height="36" rx="10" fill="{cols[i][2]}"/><rect x="{x}" y="{y}" width="36" height="36" rx="10" fill="url(#ct{i})"/>'
+    b += f'<path d="M{x+6} {y+14} Q{x+6} {y+6} {x+14} {y+6} L{x+24} {y+6}" stroke="#fff" stroke-opacity="0.5" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+b += '<rect x="63" y="61" width="34" height="34" rx="9" fill="#2FB872" fill-opacity="0.08" stroke="#2FB872" stroke-width="2" stroke-dasharray="5 3.5"/>'
+pd, pb = plus_badge(80, 78, 11)
+out['CategoryAdd'] = svg(d + pd, b + pb)
+
 for k, v in out.items():
     open(f'{k}.svg', 'w').write(v)

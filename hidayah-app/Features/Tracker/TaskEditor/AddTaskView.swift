@@ -25,7 +25,8 @@ struct AddTaskView: View {
                     subtitle: NSLocalizedString(
                         "add_task_intro_subtitle",
                         comment: ""
-                    )
+                    ),
+                    illustration: Illustration.taskAdd
                 )
 
                 AppFormCard(

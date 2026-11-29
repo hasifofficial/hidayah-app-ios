@@ -36,7 +36,8 @@ struct EditTaskView: View {
                 AppFormHeader(
                     icon: "pencil.circle.fill",
                     title: NSLocalizedString("edit_task_intro_title", comment: ""),
-                    subtitle: NSLocalizedString("edit_task_intro_subtitle", comment: "")
+                    subtitle: NSLocalizedString("edit_task_intro_subtitle", comment: ""),
+                    illustration: Illustration.taskEdit
                 )
 
                 AppFormCard(
