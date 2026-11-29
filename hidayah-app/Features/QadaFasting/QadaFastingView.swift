@@ -259,12 +259,12 @@ struct QadaFastingView: View {
 
     // MARK: - Pieces
 
+    /// A section title styled like the Istiqamah tracker's Today's Tasks.
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
-            .font(.system(size: 11, weight: .bold))
-            .foregroundColor(.textGray)
-            .textCase(.uppercase)
-            .padding(.leading, 4)
+            .font(.system(size: 16, weight: .bold))
+            .foregroundColor(.title)
+            .padding(.horizontal, 4)
             .padding(.top, 4)
     }
 

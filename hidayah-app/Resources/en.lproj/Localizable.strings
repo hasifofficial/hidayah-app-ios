@@ -513,8 +513,8 @@
 "qada_error_already_logged" = "You've already logged a fast on this day.";
 "qada_error_future" = "You can't log a fast for a day that hasn't come yet.";
 "qada_error_nothing_owed" = "Every Ramadan is already made up.";
-"qada_years_section" = "Ramadan years";
-"qada_fasts_section" = "Fasts kept";
+"qada_years_section" = "Ramadan Years";
+"qada_fasts_section" = "Fasts Kept";
 "qada_year_title" = "Ramadan %d";
 "qada_year_progress" = "%1$d of %2$d made up";
 "qada_year_complete" = "Complete";
