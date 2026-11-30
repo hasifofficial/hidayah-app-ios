@@ -20,7 +20,7 @@ struct HomePrayerCard: View {
                 if let schedule,
                    let day = schedule.day(at: context.date),
                    let next = schedule.next(after: context.date) {
-                    times(schedule, day: day, next: next, now: context.date)
+                    times(schedule, day: day, next: next)
                 } else {
                     prompt
                 }
@@ -37,8 +37,7 @@ struct HomePrayerCard: View {
     private func times(
         _ schedule: PrayerSchedule,
         day: PrayerDay,
-        next: PrayerMoment,
-        now: Date
+        next: PrayerMoment
     ) -> some View {
         VStack(spacing: 14) {
             HStack(spacing: 14) {
@@ -56,9 +55,7 @@ struct HomePrayerCard: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
 
-                    Text(
-                        "\(PrayerCountdown.text(from: now, to: next.date)) · \(schedule.placeName)"
-                    )
+                    PrayerCountdownText(date: next.date, suffix: " · \(schedule.placeName)")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundColor(.white.opacity(0.9))
                     .lineLimit(1)

@@ -378,6 +378,21 @@ final class PrayerTimesManagerTests: XCTestCase {
 
     // MARK: - Countdown
 
+    func test_clock_should_countHoursMinutesAndSeconds() {
+        // Arrange
+        let now = PrayerFixtures.date(2, 10)
+
+        // Act
+        let texts = [-5, 0, 0.4, 9, 61, 3_600, 21_133].map {
+            PrayerCountdown.clock(from: now, to: now.addingTimeInterval($0))
+        }
+
+        // Assert
+        XCTAssertEqual(texts, [
+            "00:00:00", "00:00:00", "00:00:01", "00:00:09", "00:01:01", "01:00:00", "05:52:13"
+        ])
+    }
+
     func test_countdown_should_readInHoursAndMinutes() {
         // Arrange
         let now = PrayerFixtures.date(2, 10)

@@ -63,7 +63,7 @@ struct PrayerTimesView: View {
     @ViewBuilder
     private func times(_ schedule: PrayerSchedule, now: Date) -> some View {
         if let next = schedule.next(after: now) {
-            PrayerHeroCard(schedule: schedule, next: next, now: now)
+            PrayerHeroCard(schedule: schedule, next: next)
         }
 
         if let problem = viewModel.problemText {

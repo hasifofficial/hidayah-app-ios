@@ -9,7 +9,6 @@ import SwiftUI
 struct PrayerHeroCard: View {
     let schedule: PrayerSchedule
     let next: PrayerMoment
-    let now: Date
 
     var body: some View {
         HStack(spacing: 16) {
@@ -27,8 +26,8 @@ struct PrayerHeroCard: View {
                     .monospacedDigit()
                     .foregroundColor(.white)
 
-                Text(PrayerCountdown.text(from: now, to: next.date))
-                    .font(.system(size: 13, weight: .bold))
+                PrayerCountdownText(date: next.date)
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)

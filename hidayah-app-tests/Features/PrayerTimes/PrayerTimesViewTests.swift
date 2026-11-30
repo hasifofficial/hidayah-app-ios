@@ -39,6 +39,18 @@ final class PrayerTimesViewTests: ViewsTestCase {
         }
     }
 
+    func test_countdown_should_readInWordsWithItsSuffix() {
+        // Arrange
+        let date = Date().addingTimeInterval(2 * 60 * 60 - 30)
+
+        // Act
+        let host = sceneHost(PrayerCountdownText(date: date, suffix: " · Kuala Lumpur"), size: phone)
+        host.pump(0.3)
+
+        // Assert
+        XCTAssertTrue(host.contains("in 2 hr · Kuala Lumpur"), "\(host.labels())")
+    }
+
     func test_homeCard_should_offerSetUp_when_noPlaceIsSet() {
         // Arrange
         var opened = false
