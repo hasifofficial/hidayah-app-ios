@@ -12,7 +12,7 @@ struct PrayerNotificationSettingsView: View {
 
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-    @State private var showingReminder = false
+    @State private var activeSelection: PrayerSettingsViewModel.Selection?
 
     var body: some View {
         List {
@@ -51,8 +51,20 @@ struct PrayerNotificationSettingsView: View {
                     title: NSLocalizedString("prayer_setting_reminder_title", comment: ""),
                     value: viewModel.reminderValue
                 ) {
-                    showingReminder = true
+                    activeSelection = .reminder
                 }
+
+                header("prayer_setting_message_section")
+
+                SettingsActionRow(
+                    icon: "text.bubble",
+                    title: NSLocalizedString("prayer_setting_tone_title", comment: ""),
+                    value: viewModel.toneValue
+                ) {
+                    activeSelection = .tone
+                }
+
+                messagePreview
 
                 header("prayer_setting_azan_section")
 
@@ -70,8 +82,8 @@ struct PrayerNotificationSettingsView: View {
             await viewModel.checkNotificationAccess()
         }
         .onDisappear(perform: viewModel.stopPreview)
-        .sheet(isPresented: $showingReminder) {
-            PrayerSelectionSheet(viewModel: viewModel, selection: .reminder)
+        .sheet(item: $activeSelection) { selection in
+            PrayerSelectionSheet(viewModel: viewModel, selection: selection)
         }
     }
 
@@ -111,6 +123,44 @@ struct PrayerNotificationSettingsView: View {
                 set: { viewModel.setNotifies($0, for: prayer) }
             )
         )
+    }
+
+    /// The next notification in the chosen tone, drawn like one.
+    private var messagePreview: some View {
+        let preview = viewModel.messagePreview()
+
+        return HStack(alignment: .top, spacing: 12) {
+            Image("hidayah_logo")
+                .resizable()
+                .scaledToFit()
+                .padding(4)
+                .frame(width: 38, height: 38)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(preview.title)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.title)
+
+                Text(preview.body)
+                    .font(.system(size: 13))
+                    .foregroundColor(.title.opacity(0.85))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .background(Color.backgroundGray, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Color.lightGreen.opacity(0.14), lineWidth: 1)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .settingsListRow()
+        .accessibilityElement(children: .combine)
     }
 
     private func azanRow(_ sound: AzanSound) -> some View {

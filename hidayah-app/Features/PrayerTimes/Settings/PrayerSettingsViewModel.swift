@@ -17,6 +17,7 @@ final class PrayerSettingsViewModel {
         case asr
         case highLatitude
         case reminder
+        case tone
 
         var id: String { rawValue }
 
@@ -137,6 +138,10 @@ final class PrayerSettingsViewModel {
             return HighLatitudeRule.allCases.map {
                 ItemSelector(title: $0.title, value: "\($0.rawValue)", item: nil)
             }
+        case .tone:
+            return PrayerMessageTone.allCases.map {
+                ItemSelector(title: $0.title, value: $0.rawValue, item: nil)
+            }
         case .reminder:
             return PrayerSettings.reminderChoices.map {
                 ItemSelector(title: PrayerTimesFormatter.reminder($0), value: "\($0)", item: nil)
@@ -154,6 +159,8 @@ final class PrayerSettingsViewModel {
             return "\(settings.asrMethod.rawValue)"
         case .highLatitude:
             return "\(settings.highLatitudeRule.rawValue)"
+        case .tone:
+            return settings.messageTone.rawValue
         case .reminder:
             return "\(settings.reminderMinutes)"
         }
@@ -171,6 +178,8 @@ final class PrayerSettingsViewModel {
                 settings.asrMethod = number.flatMap(AsrMethod.init) ?? .standard
             case .highLatitude:
                 settings.highLatitudeRule = number.flatMap(HighLatitudeRule.init) ?? .angleBased
+            case .tone:
+                settings.messageTone = PrayerMessageTone(rawValue: item.value) ?? .simple
             case .reminder:
                 settings.reminderMinutes = number ?? 0
             }
@@ -231,6 +240,23 @@ final class PrayerSettingsViewModel {
 
     func checkNotificationAccess() async {
         isNotificationAllowed = await notificationsAllowed()
+    }
+
+    // MARK: - Message
+
+    var toneValue: String { settings.messageTone.title }
+
+    /// The next notification as it will read, or one for Maghrib before
+    /// there are times.
+    func messagePreview(now: Date = Date()) -> (title: String, body: String) {
+        let schedule = manager.schedule ?? .sample(on: now)
+        let next = schedule.next(after: now)
+        let prayer = next?.prayer ?? .maghrib
+        let time = next.map { " · \(schedule.timeText($0.date))" } ?? ""
+        return (
+            prayer.displayName + time,
+            settings.messageTone.message(for: prayer, placeName: schedule.placeName)
+        )
     }
 
     // MARK: - Azan

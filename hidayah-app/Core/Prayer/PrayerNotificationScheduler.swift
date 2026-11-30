@@ -65,13 +65,13 @@ final class PrayerNotificationScheduler {
                 let identifier = "\(NotificationIdentifier.prayerPrefix)\(day.dayKey)-\(prayer.rawValue)"
 
                 if time > now {
-                    let content = azanContent(prayer, time: time, schedule: schedule, sound: settings.azanSound)
+                    let content = azanContent(prayer, time: time, schedule: schedule, settings: settings)
                     planned.append((time, request(identifier, content: content, at: time, in: schedule.timeZone)))
                 }
 
                 let reminder = time.addingTimeInterval(TimeInterval(-settings.reminderMinutes * 60))
                 if prayer.isObligatory, settings.reminderMinutes > 0, reminder > now {
-                    let content = reminderContent(prayer, time: time, schedule: schedule, minutes: settings.reminderMinutes)
+                    let content = reminderContent(prayer, time: time, schedule: schedule, settings: settings)
                     planned.append((
                         reminder,
                         request("\(identifier)-reminder", content: content, at: reminder, in: schedule.timeZone)
@@ -90,14 +90,12 @@ final class PrayerNotificationScheduler {
         _ prayer: Prayer,
         time: Date,
         schedule: PrayerSchedule,
-        sound: AzanSound
+        settings: PrayerSettings
     ) -> UNMutableNotificationContent {
         let content = baseContent(prayer, time: time, schedule: schedule)
-        content.body = String(
-            format: NSLocalizedString("push_notification_prayer_body", comment: ""),
-            prayer.displayName,
-            schedule.placeName
-        )
+        content.body = settings.messageTone.message(for: prayer, placeName: schedule.placeName)
+
+        let sound = settings.azanSound
         switch sound {
         case .silent:
             content.sound = nil
@@ -113,14 +111,10 @@ final class PrayerNotificationScheduler {
         _ prayer: Prayer,
         time: Date,
         schedule: PrayerSchedule,
-        minutes: Int
+        settings: PrayerSettings
     ) -> UNMutableNotificationContent {
         let content = baseContent(prayer, time: time, schedule: schedule)
-        content.body = String(
-            format: NSLocalizedString("push_notification_prayer_reminder_body", comment: ""),
-            prayer.displayName,
-            minutes
-        )
+        content.body = settings.messageTone.reminder(for: prayer, minutes: settings.reminderMinutes)
         content.sound = .default
         return content
     }

@@ -632,6 +632,30 @@
 "prayer_azan_alAqsa" = "Azan Al-Aqsa";
 "prayer_azan_coming_soon" = "Coming soon";
 "push_notification_prayer_body" = "It’s time for %1$@ in %2$@.";
+"prayer_setting_message_section" = "Message";
+"prayer_setting_tone_title" = "Message Tone";
+"prayer_tone_simple" = "Simple";
+"prayer_tone_gentle" = "Gentle";
+"prayer_tone_encouraging" = "Encouraging";
+"prayer_tone_brief" = "Brief";
+"push_notification_prayer_gentle_fajr" = "A quiet start to your day. It’s time for Fajr.";
+"push_notification_prayer_gentle_israk" = "The morning sun is up. A calm moment for Israk.";
+"push_notification_prayer_gentle_dhuha" = "Take a little time from your morning for Dhuha.";
+"push_notification_prayer_gentle_dhuhr" = "Set the day down for a while. It’s time for Dhuhr.";
+"push_notification_prayer_gentle_asr" = "The afternoon is passing. Come and rest in Asr.";
+"push_notification_prayer_gentle_maghrib" = "The sun has set. Return to calm with Maghrib.";
+"push_notification_prayer_gentle_isha" = "Let your day end in peace. It’s time for Isha.";
+"push_notification_prayer_gentle_reminder" = "%1$@ is in %2$d minutes. Slow down and get ready.";
+"push_notification_prayer_encouraging_fajr" = "Up you get! Start the day strong with Fajr.";
+"push_notification_prayer_encouraging_israk" = "A bright start! Add Israk to your morning.";
+"push_notification_prayer_encouraging_dhuha" = "Keep it going! Make room for Dhuha.";
+"push_notification_prayer_encouraging_dhuhr" = "Halfway through the day! Pause and pray Dhuhr.";
+"push_notification_prayer_encouraging_asr" = "Don’t let Asr slip by. You’ve got this!";
+"push_notification_prayer_encouraging_maghrib" = "Maghrib doesn’t last long. Go for it now!";
+"push_notification_prayer_encouraging_isha" = "Finish the day strong. Time for Isha!";
+"push_notification_prayer_encouraging_reminder" = "%2$d minutes to %1$@. Make wudu and be early!";
+"push_notification_prayer_brief_body" = "Time to pray.";
+"push_notification_prayer_brief_reminder" = "%1$@ in %2$d minutes.";
 "push_notification_prayer_reminder_body" = "%1$@ is in %2$d minutes.";
 
 /* Prayer Times widget guide */

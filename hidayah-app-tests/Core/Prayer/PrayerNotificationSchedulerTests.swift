@@ -56,6 +56,53 @@ final class PrayerNotificationSchedulerTests: XCTestCase {
         XCTAssertEqual(content.sound, .default)
     }
 
+    func test_requests_should_useTheChosenTone() {
+        // Arrange & Act
+        let bodies = PrayerMessageTone.allCases.map { tone in
+            requests { $0.messageTone = tone }.first?.content.body
+        }
+
+        // Assert
+        XCTAssertEqual(bodies, [
+            "It’s time for Dhuhr in Kuala Lumpur.",
+            "Set the day down for a while. It’s time for Dhuhr.",
+            "Halfway through the day! Pause and pray Dhuhr.",
+            "Time to pray."
+        ])
+    }
+
+    func test_reminders_should_useTheChosenTone() {
+        // Arrange & Act
+        let bodies = PrayerMessageTone.allCases.map { tone in
+            requests {
+                $0.messageTone = tone
+                $0.reminderMinutes = 15
+            }.first?.content.body
+        }
+
+        // Assert
+        XCTAssertEqual(bodies, [
+            "Dhuhr is in 15 minutes.",
+            "Dhuhr is in 15 minutes. Slow down and get ready.",
+            "15 minutes to Dhuhr. Make wudu and be early!",
+            "Dhuhr in 15 minutes."
+        ])
+    }
+
+    func test_messages_should_beWrittenForEveryToneAndPrayer() {
+        // Arrange
+        let prayers = Prayer.allCases.filter(\.canNotify)
+
+        // Act
+        let missing = PrayerMessageTone.allCases.flatMap { tone in
+            prayers.map { tone.message(for: $0, placeName: "KL") }
+        }.filter { $0.hasPrefix("push_notification") }
+
+        // Assert
+        XCTAssertEqual(missing, [])
+        XCTAssertFalse(PrayerMessageTone.allCases.contains { $0.title.hasPrefix("prayer_") })
+    }
+
     func test_requests_should_haveNoSound_when_silent() throws {
         // Arrange & Act
         let content = try XCTUnwrap(requests { $0.azanSound = .silent }.first).content

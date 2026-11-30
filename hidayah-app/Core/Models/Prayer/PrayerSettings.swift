@@ -94,6 +94,7 @@ struct PrayerSettings: Codable, Equatable, Sendable {
     /// Minutes before each prayer for an extra reminder; 0 is off.
     var reminderMinutes = 0
     var azanSound: AzanSound = .system
+    var messageTone: PrayerMessageTone = .simple
 
     static let adjustmentRange = -30...30
     static let reminderChoices = [0, 5, 10, 15, 30]
@@ -159,7 +160,7 @@ struct PrayerSettings: Codable, Equatable, Sendable {
 extension PrayerSettings {
     private enum CodingKeys: String, CodingKey {
         case placeMode, place, methodID, jakimZone, asrMethod, highLatitudeRule, adjustments
-        case hiddenTimes, notificationsEnabled, mutedPrayers, notifyingSunnah, reminderMinutes, azanSound
+        case hiddenTimes, notificationsEnabled, mutedPrayers, notifyingSunnah, reminderMinutes, azanSound, messageTone
     }
 
     /// Anything missing or unknown falls back to its default, so settings
@@ -184,5 +185,6 @@ extension PrayerSettings {
         notifyingSunnah = value(.notifyingSunnah) ?? []
         reminderMinutes = value(.reminderMinutes) ?? 0
         azanSound = value(.azanSound) ?? .system
+        messageTone = value(.messageTone) ?? .simple
     }
 }

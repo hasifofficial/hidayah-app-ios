@@ -215,6 +215,7 @@ The shared files are listed in **two** exception sets on the `hidayah-app` folde
 - **Adjustments** are applied on the device, so changing one needs no download.
 - **Sharing.** Every change saves the adjusted `PrayerSchedule` for the widget, reschedules the notifications and updates the Watch. The Watch gets nine days as `WatchPrayerState` in the application context.
 - **Notifications.** iOS keeps 64 pending notifications; `PrayerNotificationScheduler` uses 54 of them, about ten days of azan (five with early reminders). They are topped up whenever the app opens and by a background refresh (`PrayerBackgroundRefresh`).
+- **Wording.** `PrayerMessageTone` words notifications and early reminders. Gentle and Encouraging have a line per prayer, so a new notifying time needs strings for both.
 - **Azan.** No recordings are bundled yet, so only Notification Sound and Silent can be chosen. `AzanSound` explains how to add one; it becomes selectable by itself.
 - **Flag.** `isPrayerTimeEnabled` in the config, off until it says otherwise. Turning it off clears the widget's copy, the notifications and the Watch, and keeps the settings.
 

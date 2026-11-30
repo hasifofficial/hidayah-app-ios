@@ -104,6 +104,7 @@ final class PrayerSettingsTests: XCTestCase {
         settings.asrMethod = .hanafi
         settings.reminderMinutes = 10
         settings.azanSound = .silent
+        settings.messageTone = .encouraging
         settings.setNotifies(false, for: .fajr)
 
         // Act

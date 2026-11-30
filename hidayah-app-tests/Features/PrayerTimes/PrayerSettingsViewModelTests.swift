@@ -96,7 +96,7 @@ final class PrayerSettingsViewModelTests: XCTestCase {
     func test_items_should_includeTheSelectedValue() {
         // Arrange
         let sut = makeSUT()
-        let selections: [PrayerSettingsViewModel.Selection] = [.method, .zone, .asr, .highLatitude, .reminder]
+        let selections: [PrayerSettingsViewModel.Selection] = [.method, .zone, .asr, .highLatitude, .reminder, .tone]
 
         // Act
         let missing = selections.filter { selection in
@@ -117,6 +117,21 @@ final class PrayerSettingsViewModelTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(sut.notificationsValue, "4 of 5")
+    }
+
+    func test_messagePreview_should_followTheTone() async {
+        // Arrange
+        _ = await harness.makeReadyManager()
+        let sut = makeSUT()
+
+        // Act
+        sut.select(item("gentle"), for: .tone)
+        let preview = sut.messagePreview(now: harness.clock.now)
+
+        // Assert
+        XCTAssertEqual(sut.toneValue, "Gentle")
+        XCTAssertTrue(preview.title.hasPrefix("Dhuhr · "), preview.title)
+        XCTAssertEqual(preview.body, "Set the day down for a while. It’s time for Dhuhr.")
     }
 
     func test_selectAzan_should_ignoreRecordingsNotBundled() {
