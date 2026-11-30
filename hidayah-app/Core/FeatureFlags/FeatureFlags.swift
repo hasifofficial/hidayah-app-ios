@@ -16,6 +16,7 @@ enum FeatureFlagKey: String, CaseIterable, Sendable {
     case isRakaatTrackerEnabled
     case isQadaFastingEnabled
     case isIstiqamahTrackerEnabled
+    case isPrayerTimeEnabled
     /// json: the surah numbers in Quran Quick Access, in order, such as
     /// `[18, 36, 67]`. `[]` hides the section.
     case quranQuickAccessSurahs
@@ -175,6 +176,8 @@ extension AppFeature {
             return .isRakaatTrackerEnabled
         case .qada:
             return .isQadaFastingEnabled
+        case .prayer:
+            return .isPrayerTimeEnabled
         case .tracker:
             return .isIstiqamahTrackerEnabled
         }
@@ -187,7 +190,7 @@ extension AppFeature {
         switch self {
         case .quran, .mathurat, .tracker:
             return true
-        case .tasbih, .qibla, .rakaat, .qada:
+        case .prayer, .tasbih, .qibla, .rakaat, .qada:
             return false
         }
     }

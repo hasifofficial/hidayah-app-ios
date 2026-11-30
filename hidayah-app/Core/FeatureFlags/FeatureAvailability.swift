@@ -68,6 +68,8 @@ extension AppRoute {
             return .rakaat
         case .qadaFasting:
             return .qada
+        case .prayerTimes:
+            return .prayer
         case .trackerCalendar, .trackerAchievements, .trackerLevels, .trackerDay:
             return .tracker
         }

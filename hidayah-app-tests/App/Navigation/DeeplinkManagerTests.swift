@@ -275,4 +275,32 @@ final class DeeplinkManagerTests: XCTestCase {
         XCTAssertEqual(router.homePath, [.explore, .qadaFasting])
     }
 
+    func test_handleDeepLink_should_openPrayerTimesOnHome() {
+        // Arrange
+        let router = AppRouter()
+        let sut = DeeplinkManager(router: router)
+        let url = URL(string: "hidayahapp://inAppDeeplink/prayer")!
+
+        // Act
+        let handled = sut.handleDeepLink(url: url)
+
+        // Assert
+        XCTAssertTrue(handled)
+        XCTAssertEqual(router.homePath, [.prayerTimes])
+    }
+
+    func test_handleDeepLink_should_ignorePrayer_when_turnedOff() {
+        // Arrange
+        let router = AppRouter()
+        router.apply(FeatureAvailability(disabled: [.prayer]))
+        let sut = DeeplinkManager(router: router)
+        let url = URL(string: "hidayahapp://inAppDeeplink/prayer")!
+
+        // Act
+        let handled = sut.handleDeepLink(url: url)
+
+        // Assert
+        XCTAssertFalse(handled)
+        XCTAssertEqual(router.homePath, [])
+    }
 }

@@ -52,7 +52,7 @@ final class FeatureFlagsTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(AppFeature.allCases.filter(sut.isEnabled), [.quran, .mathurat, .tracker])
-        XCTAssertEqual(sut.availability.disabled, [.tasbih, .qibla, .rakaat, .qada])
+        XCTAssertEqual(sut.availability.disabled, [.prayer, .tasbih, .qibla, .rakaat, .qada])
     }
 
     func test_isEnabledByDefault_should_beOnOnlyForQuranMathuratAndTracker() {
@@ -61,6 +61,22 @@ final class FeatureFlagsTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(defaults, [.quran, .mathurat, .tracker])
+    }
+
+    func test_refresh_should_turnPrayerOn_when_flagIsTrue() async {
+        // Arrange
+        let service = StubFeatureService(file("""
+            { "key": "isPrayerTimeEnabled", "type": "bool", "value": true }
+            """))
+        let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")
+        let before = sut.isEnabled(.prayer)
+
+        // Act
+        await sut.refresh()
+
+        // Assert
+        XCTAssertFalse(before)
+        XCTAssertTrue(sut.isEnabled(.prayer))
     }
 
     func test_refresh_should_applyAndSaveTheFile() async {
@@ -78,7 +94,7 @@ final class FeatureFlagsTests: XCTestCase {
         // Assert
         XCTAssertFalse(sut.isEnabled(.quran))
         XCTAssertTrue(sut.isEnabled(.qada))
-        XCTAssertEqual(sut.availability.disabled, [.quran, .tasbih, .qibla, .rakaat])
+        XCTAssertEqual(sut.availability.disabled, [.quran, .prayer, .tasbih, .qibla, .rakaat])
         XCTAssertFalse(relaunched.isEnabled(.quran))
         XCTAssertTrue(relaunched.isEnabled(.qada))
     }
@@ -172,6 +188,7 @@ final class FeatureFlagsTests: XCTestCase {
         XCTAssertEqual(keys, [
             "isQuranEnabled",
             "isMathuratEnabled",
+            "isPrayerTimeEnabled",
             "isTasbihEnabled",
             "isQiblaEnabled",
             "isRakaatTrackerEnabled",

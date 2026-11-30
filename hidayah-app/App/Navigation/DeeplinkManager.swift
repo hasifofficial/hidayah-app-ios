@@ -25,6 +25,7 @@ class DeeplinkManager: NSObject {
         case mathurat(order: Int?)
         case qibla
         case qada
+        case prayer
 
         /// The main feature the link opens.
         var feature: AppFeature {
@@ -39,6 +40,8 @@ class DeeplinkManager: NSObject {
                 return .qibla
             case .qada:
                 return .qada
+            case .prayer:
+                return .prayer
             }
         }
 
@@ -85,6 +88,8 @@ class DeeplinkManager: NSObject {
                 return .qibla
             case "qada":
                 return .qada
+            case "prayer":
+                return .prayer
             default:
                 return nil
             }
@@ -130,6 +135,8 @@ class DeeplinkManager: NSObject {
             router.openHome([.explore, .qibla])
         case .qada:
             router.openHome([.explore, .qadaFasting])
+        case .prayer:
+            router.openHome([.prayerTimes])
         case .quranDetail(let surahNumber, let selectedAyahNumber):
             router.openReading([
                 .quranList,

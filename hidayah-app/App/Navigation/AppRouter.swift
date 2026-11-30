@@ -23,6 +23,8 @@ final class AppRouter {
     var savedSearchPath: [AppRoute] = []
     var savedTrackerPath: [AppRoute] = []
     var settingsPresented = false
+    /// The screen Settings opens on; empty for its list.
+    var settingsPath: [SettingsRoute] = []
     var whatsNewPresented = false
     var errorMessage: String?
     /// The features the feature flags leave on. Opening a feature that is
@@ -108,6 +110,12 @@ final class AppRouter {
         }
     }
 
+    /// Opens Settings straight on `route`, with the list behind it.
+    func openSettings(at route: SettingsRoute) {
+        settingsPath = [route]
+        settingsPresented = true
+    }
+
     /// Switches to the Home tab showing `path` on top of Home, replacing
     /// whatever that tab had open.
     func openHome(_ path: [AppRoute]) {
@@ -163,6 +171,7 @@ enum AppRoute: Hashable {
     case qibla
     case rakaat
     case qadaFasting
+    case prayerTimes
     case surahDetail(
         surahNumber: Int,
         title: String?,
@@ -180,4 +189,8 @@ enum SettingsRoute: Hashable {
     case trackerSettings
     case manageCategories
     case widgetGuide
+    case prayerSettings
+    case prayerNotifications
+    case prayerAdjustments
+    case prayerPlace
 }

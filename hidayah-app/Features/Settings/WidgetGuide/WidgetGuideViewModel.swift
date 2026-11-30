@@ -9,6 +9,7 @@ import Observation
 enum WidgetGuideKind: String, CaseIterable, Identifiable {
     case tracker
     case quickSurahs
+    case prayer
 
     var id: String { rawValue }
 
@@ -18,6 +19,8 @@ enum WidgetGuideKind: String, CaseIterable, Identifiable {
             return "widget_guide_tracker_title"
         case .quickSurahs:
             return "widget_guide_quick_title"
+        case .prayer:
+            return "widget_guide_prayer_title"
         }
     }
 
@@ -27,6 +30,8 @@ enum WidgetGuideKind: String, CaseIterable, Identifiable {
             return "widget_guide_tracker_body"
         case .quickSurahs:
             return "widget_guide_quick_body"
+        case .prayer:
+            return "widget_guide_prayer_body"
         }
     }
 
@@ -36,6 +41,8 @@ enum WidgetGuideKind: String, CaseIterable, Identifiable {
             return AppFeature.tracker.illustration
         case .quickSurahs:
             return Illustration.quranClosed
+        case .prayer:
+            return AppFeature.prayer.illustration
         }
     }
 }
@@ -62,8 +69,24 @@ final class WidgetGuideViewModel {
     @ObservationIgnored
     private let taskManager: TaskManager
 
-    init(taskManager: TaskManager) {
+    /// The times in the prayer widget's preview.
+    let prayerSchedule: PrayerSchedule
+
+    init(
+        taskManager: TaskManager,
+        prayerSchedule: PrayerSchedule? = nil,
+        now: Date = Date()
+    ) {
         self.taskManager = taskManager
+        if let prayerSchedule, prayerSchedule.day(at: now) != nil, prayerSchedule.next(after: now) != nil {
+            self.prayerSchedule = prayerSchedule
+        } else {
+            self.prayerSchedule = .sample(on: now)
+        }
+    }
+
+    func kinds(for availability: FeatureAvailability) -> [WidgetGuideKind] {
+        WidgetGuideKind.allCases.filter { $0 != .prayer || availability.isEnabled(.prayer) }
     }
 
     var completedCount: Int {

@@ -11,7 +11,7 @@ import XCTest
 final class AppFeatureTests: XCTestCase {
     func test_allCases_should_listMainFeaturesInOrder() {
         // Arrange
-        let expected: [AppFeature] = [.quran, .mathurat, .tasbih, .qibla, .rakaat, .qada, .tracker]
+        let expected: [AppFeature] = [.quran, .mathurat, .prayer, .tasbih, .qibla, .rakaat, .qada, .tracker]
 
         // Act
         let features = AppFeature.allCases
@@ -52,6 +52,7 @@ final class AppFeatureTests: XCTestCase {
         // Arrange
         let names = AppFeature.allCases.map(\.illustration)
             + MathuratTime.allCases.map(\.illustration)
+            + Prayer.allCases.map(\.illustration)
             + [
                 AppFeature.allIllustration,
                 Illustration.quranClosed,

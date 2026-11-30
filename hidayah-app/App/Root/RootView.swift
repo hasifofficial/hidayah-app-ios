@@ -73,6 +73,7 @@ struct RootView: View {
     private let surahService: SurahService
     private let taskManager: TaskManager
     private let featureFlags: FeatureFlags
+    private let prayerManager: PrayerTimesManager
 
     @Bindable private var router: AppRouter
 
@@ -91,6 +92,7 @@ struct RootView: View {
     @State private var rakaatViewModel = RakaatViewModel(playsHaptics: false)
     @State private var qiblaViewModel: QiblaViewModel
     @State private var qadaViewModel: QadaFastingViewModel
+    @State private var prayerViewModel: PrayerTimesViewModel
 
     /// The release whose What's New screen shows on launch until seen;
     /// nil never shows it. The feature flags can hide it or some pages.
@@ -105,10 +107,13 @@ struct RootView: View {
         whatsNewRelease: WhatsNewRelease? = .current,
         qiblaSensor: QiblaSensing? = nil,
         qadaManager: QadaFastingManager = .shared,
-        featureFlags: FeatureFlags = .shared
+        featureFlags: FeatureFlags = .shared,
+        prayerManager: PrayerTimesManager = .shared
     ) {
         self.surahService = surahService
         self.featureFlags = featureFlags
+        self.prayerManager = prayerManager
+        _prayerViewModel = State(initialValue: PrayerTimesViewModel(manager: prayerManager))
         _qadaViewModel = State(initialValue: QadaFastingViewModel(manager: qadaManager))
         _qiblaViewModel = State(
             initialValue: QiblaViewModel(sensor: qiblaSensor ?? CoreLocationQiblaSensor())
@@ -196,11 +201,16 @@ struct RootView: View {
             updateLayoutForCurrentTraits()
         }
         .environment(taskManager)
-        .sheet(isPresented: $router.settingsPresented) {
+        .sheet(
+            isPresented: $router.settingsPresented,
+            onDismiss: { router.settingsPath = [] }
+        ) {
             SettingsSheet(
                 surahService: surahService,
                 taskManager: taskManager,
-                rakaatFocusMode: $rakaatViewModel.usesFocusScreen
+                rakaatFocusMode: $rakaatViewModel.usesFocusScreen,
+                prayerManager: prayerManager,
+                initialPath: router.settingsPath
             )
             .presentationBackground(.sheetBackground)
             .environment(taskManager)
@@ -235,6 +245,7 @@ struct RootView: View {
         }
         .onChange(of: availability, initial: true) { _, availability in
             router.apply(availability)
+            prayerManager.setEnabled(availability.isEnabled(.prayer))
         }
         // Last, so every screen and sheet above can hide features that are
         // turned off.
@@ -466,6 +477,10 @@ struct RootView: View {
                 qadaManager: qadaViewModel.manager,
                 onOpenQada: {
                     router.homePath.append(.qadaFasting)
+                },
+                prayerManager: prayerManager,
+                onOpenPrayerTimes: {
+                    router.homePath.append(.prayerTimes)
                 }
             )
             .navigationDestination(for: AppRoute.self) { route in
@@ -627,6 +642,12 @@ struct RootView: View {
                 viewModel: qadaViewModel,
                 onOpenSettings: { router.settingsPresented = true }
             )
+        case .prayerTimes:
+            PrayerTimesView(
+                viewModel: prayerViewModel,
+                onChoosePlace: { router.openSettings(at: .prayerPlace) },
+                onOpenSettings: { router.openSettings(at: .prayerSettings) }
+            )
         case .surahDetail(let surahNumber, let title, let bookmarkedAyah):
             SurahDetailScreen(
                 surahService: surahService,
@@ -685,20 +706,29 @@ private struct SettingsSheet: View {
     /// The Rakaat counter's own focus mode setting, so a change here shows
     /// at once on a counter screen open behind the sheet.
     @Binding var rakaatFocusMode: Bool
+    let prayerManager: PrayerTimesManager
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.featureAvailability) private var availability
-    @State private var path: [SettingsRoute] = []
+    @State private var path: [SettingsRoute]
+    @State private var prayerSettingsViewModel: PrayerSettingsViewModel
     @State private var viewModel: SettingsViewModel
     @State private var errorMessage: String?
 
     init(
         surahService: SurahService,
         taskManager: TaskManager,
-        rakaatFocusMode: Binding<Bool>
+        rakaatFocusMode: Binding<Bool>,
+        prayerManager: PrayerTimesManager,
+        initialPath: [SettingsRoute] = []
     ) {
         self.taskManager = taskManager
         _rakaatFocusMode = rakaatFocusMode
+        self.prayerManager = prayerManager
+        _path = State(initialValue: initialPath)
+        _prayerSettingsViewModel = State(
+            initialValue: PrayerSettingsViewModel(manager: prayerManager)
+        )
         _viewModel = State(
             initialValue: SettingsViewModel(
                 surahService: surahService
@@ -718,6 +748,9 @@ private struct SettingsSheet: View {
                 },
                 onOpenHomeShortcuts: {
                     path.append(.homeShortcuts)
+                },
+                onOpenPrayerSettings: {
+                    path.append(.prayerSettings)
                 },
                 rakaatFocusMode: $rakaatFocusMode
             )
@@ -770,7 +803,21 @@ private struct SettingsSheet: View {
                     )
                     .navigationBarTitleDisplayMode(.inline)
                 case .widgetGuide:
-                    WidgetGuideView(taskManager: taskManager)
+                    WidgetGuideView(
+                        taskManager: taskManager,
+                        prayerSchedule: availability.isEnabled(.prayer) ? prayerManager.schedule : nil
+                    )
+                case .prayerSettings:
+                    PrayerSettingsView(
+                        viewModel: prayerSettingsViewModel,
+                        onOpen: { path.append($0) }
+                    )
+                case .prayerNotifications:
+                    PrayerNotificationSettingsView(viewModel: prayerSettingsViewModel)
+                case .prayerAdjustments:
+                    PrayerAdjustmentsView(viewModel: prayerSettingsViewModel)
+                case .prayerPlace:
+                    PrayerPlaceView(viewModel: prayerSettingsViewModel)
                 case .manageCategories:
                     ManageCategoryView(
                         taskManager: taskManager
