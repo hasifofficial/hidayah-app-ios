@@ -23,3 +23,16 @@
 "widget_surah_type" = "Surah";
 "widget_quick_access_configuration_description" = "Choose up to three surahs.";
 "widget_quick_access_surahs_parameter" = "Surahs";
+
+"widget_prayer_title" = "Prayer Times";
+"widget_prayer_description" = "See the next prayer and today’s prayer times.";
+"widget_prayer_empty" = "Set up Prayer Times in Hidayah.";
+"widget_prayer_stale" = "Open Hidayah to update prayer times.";
+"prayer_name_fajr" = "Fajr";
+"prayer_name_sunrise" = "Sunrise";
+"prayer_name_israk" = "Israk";
+"prayer_name_dhuha" = "Dhuha";
+"prayer_name_dhuhr" = "Dhuhr";
+"prayer_name_asr" = "Asr";
+"prayer_name_maghrib" = "Maghrib";
+"prayer_name_isha" = "Isha";

@@ -94,6 +94,8 @@
 			membershipExceptions = (
 				Core/Models/Category.swift,
 				Core/Models/NotificationIdentifier.swift,
+				Core/Models/Prayer/Prayer.swift,
+				Core/Models/Prayer/PrayerSchedule.swift,
 				Core/Models/Quran/SurahBookmark.swift,
 				Core/Models/TaskDetails.swift,
 				Core/Models/Tracker/TrackerBadge.swift,
@@ -106,6 +108,7 @@
 				Core/Tracker/TaskManager.swift,
 				Core/Tracker/TrackerHistoryEngine.swift,
 				Core/Tracker/TrackerNotificationScheduler.swift,
+				Shared/UI/Components/PrayerSky.swift,
 			);
 			target = 1B791FF62DC1B8D00007CDDF /* hidayah-app-widget */;
 		};
@@ -122,6 +125,8 @@
 			membershipExceptions = (
 				Core/Models/Category.swift,
 				Core/Models/NotificationIdentifier.swift,
+				Core/Models/Prayer/Prayer.swift,
+				Core/Models/Prayer/PrayerSchedule.swift,
 				Core/Models/Quran/SurahBookmark.swift,
 				Core/Models/TaskDetails.swift,
 				Core/Models/Tracker/TrackerBadge.swift,
@@ -134,6 +139,7 @@
 				Core/Tracker/TaskManager.swift,
 				Core/Tracker/TrackerHistoryEngine.swift,
 				Core/Tracker/TrackerNotificationScheduler.swift,
+				Shared/UI/Components/PrayerSky.swift,
 			);
 			target = CC3CBF9CCAF398625445E69E /* hidayah-app-widget-tests */;
 		};
@@ -141,13 +147,17 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Core/Models/Category.swift,
+				Core/Models/Prayer/Prayer.swift,
+				Core/Models/Prayer/PrayerSchedule.swift,
 				Core/Models/TaskDetails.swift,
+				Core/Prayer/PrayerCountdown.swift,
 				Core/Qibla/QiblaMath.swift,
 				Core/Qibla/QiblaSensor.swift,
 				Core/Rakaat/RakaatCounter.swift,
 				Core/Rakaat/RakaatFeedback.swift,
 				Core/Rakaat/RakaatLiveState.swift,
 				Core/Rakaat/RakaatPrayer.swift,
+				Core/Watch/WatchPrayerState.swift,
 				Core/Watch/WatchTrackerSnapshot.swift,
 				Core/Watch/WatchTrackerState.swift,
 				Features/Qibla/QiblaViewModel.swift,
@@ -155,6 +165,7 @@
 				Shared/Services/AppHaptics.swift,
 				Shared/UI/Components/Illustration.swift,
 				Shared/UI/Components/LevelColor.swift,
+				Shared/UI/Components/PrayerSky.swift,
 			);
 			target = 853B26A895C64D481F47659F /* hidayah-app-watch */;
 		};
