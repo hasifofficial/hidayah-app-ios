@@ -28,6 +28,10 @@ struct QadaFastingView: View {
                         celebration: viewModel.celebration
                     )
 
+                    if viewModel.showsQuickActions {
+                        quickActions
+                    }
+
                     yearsSection
 
                     if !viewModel.ledger.fasts.isEmpty {
@@ -37,16 +41,10 @@ struct QadaFastingView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 16)
-            // Room for the floating button over the last card.
-            .padding(.bottom, viewModel.showsAddMenu ? 100 : 16)
+            .padding(.bottom, 16)
             .animation(.spring(response: 0.45, dampingFraction: 0.85), value: viewModel.ledger)
         }
         .background(AppGradientBackground())
-        .overlay(alignment: .bottomTrailing) {
-            if viewModel.showsAddMenu {
-                addMenu
-            }
-        }
         .overlay(alignment: .top) {
             toast
         }
@@ -63,8 +61,8 @@ struct QadaFastingView: View {
             }
         }
         .onAppear(perform: viewModel.onAppear)
-        .sheet(item: $viewModel.sheet) { sheet in
-            sheetContent(sheet)
+        .navigationDestination(item: $viewModel.destination) { destination in
+            destinationView(destination)
         }
         .confirmationDialog(
             NSLocalizedString("qada_remove_fast_title", comment: ""),
@@ -115,7 +113,7 @@ struct QadaFastingView: View {
                 icon: "plus",
                 isEnabled: true
             ) {
-                viewModel.sheet = .addYear
+                viewModel.destination = .addYear
             }
             .padding(.top, 4)
         }
@@ -124,45 +122,29 @@ struct QadaFastingView: View {
 
     // MARK: - Logging
 
-    /// The floating + button, matching the Istiqamah tracker's: log a fast
-    /// or add another Ramadan.
-    private var addMenu: some View {
-        Menu {
+    /// Log a Fast and Add Ramadan under the card. Each shows only while it
+    /// can be used.
+    private var quickActions: some View {
+        HStack(spacing: 12) {
             if viewModel.canLogFast {
-                Button {
-                    viewModel.sheet = .logFast
-                } label: {
-                    Label(
-                        NSLocalizedString("qada_log_fast_menu", comment: ""),
-                        systemImage: "calendar.badge.plus"
-                    )
+                AppPrimaryButton(
+                    title: NSLocalizedString("qada_log_fast_menu", comment: ""),
+                    icon: "calendar.badge.plus",
+                    isEnabled: true
+                ) {
+                    viewModel.destination = .logFast
                 }
             }
 
             if viewModel.canAddYear {
-                Button {
-                    viewModel.sheet = .addYear
-                } label: {
-                    Label(
-                        NSLocalizedString("qada_add_year", comment: ""),
-                        systemImage: "moon.stars"
-                    )
+                AppSecondaryButton(
+                    title: NSLocalizedString("qada_add_year", comment: ""),
+                    icon: "moon.stars"
+                ) {
+                    viewModel.destination = .addYear
                 }
             }
-        } label: {
-            Image(systemName: "plus")
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundColor(.white)
-                .frame(width: 58, height: 58)
-                .background(Color.lightGreen)
-                .clipShape(Circle())
-                .shadow(color: Color.lightGreen.opacity(0.32), radius: 12, y: 6)
         }
-        .menuStyle(BorderlessButtonMenuStyle())
-        .accessibilityLabel(NSLocalizedString("qada_add_menu", comment: ""))
-        .padding(.trailing, 20)
-        .padding(.bottom, 24)
-        .transition(.scale.combined(with: .opacity))
     }
 
     // MARK: - Years
@@ -179,7 +161,7 @@ struct QadaFastingView: View {
                     isNext: year.hijriYear == viewModel.nextYear,
                     nextLabel: NSLocalizedString("qada_next_badge", comment: "")
                 ) {
-                    viewModel.sheet = .editYear(year.hijriYear)
+                    viewModel.destination = .editYear(year.hijriYear)
                 }
             }
         }
@@ -277,12 +259,12 @@ struct QadaFastingView: View {
 
     // MARK: - Pieces
 
+    /// A section title styled like the Istiqamah tracker's Today's Tasks.
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
-            .font(.system(size: 11, weight: .bold))
-            .foregroundColor(.textGray)
-            .textCase(.uppercase)
-            .padding(.leading, 4)
+            .font(.system(size: 16, weight: .bold))
+            .foregroundColor(.title)
+            .padding(.horizontal, 4)
             .padding(.top, 4)
     }
 
@@ -314,8 +296,8 @@ struct QadaFastingView: View {
     }
 
     @ViewBuilder
-    private func sheetContent(_ sheet: QadaFastingViewModel.Sheet) -> some View {
-        switch sheet {
+    private func destinationView(_ destination: QadaFastingViewModel.Destination) -> some View {
+        switch destination {
         case .addYear:
             QadaYearEditorView(
                 mode: .add(years: viewModel.addableYears),

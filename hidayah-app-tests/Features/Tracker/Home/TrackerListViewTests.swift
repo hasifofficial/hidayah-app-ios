@@ -146,4 +146,49 @@ final class TrackerListViewTests: XCTestCase {
         XCTAssertTrue(host.contains("160"))
         XCTAssertTrue(host.contains("Streak"))
     }
+
+    func test_addButtons_should_showUnderSummaryCard() {
+        // Arrange
+        let (taskManager, _, _) = makeTrackerFixture(start: Date())
+
+        // Act
+        let host = makeHost(taskManager)
+
+        // Assert
+        let labels = host.labels()
+        XCTAssertTrue(labels.contains("Add Task"))
+        XCTAssertTrue(labels.contains("Add Category"))
+        XCTAssertLessThan(
+            labels.firstIndex(of: "Add Task") ?? .max,
+            labels.firstIndex(of: "Today’s Tasks") ?? .min
+        )
+    }
+
+    func test_addTaskButton_should_pushAddTask() {
+        // Arrange
+        let (taskManager, _, _) = makeTrackerFixture(start: Date())
+        let host = makeHost(taskManager)
+
+        // Act
+        host.tapButton("Add Task")
+        host.pump(0.8)
+
+        // Assert
+        XCTAssertNil(host.controller.presentedViewController)
+        XCTAssertTrue(host.contains("Add a New Task"))
+    }
+
+    func test_addCategoryButton_should_pushAddCategory() {
+        // Arrange
+        let (taskManager, _, _) = makeTrackerFixture(start: Date())
+        let host = makeHost(taskManager)
+
+        // Act
+        host.tapButton("Add Category")
+        host.pump(0.8)
+
+        // Assert
+        XCTAssertNil(host.controller.presentedViewController)
+        XCTAssertTrue(host.contains("Create a Category"))
+    }
 }

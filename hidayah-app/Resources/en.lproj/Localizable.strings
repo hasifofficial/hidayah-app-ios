@@ -40,8 +40,8 @@
 
 "tracker_list_tab_bar_title" = "Tracker";
 "tracker_list_header_title" = "Istiqamah Tracker";
-"tracker_list_add_task_floating_button" = "Add Task";
-"tracker_list_add_category_floating_button" = "Add Category";
+"tracker_list_add_task" = "Add Task";
+"tracker_list_add_category" = "Add Category";
 
 "surah_description" = "%@ means %@ and consists of %@ verses. Its compilation order is %@. It was revealed in %@.";
 "surah_recitation_drawer_title" = "Choose recitation";
@@ -95,10 +95,8 @@
 "add_task_task_detail_task_name" = "Task Name";
 "add_task_task_detail_category" = "Category";
 "add_task_task_detail_add_task_button" = "Add Task";
-"add_task_cancel_button" = "Cancel";
 
 "add_category_header_title" = "Add Category";
-"add_category_cancel_button" = "Cancel";
 "add_category_category_detail_section_title" = "Category Details";
 "add_category_category_detail_category_name" = "Category Name";
 "add_category_category_detail_icon" = "Icon";
@@ -510,14 +508,13 @@
 "qada_log_fast_menu" = "Log a Fast";
 "qada_log_fast_title" = "Log a Fast";
 "qada_all_made_up" = "All made up, alhamdulillah";
-"qada_add_menu" = "Add";
 "qada_log_date_section" = "Day you fasted";
 "qada_log_fast" = "Log fast";
 "qada_error_already_logged" = "You've already logged a fast on this day.";
 "qada_error_future" = "You can't log a fast for a day that hasn't come yet.";
 "qada_error_nothing_owed" = "Every Ramadan is already made up.";
-"qada_years_section" = "Ramadan years";
-"qada_fasts_section" = "Fasts kept";
+"qada_years_section" = "Ramadan Years";
+"qada_fasts_section" = "Fasts Kept";
 "qada_year_title" = "Ramadan %d";
 "qada_year_progress" = "%1$d of %2$d made up";
 "qada_year_complete" = "Complete";
@@ -534,7 +531,6 @@
 "qada_days_owed_label" = "Days owed";
 "qada_already_made_up" = "%d already made up, so you can't go lower.";
 "qada_save_year" = "Save";
-"qada_cancel" = "Cancel";
 "qada_remove_year" = "Remove Ramadan";
 "qada_remove_year_title" = "Remove %@?";
 "qada_remove_year_message" = "The days owed and every fast logged for it will be deleted.";

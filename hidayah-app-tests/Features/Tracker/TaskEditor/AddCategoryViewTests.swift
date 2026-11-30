@@ -66,7 +66,6 @@ final class AddCategoryViewTests: XCTestCase {
 
         // Act
         host.tapButton("Add Category")
-        host.tapButton("Cancel")
 
         // Assert
         XCTAssertTrue(taskManager.customCategories.isEmpty)

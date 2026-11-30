@@ -66,74 +66,63 @@ struct QadaYearEditorView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    AppFormHeader(
-                        icon: "moon.stars.fill",
-                        title: NSLocalizedString(
-                            isEditing ? "qada_edit_year_intro_title" : "qada_add_year_intro_title",
-                            comment: ""
-                        ),
-                        subtitle: NSLocalizedString("qada_year_intro_subtitle", comment: ""),
-                        illustration: headerIllustration
-                    )
+        ScrollView {
+            VStack(spacing: 16) {
+                AppFormHeader(
+                    icon: "moon.stars.fill",
+                    title: NSLocalizedString(
+                        isEditing ? "qada_edit_year_intro_title" : "qada_add_year_intro_title",
+                        comment: ""
+                    ),
+                    subtitle: NSLocalizedString("qada_year_intro_subtitle", comment: ""),
+                    illustration: headerIllustration
+                )
 
-                    AppFormCard(title: NSLocalizedString("qada_year_section", comment: "")) {
-                        yearField
-                        daysField
-                    }
-
-                    AppPrimaryButton(
-                        title: NSLocalizedString("qada_save_year", comment: ""),
-                        icon: "checkmark",
-                        isEnabled: hijriYear > 0
-                    ) {
-                        onSave(hijriYear, owedDays)
-                        dismiss()
-                    }
-
-                    if isEditing {
-                        AppDestructiveButton(
-                            title: NSLocalizedString("qada_remove_year", comment: ""),
-                            icon: "trash"
-                        ) {
-                            confirmsRemoval = true
-                        }
-                    }
+                AppFormCard(title: NSLocalizedString("qada_year_section", comment: "")) {
+                    yearField
+                    daysField
                 }
-                .padding(16)
-            }
-            .background(.appBackground)
-            .navigationTitle(
-                NSLocalizedString(isEditing ? "qada_edit_year" : "qada_add_year", comment: "")
-            )
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(NSLocalizedString("qada_cancel", comment: "")) {
-                        dismiss()
-                    }
-                    .foregroundColor(.primary)
-                }
-            }
-            .confirmationDialog(
-                String(
-                    format: NSLocalizedString("qada_remove_year_title", comment: ""),
-                    yearTitle(hijriYear)
-                ),
-                isPresented: $confirmsRemoval,
-                titleVisibility: .visible
-            ) {
-                Button(NSLocalizedString("qada_remove_year", comment: ""), role: .destructive) {
-                    onRemove(hijriYear)
+
+                AppPrimaryButton(
+                    title: NSLocalizedString("qada_save_year", comment: ""),
+                    icon: "checkmark",
+                    isEnabled: hijriYear > 0
+                ) {
+                    onSave(hijriYear, owedDays)
                     dismiss()
                 }
-            } message: {
-                Text(NSLocalizedString("qada_remove_year_message", comment: ""))
+
+                if isEditing {
+                    AppDestructiveButton(
+                        title: NSLocalizedString("qada_remove_year", comment: ""),
+                        icon: "trash"
+                    ) {
+                        confirmsRemoval = true
+                    }
+                }
             }
+            .padding(16)
         }
-        .presentationDetents([.medium, .large])
+        .background(.appBackground)
+        .navigationTitle(
+            NSLocalizedString(isEditing ? "qada_edit_year" : "qada_add_year", comment: "")
+        )
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(
+            String(
+                format: NSLocalizedString("qada_remove_year_title", comment: ""),
+                yearTitle(hijriYear)
+            ),
+            isPresented: $confirmsRemoval,
+            titleVisibility: .visible
+        ) {
+            Button(NSLocalizedString("qada_remove_year", comment: ""), role: .destructive) {
+                onRemove(hijriYear)
+                dismiss()
+            }
+        } message: {
+            Text(NSLocalizedString("qada_remove_year_message", comment: ""))
+        }
     }
 
     @ViewBuilder

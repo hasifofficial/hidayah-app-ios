@@ -33,6 +33,11 @@ enum Illustration {
     /// a full moon with a tick once they're all made up.
     static let qadaMoon = "IllustrationQadaMoon"
     static let qadaMoonFull = "IllustrationQadaMoonFull"
+    /// Task editor headers: the tracker's clipboard with a new row or a
+    /// pencil, and the tiles with an empty slot for a new category.
+    static let taskAdd = "IllustrationTaskAdd"
+    static let taskEdit = "IllustrationTaskEdit"
+    static let categoryAdd = "IllustrationCategoryAdd"
 
     /// The size of an illustration in an empty state.
     static let emptyStateSize: CGFloat = 96

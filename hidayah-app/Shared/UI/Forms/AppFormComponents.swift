@@ -273,6 +273,32 @@ struct AppPrimaryButton: View {
     }
 }
 
+/// A full-width button in the app's green tint, for an action beside an
+/// `AppPrimaryButton` that matters less.
+struct AppSecondaryButton: View {
+    let title: String
+    let icon: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.system(size: 14, weight: .semibold))
+
+                Text(title)
+                    .font(.system(size: 15, weight: .semibold))
+            }
+            .foregroundColor(.lightGreen)
+            .frame(maxWidth: .infinity)
+            .frame(height: 50)
+            .background(Color.lightGreen.opacity(0.14))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 /// A full-width button for actions that remove something.
 struct AppDestructiveButton: View {
     let title: String

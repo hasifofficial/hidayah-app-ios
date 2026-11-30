@@ -22,56 +22,46 @@ struct QadaLogFastView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    AppFormCard(title: NSLocalizedString("qada_log_date_section", comment: "")) {
-                        DatePicker(
-                            NSLocalizedString("qada_log_date_section", comment: ""),
-                            selection: $date,
-                            in: ...today,
-                            displayedComponents: .date
-                        )
-                        .datePickerStyle(.graphical)
-                        .tint(.lightGreen)
-                        .labelsHidden()
-                        .onChange(of: date) {
-                            error = nil
-                        }
-
-                        if let error {
-                            Label(error, systemImage: "exclamationmark.circle.fill")
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundColor(.orange)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+        ScrollView {
+            VStack(spacing: 16) {
+                AppFormCard(title: NSLocalizedString("qada_log_date_section", comment: "")) {
+                    DatePicker(
+                        NSLocalizedString("qada_log_date_section", comment: ""),
+                        selection: $date,
+                        in: ...today,
+                        displayedComponents: .date
+                    )
+                    .datePickerStyle(.graphical)
+                    .tint(.lightGreen)
+                    .labelsHidden()
+                    .onChange(of: date) {
+                        error = nil
                     }
 
-                    AppPrimaryButton(
-                        title: NSLocalizedString("qada_log_fast", comment: ""),
-                        icon: "checkmark",
-                        isEnabled: true
-                    ) {
-                        if let message = onLog(date) {
-                            error = message
-                        } else {
-                            dismiss()
-                        }
+                    if let error {
+                        Label(error, systemImage: "exclamationmark.circle.fill")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(16)
-            }
-            .background(.appBackground)
-            .navigationTitle(NSLocalizedString("qada_log_fast_title", comment: ""))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(NSLocalizedString("qada_cancel", comment: "")) {
+
+                AppPrimaryButton(
+                    title: NSLocalizedString("qada_log_fast", comment: ""),
+                    icon: "checkmark",
+                    isEnabled: true
+                ) {
+                    if let message = onLog(date) {
+                        error = message
+                    } else {
                         dismiss()
                     }
-                    .foregroundColor(.primary)
                 }
             }
+            .padding(16)
         }
+        .background(.appBackground)
+        .navigationTitle(NSLocalizedString("qada_log_fast_title", comment: ""))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

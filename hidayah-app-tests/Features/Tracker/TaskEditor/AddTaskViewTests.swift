@@ -41,7 +41,8 @@ final class AddTaskViewTests: XCTestCase {
         XCTAssertTrue(host.contains("Add a New Task"))
         XCTAssertTrue(host.contains("Give it a clear name and choose a category."))
         XCTAssertTrue(host.contains("Upon Waking Up"))
-        XCTAssertTrue(host.contains("Cancel"))
+        // Pushed onto the tracker's stack, so the back button closes it.
+        XCTAssertFalse(host.contains("Cancel"))
     }
 
     func test_addTask_should_saveATrimmedTaskInTheSelectedCategory() {
@@ -68,7 +69,6 @@ final class AddTaskViewTests: XCTestCase {
         // Act
         host.type("   ")
         host.tapButton("Add Task")
-        host.tapButton("Cancel")
 
         // Assert
         XCTAssertEqual(taskManager.tasks.count, 3)
