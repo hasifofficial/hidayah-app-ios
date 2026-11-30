@@ -504,5 +504,125 @@ b += '<rect x="63" y="61" width="34" height="34" rx="9" fill="#2FB872" fill-opac
 pd, pb = plus_badge(80, 78, 11)
 out['CategoryAdd'] = svg(d + pd, b + pb)
 
+
+# Prayer times: one mosque through the day, in a thick rounded tile whose sky
+# changes with the prayer. The sun or moon is drawn large so each still reads
+# at 24pt.
+def mosque(dome, dome_dark, wall, wall_dark, window, x=0):
+    m = f'<g transform="translate({x} 0)">'
+    # minarets
+    for mx in (30, 84):
+        m += f'<rect x="{mx}" y="56" width="7" height="38" rx="1.5" fill="{wall_dark}"/><rect x="{mx-1.5}" y="64" width="10" height="3" rx="1.5" fill="{wall}"/>'
+        m += f'<path d="M{mx} 56 Q{mx} 49 {mx+3.5} 45 Q{mx+7} 49 {mx+7} 56 Z" fill="{dome}"/>'
+    # hall and dome
+    m += f'<rect x="40" y="74" width="41" height="20" rx="2" fill="{wall}"/>'
+    m += f'<path d="M44 74 C40 60 52 56 60.5 46 C69 56 81 60 77 74 Z" fill="{dome}"/>'
+    m += f'<path d="M66 53 C74 59 80 63 77 74 L69 74 C73 66 71 59 66 53 Z" fill="{dome_dark}" fill-opacity="0.45"/>'
+    m += f'<path d="M50 70 Q48 62 57 55" stroke="#fff" stroke-opacity="0.45" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    m += f'<path d="M60.5 47 L60.5 41" stroke="#E9BF4C" stroke-width="1.8" stroke-linecap="round"/><circle cx="60.5" cy="40" r="2.2" fill="#F6D77A"/>'
+    m += f'<path d="M55.5 94 L55.5 85 Q55.5 80 60.5 78 Q65.5 80 65.5 85 L65.5 94 Z" fill="{window}"/>'
+    for wx in (45, 71):
+        m += f'<path d="M{wx} 89 L{wx} 83.5 Q{wx} 80.5 {wx+2.5} 79.5 Q{wx+5} 80.5 {wx+5} 83.5 L{wx+5} 89 Z" fill="{window}"/>'
+    return m + '</g>'
+
+def prayer_scene(sky, edge, hill_back, hill_front, sky_body, colours, extra_defs=''):
+    sd, se = shadow(60, 111, 42, 5)
+    stops = ''.join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in sky)
+    defs = sd + f'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">{stops}</linearGradient>'
+    defs += lg('hb', *hill_back) + lg('hf', *hill_front) + extra_defs
+    defs += '<clipPath id="tile"><rect x="12" y="10" width="96" height="92" rx="25"/></clipPath>'
+    body = se + f'<rect x="12" y="15" width="96" height="92" rx="25" fill="{edge}"/>'
+    body += '<rect x="12" y="10" width="96" height="92" rx="25" fill="url(#sky)"/>'
+    body += '<g clip-path="url(#tile)">' + sky_body
+    body += '<path d="M8 88 Q34 74 62 84 Q90 92 112 80 L112 110 L8 110 Z" fill="url(#hb)"/>'
+    body += mosque(*colours)
+    body += '<path d="M8 96 Q36 86 64 92 Q90 97 112 89 L112 110 L8 110 Z" fill="url(#hf)"/></g>'
+    body += '<path d="M19 36 Q19 17 38 17 L70 17" stroke="#fff" stroke-opacity="0.38" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    return svg(defs, body)
+
+def rays(cx, cy, r1, r2, n, colour, start=0, width=3.4, opacity=1):
+    out_ = ''
+    for k in range(n):
+        a = math.radians(start + k * 360 / n)
+        out_ += f'<line x1="{cx+math.cos(a)*r1:.1f}" y1="{cy+math.sin(a)*r1:.1f}" x2="{cx+math.cos(a)*r2:.1f}" y2="{cy+math.sin(a)*r2:.1f}" stroke="{colour}" stroke-opacity="{opacity}" stroke-width="{width}" stroke-linecap="round"/>'
+    return out_
+
+def sun_def(a, b, c):
+    return f'<radialGradient id="sun" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="{a}"/><stop offset="0.5" stop-color="{b}"/><stop offset="1" stop-color="{c}"/></radialGradient>'
+
+def cloud(x, y, k, o=0.9):
+    return f'<g transform="translate({x} {y}) scale({k})" fill="#fff" fill-opacity="{o}"><circle cx="6" cy="8" r="6"/><circle cx="14" cy="5" r="8"/><circle cx="23" cy="8" r="6"/><rect x="2" y="7" width="25" height="7" rx="3.5"/></g>'
+
+moon_def = lg('moon', '#FFF6D0', '#F2B437', 0, 0, 1, 1)
+
+# Fajr: the first light under a thin moon and the morning star
+out['PrayerFajr'] = prayer_scene(
+    [(0, '#1E2A6B'), (0.45, '#5A5FB5'), (0.72, '#E59AA8'), (0.9, '#FFD9A0')], '#171F52',
+    ('#6A6FB8', '#3E4690'), ('#2C5C63', '#173A44'),
+    f'<path d="{crescent_path((36, 36), 14, (42, 31), 12.5)}" fill="url(#moon)"/>' + sparkle(78, 30, 8, '#FFF8DC') + sparkle(94, 46, 3.5, '#FFFFFF') + sparkle(56, 24, 3, '#FFFFFF') + sparkle(22, 58, 2.6, '#FFFFFF'),
+    ('#6E86C8', '#2F4385', '#B9C3E8', '#8794CB', '#FFE08A'), moon_def)
+
+# Sunrise: the sun coming up behind the hills
+out['PrayerSunrise'] = prayer_scene(
+    [(0, '#7CC4F2'), (0.5, '#FFE0A8'), (0.85, '#FFB36B')], '#C77B35',
+    ('#A5E8C4', '#5CC593'), ('#4CBF85', '#1E7D50'),
+    '<circle cx="60" cy="72" r="40" fill="#FFF3C4" fill-opacity="0.45"/>' + rays(60, 72, 38, 50, 16, '#FFC23A', 0, 4) + '<circle cx="60" cy="72" r="31" fill="url(#sun)"/>' + cloud(18, 28, 0.75, 0.85),
+    ('#E8A24A', '#A86216', '#FFF6E4', '#F0DDBB', '#B4722A'), sun_def('#FFF6C8', '#FFCB45', '#FF9A2B'))
+
+# Israk: the sun just clear of the horizon, a spear's height up
+out['PrayerIsrak'] = prayer_scene(
+    [(0, '#8CCBEA'), (0.45, '#FFE9BC'), (0.85, '#FFC98A')], '#C98B3F',
+    ('#B5E3B0', '#7CC58A'), ('#63BE7C', '#2C8452'),
+    '<circle cx="30" cy="56" r="26" fill="#FFF3C4" fill-opacity="0.55"/>' + rays(30, 56, 19.5, 26, 14, '#FFBE3C', 0, 3.4) + '<circle cx="30" cy="56" r="15" fill="url(#sun)"/>' + cloud(74, 24, 0.9, 0.9),
+    ('#E0A860', '#9C6420', '#FFF8EA', '#EFDDBE', '#B4722A'), sun_def('#FFF8D4', '#FFD05A', '#FFA02E'))
+
+# Dhuha: the morning sun climbing in a soft blue sky
+out['PrayerDhuha'] = prayer_scene(
+    [(0, '#3FA9D8'), (0.6, '#9ADBEA'), (1, '#EAF8E6')], '#1F7C99',
+    ('#A6E5B4', '#62C48A'), ('#4FBE7E', '#1F8250'),
+    '<circle cx="36" cy="38" r="25" fill="#FFF6CC" fill-opacity="0.45"/>' + rays(36, 38, 18.5, 25, 12, '#FFDC66', 15, 3.4) + '<circle cx="36" cy="38" r="14" fill="url(#sun)"/>' + cloud(72, 26, 0.95) + cloud(90, 48, 0.55, 0.85),
+    ('#37B0A0', '#146B62', '#FFFFFF', '#DDEBE8', '#3B9DB8'), sun_def('#FFFBE0', '#FFDB55', '#FFB52A'))
+
+# Dhuhr: the sun high in a clear sky
+out['PrayerDhuhr'] = prayer_scene(
+    [(0, '#1E96EE'), (0.6, '#6CC6FA'), (1, '#C9EEFF')], '#1465AE',
+    ('#9AE3B4', '#53BE85'), ('#43B878', '#1A7748'),
+    '<circle cx="60" cy="27" r="22" fill="#FFF3C4" fill-opacity="0.35"/>' + rays(60, 27, 16, 21.5, 12, '#FFE27A', 0, 3.4) + '<circle cx="60" cy="27" r="12.5" fill="url(#sun)"/>' + cloud(18, 44, 0.8) + cloud(82, 38, 0.65, 0.85),
+    ('#2FB47A', '#0F6B45', '#FFFFFF', '#DCE8EE', '#2D8FC4'), sun_def('#FFFBE0', '#FFD84A', '#FFB020'))
+
+# Asr: the sun halfway down, in warm light
+out['PrayerAsr'] = prayer_scene(
+    [(0, '#4FA8DE'), (0.5, '#BFD9C8'), (0.85, '#FFD98A')], '#B8852F',
+    ('#D8CF7A', '#A3A648'), ('#8DAE4C', '#557A2A'),
+    '<circle cx="86" cy="44" r="27" fill="#FFF0B8" fill-opacity="0.45"/>' + rays(86, 44, 20.5, 27, 12, '#FFC94A', 15, 3.4) + '<circle cx="86" cy="44" r="16" fill="url(#sun)"/>' + cloud(20, 30, 0.95, 0.9),
+    ('#D9A441', '#94661A', '#FFF4DA', '#E9D3A2', '#A8742C'), sun_def('#FFF6C8', '#FFCF4D', '#F79A1E'))
+
+# Maghrib: the sun going down in a red sky
+out['PrayerMaghrib'] = prayer_scene(
+    [(0, '#5B2E83'), (0.4, '#C2437F'), (0.68, '#FF7A4F'), (0.92, '#FFC15E')], '#4A2163',
+    ('#A2487F', '#6B2C66'), ('#4F2560', '#2E1442'),
+    '<circle cx="60" cy="80" r="44" fill="#FFD98A" fill-opacity="0.28"/><circle cx="60" cy="78" r="34" fill="url(#sun)"/>'
+    + '<path d="M20 44 L50 44 M66 36 L96 36 M74 50 L100 50" stroke="#FFD2A8" stroke-opacity="0.6" stroke-width="3.2" stroke-linecap="round"/>' + sparkle(34, 26, 3, '#FFE9D0'),
+    ('#7A2F6E', '#431742', '#5E2A63', '#48204F', '#FFC15E'), sun_def('#FFE9A0', '#FF9A4A', '#F2553C'))
+
+# Isha: night, with the moon up and the lamps lit
+out['PrayerIsha'] = prayer_scene(
+    [(0, '#0B1238'), (0.6, '#1F2F6B'), (1, '#34509A')], '#060A24',
+    ('#24407A', '#172A58'), ('#12504A', '#082B2E'),
+    '<circle cx="80" cy="36" r="27" fill="#FFE9A8" fill-opacity="0.12"/>' + f'<path d="{crescent_path((78, 37), 19, (86, 30), 16.5)}" fill="url(#moon)"/>' + sparkle(34, 30, 5.5, '#FFF3C4') + sparkle(50, 22, 3, '#FFFFFF') + sparkle(24, 52, 3.4, '#FFFFFF') + sparkle(46, 46, 2.4, '#FFFFFF') + sparkle(98, 62, 2.8, '#FFFFFF'),
+    ('#2E7D74', '#123F42', '#3A4F8C', '#2A3A70', '#FFD36B'), moon_def)
+
+# Prayer Times: the mosque on a clock face
+sd, se = shadow(60, 110, 38, 5)
+defs = sd + lg('rim', '#4FD08F', '#13623F') + '<radialGradient id="face" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDEFE6"/></radialGradient>' + lg('hf', '#43B878', '#1A7748') + lg('gold', '#F6D77A', '#C08A1E') + '<clipPath id="tile"><circle cx="60" cy="58" r="40"/></clipPath>'
+body = se + '<circle cx="60" cy="62" r="48" fill="#0D4A2F"/><circle cx="60" cy="58" r="48" fill="url(#rim)"/><circle cx="60" cy="58" r="40" fill="url(#face)"/>'
+for k in range(12):
+    a = math.radians(k*30); r1 = 33 if k % 3 == 0 else 35
+    body += f'<line x1="{60+math.sin(a)*r1:.1f}" y1="{58-math.cos(a)*r1:.1f}" x2="{60+math.sin(a)*37:.1f}" y2="{58-math.cos(a)*37:.1f}" stroke="#8FB3A2" stroke-width="{2.6 if k%3==0 else 1.4}" stroke-linecap="round"/>'
+body += '<g clip-path="url(#tile)"><g transform="translate(17 24) scale(0.71)">' + mosque('#2FB47A', '#0F6B45', '#F3F7F5', '#C9DBD2', '#1D7A50') + '</g><path d="M14 92 Q60 82 106 92 L106 104 L14 104 Z" fill="url(#hf)"/></g>'
+body += '<path d="M60 52 L60 30 M60 52 L76 43" stroke="#12402C" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="60" cy="52" r="4.4" fill="url(#gold)"/>'
+body += '<path d="M24 44 A40 40 0 0 1 48 20" stroke="#fff" stroke-opacity="0.45" stroke-width="3" fill="none" stroke-linecap="round"/>'
+out['Prayer'] = svg(defs, body)
+
 for k, v in out.items():
     open(f'{k}.svg', 'w').write(v)
