@@ -88,6 +88,14 @@ struct PrayerTimesView: View {
                 }
             }
         }
+
+        if let source = viewModel.sourceText {
+            Text(source)
+                .font(.system(size: 12))
+                .foregroundColor(.textGray)
+                .multilineTextAlignment(.center)
+                .padding(.top, 4)
+        }
     }
 
     private var dayPicker: some View {

@@ -26,7 +26,7 @@ struct PrayerTimesQuery: Equatable, Sendable {
         var jakimZone: String? = nil
         /// Goes up when the same choices are asked for differently, so times
         /// saved before are downloaded again.
-        var revision: Int? = 3
+        var revision: Int? = 4
 
         /// Whether these are JAKIM's times, chosen or automatic in Malaysia.
         var usesJAKIM: Bool {

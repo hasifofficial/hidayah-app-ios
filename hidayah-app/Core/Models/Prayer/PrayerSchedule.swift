@@ -5,6 +5,13 @@
 
 import Foundation
 
+/// Where times came from.
+enum PrayerTimesSource: String, Codable, Sendable {
+    case aladhan
+    /// JAKIM's official times.
+    case eSolat
+}
+
 /// One day's times at one place.
 struct PrayerDay: Codable, Equatable, Sendable {
     /// "2026-12-01", in the place's time zone.
@@ -19,6 +26,9 @@ struct PrayerDay: Codable, Equatable, Sendable {
     /// otherwise they follow from sunrise.
     var israk: Date? = nil
     var dhuha: Date? = nil
+    /// Nil is Aladhan. Kept per day, since Aladhan fills days e-Solat is
+    /// missing.
+    var source: PrayerTimesSource? = nil
 
     /// Minutes after sunrise, for a source without them. They follow the
     /// Federal Territories Mufti (Israk, 12 to 15 minutes) and JAKIM's
@@ -60,7 +70,8 @@ struct PrayerDay: Codable, Equatable, Sendable {
             maghrib: moved(.maghrib),
             isha: moved(.isha),
             israk: Self.after(moved(.israk), minutes: minutes[.sunrise] ?? 0),
-            dhuha: Self.after(moved(.dhuha), minutes: minutes[.sunrise] ?? 0)
+            dhuha: Self.after(moved(.dhuha), minutes: minutes[.sunrise] ?? 0),
+            source: source
         )
     }
 

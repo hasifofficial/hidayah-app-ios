@@ -43,6 +43,19 @@ final class PrayerTimesViewModel {
         manager.problem.map(PrayerTimesFormatter.problem)
     }
 
+    /// Where the shown day's times come from.
+    var sourceText: String? {
+        guard let day = shownDay else { return nil }
+        let name: String
+        switch day.source ?? .aladhan {
+        case .eSolat:
+            name = NSLocalizedString("prayer_source_esolat", comment: "")
+        case .aladhan:
+            name = NSLocalizedString("prayer_source_aladhan", comment: "")
+        }
+        return String(format: NSLocalizedString("prayer_source_format", comment: ""), name)
+    }
+
     // MARK: - Days
 
     /// A moment in the day the list shows.

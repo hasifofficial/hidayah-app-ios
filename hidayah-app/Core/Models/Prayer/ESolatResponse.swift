@@ -80,7 +80,8 @@ private extension ESolatResponse.Day {
             asr: asr,
             maghrib: maghrib,
             isha: isha,
-            dhuha: dhuha.flatMap(time)
+            dhuha: dhuha.flatMap(time),
+            source: .eSolat
         )
         return prayerDay.isInOrder ? prayerDay : nil
     }

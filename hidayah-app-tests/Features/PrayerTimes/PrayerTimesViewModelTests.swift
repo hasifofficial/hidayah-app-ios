@@ -76,6 +76,51 @@ final class PrayerTimesViewModelTests: XCTestCase {
         XCTAssertTrue(sut.canGoBack)
     }
 
+    func test_sourceText_should_nameESolat_when_official() async {
+        // Arrange
+        harness.eSolat.isOnline = true
+        _ = await harness.makeReadyManager()
+
+        // Act
+        let sut = makeSUT()
+
+        // Assert
+        XCTAssertEqual(sut.sourceText, "Prayer data based on JAKIM e-Solat")
+    }
+
+    func test_sourceText_should_followTheShownDay() async {
+        // Arrange: e-Solat has no 2027 yet, so Aladhan's days fill in.
+        harness.eSolat.isOnline = true
+        harness.clock.now = PrayerFixtures.date(31, 10)
+        harness.service.result = .success(
+            try! JSONDecoder().decode(
+                PrayerTimesResponse.self,
+                from: Data(PrayerFixtures.calendarJSON([
+                    PrayerFixtures.dayJSON(1).replacingOccurrences(of: "2026-12-", with: "2027-01-")
+                        .replacingOccurrences(of: "01-12-2026", with: "01-01-2027")
+                ]).utf8)
+            )
+        )
+        _ = await harness.makeReadyManager()
+        let sut = makeSUT()
+        let today = sut.sourceText
+
+        // Act
+        sut.goForward()
+
+        // Assert
+        XCTAssertEqual(today, "Prayer data based on JAKIM e-Solat")
+        XCTAssertEqual(sut.sourceText, "Prayer data based on Aladhan")
+    }
+
+    func test_sourceText_should_beNil_when_thereAreNoTimes() {
+        // Arrange & Act
+        let sut = makeSUT()
+
+        // Assert
+        XCTAssertNil(sut.sourceText)
+    }
+
     func test_toggleNotification_should_muteOnePrayer() async {
         // Arrange
         _ = await harness.makeReadyManager()

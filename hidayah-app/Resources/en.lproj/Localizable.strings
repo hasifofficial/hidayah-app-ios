@@ -561,6 +561,9 @@
 "prayer_day_yesterday" = "Yesterday";
 "prayer_previous_day" = "Previous day";
 "prayer_next_day" = "Next day";
+"prayer_source_format" = "Prayer data based on %@";
+"prayer_source_esolat" = "JAKIM e-Solat";
+"prayer_source_aladhan" = "Aladhan";
 "prayer_bell_accessibility" = "%@ notification";
 "prayer_setup_title" = "Find Your Prayer Times";
 "prayer_setup_message" = "Use your location or choose a city to see prayer times and get a notification for each prayer.";

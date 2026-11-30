@@ -5,13 +5,6 @@
 
 import Foundation
 
-/// Where a timetable came from.
-enum PrayerTimesSource: String, Codable, Sendable {
-    case aladhan
-    /// JAKIM's official times.
-    case eSolat
-}
-
 /// Downloads a run of days: JAKIM's official times from e-Solat in Malaysia,
 /// Aladhan's everywhere else and for anything e-Solat can't give.
 struct PrayerTimetableLoader: Sendable {

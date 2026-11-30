@@ -107,7 +107,7 @@ final class PrayerTimesViewTests: ViewsTestCase {
         }
         XCTAssertTrue(host.contains("Fajr notification"))
         XCTAssertFalse(host.contains("Sunrise notification"))
-        XCTAssertFalse(host.contains("JAKIM"), "No footer")
+        XCTAssertTrue(host.contains("Prayer data based on Aladhan"))
     }
 
     func test_screen_should_leaveOutHiddenTimes() async {
