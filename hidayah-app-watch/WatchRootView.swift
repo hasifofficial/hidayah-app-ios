@@ -13,6 +13,20 @@ struct WatchRootView: View {
         NavigationStack {
             List {
                 Section {
+                if let prayerState = trackerModel.prayerState {
+                    NavigationLink {
+                        WatchPrayerView(state: trackerModel.prayerState)
+                    } label: {
+                        TimelineView(.everyMinute) { context in
+                            WatchHomeRow(
+                                title: String(localized: "watch_home_prayer"),
+                                subtitle: prayerSubtitle(prayerState, now: context.date),
+                                illustration: "IllustrationPrayer"
+                            )
+                        }
+                    }
+                }
+
                 NavigationLink {
                     WatchTrackerView(model: trackerModel)
                 } label: {
@@ -78,6 +92,12 @@ struct WatchRootView: View {
             rakaatModel.completedRakaat,
             rakaatModel.rakaatCount
         )
+    }
+
+    /// "Asr 4:26 PM".
+    private func prayerSubtitle(_ state: WatchPrayerState, now: Date) -> String? {
+        guard let schedule = state.schedule, let next = schedule.next(after: now) else { return nil }
+        return "\(next.prayer.displayName) \(schedule.timeText(next.date))"
     }
 
     private func trackerSubtitle(now: Date) -> String {
