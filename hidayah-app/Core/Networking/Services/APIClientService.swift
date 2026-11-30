@@ -22,6 +22,7 @@ final class APIClientService: Sendable {
         urlComponents.scheme = endpoint.scheme
         urlComponents.host = endpoint.host
         urlComponents.path = endpoint.path
+        urlComponents.queryItems = endpoint.queryItems
 
         guard let url = urlComponents.url else {
             throw RequestError.invalidURL
@@ -39,6 +40,16 @@ final class APIClientService: Sendable {
             request.httpBody = try? JSONSerialization.data(
                 withJSONObject: body,
                 options: []
+            )
+        }
+
+        if let formItems = endpoint.formItems {
+            var form = URLComponents()
+            form.queryItems = formItems
+            request.httpBody = form.percentEncodedQuery.map { Data($0.utf8) }
+            request.setValue(
+                "application/x-www-form-urlencoded",
+                forHTTPHeaderField: "Content-Type"
             )
         }
 
