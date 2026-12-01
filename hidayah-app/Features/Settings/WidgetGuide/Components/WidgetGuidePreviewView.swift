@@ -240,7 +240,8 @@ struct WidgetGuidePreviewView: View {
                             .font(.system(size: 17, weight: .bold))
                             .minimumScaleFactor(0.7)
 
-                        Text(PrayerCountdown.text(from: now, to: next.date))
+                        Text(timerInterval: now...next.date, countsDown: true)
+                            .monospacedDigit()
                             .font(.system(size: 11, weight: .medium))
                             .opacity(0.9)
 

@@ -93,6 +93,19 @@ private struct PrayerWidgetScene: View {
     }
 }
 
+/// "2:45:10", ticking down. Only the system's timer text ticks in a widget, so
+/// hours aren't padded as they are in the app.
+struct PrayerWidgetCountdown: View {
+    let now: Date
+    let date: Date
+
+    var body: some View {
+        Text(timerInterval: min(now, date)...date, countsDown: true)
+            .monospacedDigit()
+            .multilineTextAlignment(.leading)
+    }
+}
+
 /// The logo and the next prayer's scene, then its name, time and how long is
 /// left.
 struct PrayerWidgetSmallView: View {
@@ -116,7 +129,7 @@ struct PrayerWidgetSmallView: View {
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .monospacedDigit()
 
-                Text(next.date, style: .relative)
+                PrayerWidgetCountdown(now: entry.date, date: next.date)
                     .font(.system(size: 11))
                     .opacity(0.85)
                     .minimumScaleFactor(0.8)
@@ -153,9 +166,9 @@ struct PrayerWidgetMediumView: View {
                             .monospacedDigit()
                             .minimumScaleFactor(0.7)
 
-                        // A relative date asks for all the width there is,
-                        // so the place goes on its own line.
-                        Text(next.date, style: .relative)
+                        // A timer asks for all the width there is, so the place
+                        // goes on its own line.
+                        PrayerWidgetCountdown(now: entry.date, date: next.date)
                             .font(.system(size: 11, weight: .medium))
                             .opacity(0.9)
 
@@ -262,7 +275,7 @@ struct PrayerWidgetRectangularView: View {
                 Text(schedule.timeText(next.date))
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
                     .monospacedDigit()
-                Text(next.date, style: .relative)
+                PrayerWidgetCountdown(now: entry.date, date: next.date)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
