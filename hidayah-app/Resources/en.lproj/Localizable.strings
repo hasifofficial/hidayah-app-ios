@@ -570,7 +570,7 @@
 "prayer_setup_use_location" = "Use My Location";
 "prayer_setup_locating" = "Finding You…";
 "prayer_setup_choose_city" = "Choose a City";
-"prayer_setup_privacy" = "Your approximate location, to about a kilometre, is sent to the Aladhan prayer times service to work out the times. In Malaysia, your JAKIM zone is sent to e-Solat, and Aladhan is only used for what e-Solat can’t provide.";
+"prayer_setup_privacy" = "Your approximate location is used only to work out your prayer times.";
 "prayer_unavailable_title" = "No Prayer Times Yet";
 "prayer_try_again" = "Try Again";
 "prayer_open_system_settings" = "Open Settings";
