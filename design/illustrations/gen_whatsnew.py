@@ -245,6 +245,50 @@ def qada(t):
     return doc(t, defs, body)
 scenes['qada'] = qada
 
+# Prayer Times: the mosque clock with a gold bell for the azan, and a phone
+# showing the next prayer's scene above the day's list, Maghrib next.
+def bell(x, y, s, uid):
+    defs = lg(f'{uid}bl', '#FFE28A', '#E39A1B', 0, 0, 1, 1) + lg(f'{uid}bc', '#E0991C', '#A86408')
+    cup = 'M0 -22 C10 -22 15 -14 15 -4 C15 6 18 10 21 14 L-21 14 C-18 10 -15 6 -15 -4 C-15 -14 -10 -22 0 -22 Z'
+    body = (f'<g transform="translate({x} {y}) scale({s}) rotate(-12)">'
+            f'<circle cx="0" cy="19" r="6" fill="url(#{uid}bc)"/>'
+            f'<path d="{cup}" transform="translate(1.5 3.5)" fill="#A8650C"/>'
+            f'<circle cx="0" cy="-24" r="4" fill="#E9A92C"/>'
+            f'<path d="{cup}" fill="url(#{uid}bl)"/>'
+            f'<path d="M-9 -8 C-9 -14 -6 -17 -2 -18" stroke="#fff" stroke-opacity="0.65" stroke-width="3" fill="none" stroke-linecap="round"/>'
+            f'<path d="M-16 9 L16 9" stroke="#fff" stroke-opacity="0.35" stroke-width="1.8" stroke-linecap="round"/></g>'
+            f'<path d="M{x - 27*s:.1f} {y - 16*s:.1f} Q{x - 33*s:.1f} {y - 4*s:.1f} {x - 29*s:.1f} {y + 8*s:.1f} '
+            f'M{x + 25*s:.1f} {y - 22*s:.1f} Q{x + 33*s:.1f} {y - 12*s:.1f} {x + 32*s:.1f} {y}" '
+            f'stroke="#E6B54A" stroke-width="{2.8*s:.1f}" fill="none" stroke-linecap="round"/>')
+    return defs, body
+
+def prayer(t):
+    pd, pb, (sx, sy, sw, sh) = phone(t, 190, 22, 90, 174, 'y')
+    defs = pd + lg('ysky', '#7A3B8C', '#FF9A5A') + lg('ynow', '#45C98A', '#167049', 0, 0, 1, 1)
+    body = art('Prayer', 26, 26, 160) + pb
+    # The next prayer's card: Maghrib's sky, its tile, and the countdown.
+    nx, ny, nw, nh = sx + 5, sy + 17, sw - 10, 54
+    body += f'<rect x="{nx}" y="{ny}" width="{nw}" height="{nh}" rx="10" fill="url(#ysky)"/>'
+    body += art('PrayerMaghrib', nx + 2, ny + 6, 40)
+    body += f'<rect x="{nx+44}" y="{ny+14}" width="15" height="3.5" rx="1.75" fill="#fff" fill-opacity="0.65"/>'
+    body += f'<rect x="{nx+44}" y="{ny+21}" width="20" height="5" rx="2.5" fill="#fff"/>'
+    for i in range(3):
+        body += f'<rect x="{nx+44+i*7.5}" y="{ny+31}" width="5.5" height="7" rx="1.8" fill="#FFE18A"/>'
+    # The five prayers; Maghrib, the fourth, is highlighted.
+    for i, name in enumerate(('PrayerFajr', 'PrayerDhuhr', 'PrayerAsr', 'PrayerMaghrib', 'PrayerIsha')):
+        ry = ny + nh + 6 + i * 16
+        on = i == 3
+        if on:
+            body += f'<rect x="{sx+4}" y="{ry}" width="{sw-8}" height="15" rx="6" fill="url(#ynow)"/>'
+        body += art(name, sx + 7, ry + 0.5, 14)
+        body += f'<rect x="{sx+25}" y="{ry+5.2}" width="{(16, 20, 14, 22, 15)[i]}" height="4.5" rx="2.25" fill="{"#FFFFFF" if on else t["line"]}"/>'
+        body += f'<rect x="{sx+sw-21}" y="{ry+5.2}" width="13" height="4.5" rx="2.25" fill="{"#FFFFFF" if on else t["line2"]}" fill-opacity="{0.85 if on else 1}"/>'
+    bd, bb = bell(157, 160, 0.85, 'y')
+    body += bb
+    body += sparkles([(42, 44, 7), (296, 60, 5), (74, 182, 4, '#E6B54A', 0.8)])
+    return doc(t, defs + bd, body)
+scenes['prayer'] = prayer
+
 # Apple Watch: a watch showing the tracker ring, with Tasbih and Qibla beside it.
 def watch(t):
     defs = lg('wstrap', '#3B4541', '#1C2220') + lg('wcase', '#6A7470', '#232A27', 0, 0, 1, 1)
