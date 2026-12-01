@@ -54,8 +54,40 @@ struct PrayerHeroCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
-        .background(PrayerSky(prayer: next.prayer))
+        .background(PrayerHeroBackground(prayer: next.prayer))
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The prayer's scene, blurred into its sky, with a shade toward the text so
+/// white stays readable over a bright sun.
+private struct PrayerHeroBackground: View {
+    let prayer: Prayer
+
+    var body: some View {
+        ZStack {
+            PrayerSky(prayer: prayer)
+
+            // Laid over a clear colour, so the image takes the card's size
+            // instead of setting it.
+            Color.clear
+                .overlay {
+                    Image(prayer.illustration)
+                        .resizable()
+                        .scaledToFill()
+                        .scaleEffect(1.35)
+                        .blur(radius: 22)
+                        .opacity(0.75)
+                }
+                .clipped()
+
+            LinearGradient(
+                colors: [.black.opacity(0.5), .black.opacity(0.2)],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+        }
+        .accessibilityHidden(true)
     }
 }
