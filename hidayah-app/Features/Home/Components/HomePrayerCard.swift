@@ -85,7 +85,7 @@ struct HomePrayerCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(PrayerSky(prayer: next.prayer))
+        .background(PrayerSceneBackground(prayer: next.prayer, trailingShade: 0.4))
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .contentShape(Rectangle())
     }
