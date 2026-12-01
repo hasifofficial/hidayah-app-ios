@@ -49,7 +49,7 @@ struct WatchPrayerView: View {
                     )
                 }
             } footer: {
-                Text(schedule.placeName)
+                Text(schedule.locationName)
             }
         }
     }

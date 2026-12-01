@@ -188,6 +188,13 @@ final class PrayerTimesManagerTests: XCTestCase {
         XCTAssertEqual(harness.eSolat.requests.first?.zone, "WLY01")
         XCTAssertEqual(sut.source, .eSolat)
         XCTAssertEqual(sut.timetableZone, "WLY01")
+        XCTAssertEqual(sut.schedule?.locationName, "Kuala Lumpur, Putrajaya")
+        XCTAssertEqual(
+            sut.schedule?.window(from: harness.clock.now, days: 2).locationName,
+            "Kuala Lumpur, Putrajaya"
+        )
+        // Notifications keep the short name.
+        XCTAssertEqual(sut.schedule?.placeName, "Kuala Lumpur")
         XCTAssertEqual(sut.schedule?.day("2026-12-02")?.maghrib, PrayerFixtures.date(2, 19, 3))
         XCTAssertEqual(sut.schedule?.day("2026-12-02")?.time(.dhuha), PrayerFixtures.date(2, 7, 28))
     }
@@ -203,6 +210,7 @@ final class PrayerTimesManagerTests: XCTestCase {
         XCTAssertTrue(harness.eSolat.requests.isEmpty)
         XCTAssertNil(harness.manager.jakimZone)
         XCTAssertEqual(harness.manager.source, .aladhan)
+        XCTAssertEqual(harness.manager.schedule?.locationName, "London")
     }
 
     func test_update_should_useAladhan_when_anotherMethodIsChosen() async {

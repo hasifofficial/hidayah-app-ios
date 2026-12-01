@@ -54,11 +54,19 @@ struct HomePrayerCard: View {
                         .foregroundColor(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
+                        // Only shrinks to fit the width, not the height.
+                        .fixedSize(horizontal: false, vertical: true)
 
-                    PrayerCountdownText(date: next.date, suffix: " · \(schedule.placeName)")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(.white.opacity(0.9))
-                    .lineLimit(1)
+                    PrayerCountdownText(date: next.date)
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+
+                    Text(schedule.locationName)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(.white.opacity(0.85))
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 // Takes exactly the room between the illustration and the
                 // arrow, so long names can't push the card wider.

@@ -125,7 +125,7 @@ struct PrayerWidgetSmallView: View {
                     Image(systemName: "location.fill")
                         .font(.system(size: 8))
                         .accessibilityHidden(true)
-                    Text(schedule.placeName)
+                    Text(schedule.locationName)
                         .font(.system(size: 10, weight: .medium))
                 }
                 .opacity(0.85)
@@ -159,7 +159,7 @@ struct PrayerWidgetMediumView: View {
                             .font(.system(size: 11, weight: .medium))
                             .opacity(0.9)
 
-                        Text(schedule.placeName)
+                        Text(schedule.locationName)
                             .font(.system(size: 10, weight: .medium))
                             .opacity(0.8)
                     }

@@ -9,14 +9,12 @@ import SwiftUI
 /// hours and minutes instead.
 struct PrayerCountdownText: View {
     let date: Date
-    /// Follows the clock on the same line.
-    var suffix = ""
 
     var body: some View {
         TimelineView(.periodic(from: Self.wholeSecond(.now), by: 1)) { context in
-            Text(PrayerCountdown.clock(from: context.date, to: date) + suffix)
+            Text(PrayerCountdown.clock(from: context.date, to: date))
                 .monospacedDigit()
-                .accessibilityLabel(PrayerCountdown.text(from: context.date, to: date) + suffix)
+                .accessibilityLabel(PrayerCountdown.text(from: context.date, to: date))
         }
     }
 

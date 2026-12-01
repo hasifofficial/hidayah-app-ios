@@ -95,6 +95,13 @@ struct PrayerSchedule: Codable, Equatable, Sendable {
     let days: [PrayerDay]
     /// Times the user hides. They still count when finding the time of day.
     var hidden: [Prayer]? = nil
+    /// The districts in the JAKIM zone, when the times are JAKIM's:
+    /// "Gombak, Petaling, Sepang".
+    var zoneName: String? = nil
+
+    /// Where the times are for: the zone when they are for all of it, else
+    /// the place.
+    var locationName: String { zoneName ?? placeName }
 
     /// The times to show, in order.
     var visiblePrayers: [Prayer] {
@@ -140,7 +147,8 @@ struct PrayerSchedule: Codable, Equatable, Sendable {
             placeName: placeName,
             timeZoneID: timeZoneID,
             days: Array(days.filter { $0.dayKey >= first }.prefix(count)),
-            hidden: hidden
+            hidden: hidden,
+            zoneName: zoneName
         )
     }
 

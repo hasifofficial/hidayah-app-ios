@@ -244,7 +244,7 @@ struct WidgetGuidePreviewView: View {
                             .font(.system(size: 11, weight: .medium))
                             .opacity(0.9)
 
-                        Text(prayerSchedule.placeName)
+                        Text(prayerSchedule.locationName)
                             .font(.system(size: 10, weight: .medium))
                             .opacity(0.8)
                     }

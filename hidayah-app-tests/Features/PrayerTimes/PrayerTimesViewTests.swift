@@ -39,16 +39,39 @@ final class PrayerTimesViewTests: ViewsTestCase {
         }
     }
 
-    func test_countdown_should_readInWordsWithItsSuffix() {
+    func test_countdown_should_readInWords() {
         // Arrange
         let date = Date().addingTimeInterval(2 * 60 * 60 - 30)
 
         // Act
-        let host = sceneHost(PrayerCountdownText(date: date, suffix: " · Kuala Lumpur"), size: phone)
+        let host = sceneHost(PrayerCountdownText(date: date), size: phone)
         host.pump(0.3)
 
         // Assert
-        XCTAssertTrue(host.contains("in 2 hr · Kuala Lumpur"), "\(host.labels())")
+        XCTAssertTrue(host.contains("in 2 hr"), "\(host.labels())")
+    }
+
+    func test_cards_should_showTheZone_when_timesAreJAKIMs() throws {
+        // Arrange
+        var schedule = PrayerSchedule.sample(on: Date(), placeName: "Subang Jaya")
+        schedule.zoneName = "Gombak, Petaling, Sepang"
+        let next = try XCTUnwrap(schedule.next(after: Date()))
+
+        // Act
+        let home = sceneHost(
+            HomePrayerCard(schedule: schedule, hasPlace: true, isRefreshing: false, onOpen: {}),
+            size: phone
+        )
+        home.pump(0.3)
+        let homeLabels = home.labels()
+        let hero = sceneHost(PrayerHeroCard(schedule: schedule, next: next), size: phone)
+        hero.pump(0.3)
+
+        // Assert
+        for labels in [homeLabels, hero.labels()] {
+            XCTAssertTrue(labels.contains { $0.contains("Gombak, Petaling, Sepang") }, "\(labels)")
+            XCTAssertFalse(labels.contains { $0.contains("Subang Jaya") })
+        }
     }
 
     func test_homeCard_should_offerSetUp_when_noPlaceIsSet() {

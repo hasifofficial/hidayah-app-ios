@@ -352,11 +352,13 @@ struct PrayerTimetable: Codable, Equatable, Sendable {
     func schedule(for settings: PrayerSettings) -> PrayerSchedule {
         let minutes = settings.adjustmentsByPrayer
         let hidden = Prayer.optional.filter(settings.isHidden)
+        let zone = source == .eSolat ? basis.jakimZone.flatMap(JakimZone.zone) : nil
         return PrayerSchedule(
             placeName: placeName,
             timeZoneID: basis.timeZoneID,
             days: days.map { $0.adjusted(by: minutes) },
-            hidden: hidden.isEmpty ? nil : hidden
+            hidden: hidden.isEmpty ? nil : hidden,
+            zoneName: zone?.name
         )
     }
 
