@@ -41,7 +41,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Hidayah uses your location to point you toward the Qibla and to find prayer times near you. For prayer times, your approximate location is sent to the Aladhan prayer times service, or in Malaysia your JAKIM zone to e-Solat.</string>
+	<string>Hidayah uses your location to point you toward the Qibla and to find prayer times near you.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
