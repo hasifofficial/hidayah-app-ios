@@ -75,6 +75,7 @@ struct RakaatView: View {
         .navigationTitle(NSLocalizedString("rakaat_header_title", comment: ""))
         .navigationBarTitleDisplayMode(.large)
         .onAppear {
+            viewModel.suggestCurrentPrayer()
             if case .custom(let rakaat) = viewModel.prayer {
                 customRakaat = rakaat
             }
@@ -288,21 +289,40 @@ struct RakaatView: View {
             AppHaptics.selection()
             viewModel.prayer = prayer
         } label: {
-            Text(prayer.displayName)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(isSelected ? .white : .title)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity)
-                .frame(height: 40)
-                .background(isSelected ? Color.lightGreen : Color.backgroundGray, in: Capsule())
-                .overlay {
-                    Capsule().stroke(Color.textGray.opacity(isSelected ? 0 : 0.1), lineWidth: 1)
-                }
+            HStack(spacing: 6) {
+                pillIcon(prayer, isSelected: isSelected)
+
+                Text(prayer.displayName)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(isSelected ? .white : .title)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity)
+            .frame(height: 40)
+            .background(isSelected ? Color.lightGreen : Color.backgroundGray, in: Capsule())
+            .overlay {
+                Capsule().stroke(Color.textGray.opacity(isSelected ? 0 : 0.1), lineWidth: 1)
+            }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(prayer.displayName), \(rakaatCountText(prayer.rakaatCount))")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// The prayer's scene from Prayer Times, or sliders for Custom.
+    @ViewBuilder
+    private func pillIcon(_ prayer: RakaatPrayer, isSelected: Bool) -> some View {
+        if let time = prayer.prayerTime {
+            IllustrationImage(name: time.illustration, size: 24)
+        } else {
+            Image(systemName: "slider.horizontal.3")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(isSelected ? .white : .lightGreen)
+                .frame(width: 24, height: 24)
+                .accessibilityHidden(true)
+        }
     }
 
     private var guideRow: some View {

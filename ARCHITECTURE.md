@@ -217,6 +217,7 @@ The shared files are listed in **two** exception sets on the `hidayah-app` folde
 - **Notifications.** iOS keeps 64 pending notifications; `PrayerNotificationScheduler` uses 54 of them, about ten days of azan (five with early reminders). They are topped up whenever the app opens and by a background refresh (`PrayerBackgroundRefresh`).
 - **Wording.** `PrayerMessageTone` words notifications and early reminders. Gentle and Encouraging have a line per prayer, so a new notifying time needs strings for both.
 - **Azan.** No recordings are bundled yet, so only Notification Sound and Silent can be chosen. `AzanSound` explains how to add one; it becomes selectable by itself.
+- **Rakaat.** `RakaatViewModel.suggestCurrentPrayer` chooses the prayer whose time it is, once per prayer time; a suggestion isn't remembered as the user's choice.
 - **Flag.** `isPrayerTimeEnabled` in the config, off until it says otherwise. Turning it off clears the widget's copy, the notifications and the Watch, and keeps the settings.
 
 ## Persistence

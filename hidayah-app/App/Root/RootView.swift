@@ -89,7 +89,7 @@ struct RootView: View {
     @State private var tasbihViewModel = TasbihViewModel()
     /// The phone lies face up on the mat, where vibrations can't be felt,
     /// so it shows the count and cues on screen; the Watch taps instead.
-    @State private var rakaatViewModel = RakaatViewModel(playsHaptics: false)
+    @State private var rakaatViewModel: RakaatViewModel
     @State private var qiblaViewModel: QiblaViewModel
     @State private var qadaViewModel: QadaFastingViewModel
     @State private var prayerViewModel: PrayerTimesViewModel
@@ -113,6 +113,12 @@ struct RootView: View {
         self.surahService = surahService
         self.featureFlags = featureFlags
         self.prayerManager = prayerManager
+        _rakaatViewModel = State(
+            initialValue: RakaatViewModel(
+                playsHaptics: false,
+                currentMoment: { prayerManager.currentMoment(at: $0) }
+            )
+        )
         _prayerViewModel = State(initialValue: PrayerTimesViewModel(manager: prayerManager))
         _qadaViewModel = State(initialValue: QadaFastingViewModel(manager: qadaManager))
         _qiblaViewModel = State(

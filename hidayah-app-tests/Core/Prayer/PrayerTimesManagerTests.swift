@@ -345,6 +345,21 @@ final class PrayerTimesManagerTests: XCTestCase {
         XCTAssertFalse(harness.center.pending.isEmpty)
     }
 
+    func test_currentMoment_should_needTimesForTheDayAndTheFeatureOn() async {
+        // Arrange
+        let sut = await harness.makeReadyManager()
+
+        // Act
+        let now = sut.currentMoment(at: PrayerFixtures.date(2, 14))
+        let expired = sut.currentMoment(at: PrayerFixtures.date(2, 14, month: 3))
+        sut.setEnabled(false)
+
+        // Assert
+        XCTAssertEqual(now?.prayer, .dhuhr)
+        XCTAssertNil(expired)
+        XCTAssertNil(sut.currentMoment(at: PrayerFixtures.date(2, 14)))
+    }
+
     // MARK: - Watch
 
     func test_watchPrayerState_should_followTheManager() async {

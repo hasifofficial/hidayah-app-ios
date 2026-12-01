@@ -103,6 +103,13 @@ final class PrayerTimesManager {
         return basis.jakimZone.flatMap(JakimZone.zone)
     }
 
+    /// The time of day `date` falls in; nil while the feature is off or
+    /// there are no times for that day.
+    func currentMoment(at date: Date) -> PrayerMoment? {
+        guard isEnabled, let schedule, schedule.day(at: date) != nil else { return nil }
+        return schedule.current(at: date)
+    }
+
     // MARK: - Feature flag
 
     func setEnabled(_ enabled: Bool) {
