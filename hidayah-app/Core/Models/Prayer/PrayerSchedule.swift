@@ -134,6 +134,12 @@ struct PrayerSchedule: Codable, Equatable, Sendable {
         moments.last { $0.date <= date }
     }
 
+    /// The latest of the five prayers to have begun: Fajr until Dhuhr, even
+    /// after sunrise.
+    func latestPrayer(at date: Date) -> PrayerMoment? {
+        moments.last { $0.date <= date && $0.prayer.isObligatory }
+    }
+
     /// The next of the five prayers after `date`.
     func next(after date: Date) -> PrayerMoment? {
         moments.first { $0.date > date && $0.prayer.isObligatory }

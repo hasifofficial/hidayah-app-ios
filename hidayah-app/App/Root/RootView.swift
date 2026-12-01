@@ -116,7 +116,7 @@ struct RootView: View {
         _rakaatViewModel = State(
             initialValue: RakaatViewModel(
                 playsHaptics: false,
-                currentMoment: { prayerManager.currentMoment(at: $0) }
+                latestPrayer: { prayerManager.latestPrayer(at: $0) }
             )
         )
         _prayerViewModel = State(initialValue: PrayerTimesViewModel(manager: prayerManager))

@@ -33,8 +33,8 @@ final class RakaatViewModel {
 
     var prayer: RakaatPrayer {
         didSet {
-            // Only a choice is remembered, so between prayers, such as at
-            // Dhuha, the screen goes back to what was last chosen.
+            // Only a choice is remembered, so without prayer times the
+            // screen opens on what was last chosen.
             if !isSuggesting { Storage.saveRakaatPrayer(prayer) }
         }
     }
@@ -59,8 +59,8 @@ final class RakaatViewModel {
     /// True once the counting screen has faded to black.
     private(set) var isScreenDark = false
 
-    /// Where the time of day comes from, for choosing the prayer.
-    @ObservationIgnored private let currentMoment: (Date) -> PrayerMoment?
+    /// The latest of the five prayers to have begun, for choosing it.
+    @ObservationIgnored private let latestPrayer: (Date) -> PrayerMoment?
     /// The prayer time last suggested, so a choice made during it stays.
     @ObservationIgnored private var suggestedMoment: PrayerMoment?
     @ObservationIgnored private var isSuggesting = false
@@ -92,7 +92,7 @@ final class RakaatViewModel {
         schedule: @escaping Scheduler = RakaatViewModel.defaultSchedule,
         playsHaptics: Bool = true,
         screen: ScreenBrightnessControlling? = DeviceScreenBrightness(),
-        currentMoment: @escaping (Date) -> PrayerMoment? = { _ in nil }
+        latestPrayer: @escaping (Date) -> PrayerMoment? = { _ in nil }
     ) {
         let prayer = Storage.loadRakaatPrayer() ?? .dhuhr
         self.prayer = prayer
@@ -103,7 +103,7 @@ final class RakaatViewModel {
         self.schedule = schedule
         self.playsHaptics = playsHaptics
         self.screen = screen
-        self.currentMoment = currentMoment
+        self.latestPrayer = latestPrayer
         self.usesFocusScreen = Storage.load(key: .rakaatFocusScreen) as? Bool ?? true
     }
 
@@ -148,11 +148,12 @@ final class RakaatViewModel {
         scheduleFade(after: Self.wakeDuration)
     }
 
-    /// Chooses the prayer whose time it is, once per prayer time, while
-    /// nothing is being counted. Between prayers it leaves the choice alone.
+    /// Chooses the latest prayer to have begun, such as Fajr until Dhuhr,
+    /// once per prayer, while nothing is being counted. Without prayer times
+    /// it leaves the choice alone.
     func suggestCurrentPrayer() {
         guard phase == .setup,
-              let moment = currentMoment(now()),
+              let moment = latestPrayer(now()),
               moment != suggestedMoment,
               let suggestion = RakaatPrayer.preset(for: moment.prayer) else {
             return

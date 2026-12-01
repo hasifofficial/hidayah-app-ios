@@ -81,7 +81,7 @@ final class RakaatViewModelTests: XCTestCase {
             schedule: { [weak self] _, action in self?.scheduled.append(action) },
             playsHaptics: false,
             screen: screen,
-            currentMoment: { [weak self] _ in self?.moment }
+            latestPrayer: { [weak self] _ in self?.moment }
         )
     }
 
@@ -463,17 +463,13 @@ final class RakaatViewModelTests: XCTestCase {
         XCTAssertEqual(sut.prayer, .maghrib)
     }
 
-    func test_suggestCurrentPrayer_should_leaveTheChoice_betweenPrayersOrWithoutTimes() {
+    func test_suggestCurrentPrayer_should_leaveTheChoice_when_thereAreNoTimes() {
         // Arrange
         Storage.saveRakaatPrayer(.custom(rakaat: 2))
         let sut = makeViewModel()
 
         // Act
         sut.suggestCurrentPrayer()
-        for prayer in [Prayer.sunrise, .israk, .dhuha] {
-            moment = PrayerMoment(prayer: prayer, date: clock.now)
-            sut.suggestCurrentPrayer()
-        }
 
         // Assert
         XCTAssertEqual(sut.prayer, .custom(rakaat: 2))
