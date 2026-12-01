@@ -50,6 +50,7 @@ final class RakaatViewModelTests: XCTestCase {
     private var clock: TestClock!
     private var screen: FakeScreen!
     private var scheduled: [@MainActor () -> Void] = []
+    private var moment: PrayerMoment?
 
     override func setUp() async throws {
         try await super.setUp()
@@ -59,6 +60,7 @@ final class RakaatViewModelTests: XCTestCase {
         screen = FakeScreen()
         clock = TestClock(Date(timeIntervalSince1970: 3_000_000))
         scheduled = []
+        moment = nil
     }
 
     override func tearDown() async throws {
@@ -78,7 +80,8 @@ final class RakaatViewModelTests: XCTestCase {
             now: { [clock] in clock!.now },
             schedule: { [weak self] _, action in self?.scheduled.append(action) },
             playsHaptics: false,
-            screen: screen
+            screen: screen,
+            latestPrayer: { [weak self] _ in self?.moment }
         )
     }
 
@@ -412,5 +415,92 @@ final class RakaatViewModelTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(screen.brightness, 0.8)
+    }
+
+    // MARK: - Suggesting the current prayer
+
+    func test_suggestCurrentPrayer_should_chooseEachPrayerInItsTime() {
+        // Arrange
+        let sut = makeViewModel()
+
+        // Act
+        let chosen = Prayer.obligatory.enumerated().map { index, prayer -> RakaatPrayer in
+            moment = PrayerMoment(prayer: prayer, date: Date(timeIntervalSince1970: Double(index)))
+            sut.suggestCurrentPrayer()
+            return sut.prayer
+        }
+
+        // Assert
+        XCTAssertEqual(chosen, [.fajr, .dhuhr, .asr, .maghrib, .isha])
+    }
+
+    func test_suggestCurrentPrayer_should_keepAChoiceMadeDuringThePrayerTime() {
+        // Arrange
+        let sut = makeViewModel()
+        moment = PrayerMoment(prayer: .asr, date: clock.now)
+        sut.suggestCurrentPrayer()
+        sut.prayer = .custom(rakaat: 2)
+
+        // Act
+        sut.suggestCurrentPrayer()
+
+        // Assert
+        XCTAssertEqual(sut.prayer, .custom(rakaat: 2))
+    }
+
+    func test_suggestCurrentPrayer_should_chooseAgain_when_theNextPrayerBegins() {
+        // Arrange
+        let sut = makeViewModel()
+        moment = PrayerMoment(prayer: .asr, date: clock.now)
+        sut.suggestCurrentPrayer()
+        sut.prayer = .custom(rakaat: 2)
+
+        // Act
+        moment = PrayerMoment(prayer: .maghrib, date: clock.now.addingTimeInterval(1))
+        sut.sceneDidBecomeActive()
+
+        // Assert
+        XCTAssertEqual(sut.prayer, .maghrib)
+    }
+
+    func test_suggestCurrentPrayer_should_leaveTheChoice_when_thereAreNoTimes() {
+        // Arrange
+        Storage.saveRakaatPrayer(.custom(rakaat: 2))
+        let sut = makeViewModel()
+
+        // Act
+        sut.suggestCurrentPrayer()
+
+        // Assert
+        XCTAssertEqual(sut.prayer, .custom(rakaat: 2))
+    }
+
+    func test_suggestCurrentPrayer_should_notReplaceTheRememberedChoice() {
+        // Arrange
+        Storage.saveRakaatPrayer(.custom(rakaat: 2))
+        let sut = makeViewModel()
+        moment = PrayerMoment(prayer: .isha, date: clock.now)
+
+        // Act
+        sut.suggestCurrentPrayer()
+
+        // Assert
+        XCTAssertEqual(sut.prayer, .isha)
+        XCTAssertEqual(Storage.loadRakaatPrayer(), .custom(rakaat: 2))
+    }
+
+    func test_suggestCurrentPrayer_should_doNothing_whilePraying() {
+        // Arrange
+        let sut = makeViewModel()
+        sut.prayer = .fajr
+        sut.start()
+        moment = PrayerMoment(prayer: .dhuhr, date: clock.now)
+
+        // Act
+        sut.sceneDidBecomeActive()
+
+        // Assert
+        XCTAssertEqual(sut.prayer, .fajr)
+        sut.stop()
     }
 }

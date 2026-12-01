@@ -66,4 +66,15 @@ final class RakaatPrayerTests: XCTestCase {
         // Assert
         XCTAssertEqual(decoded, prayers)
     }
+
+    func test_prayerTime_should_matchEveryPreset() {
+        // Arrange & Act
+        let times = RakaatPrayer.presets.map(\.prayerTime)
+
+        // Assert
+        XCTAssertEqual(times, Prayer.obligatory)
+        XCTAssertNil(RakaatPrayer.custom(rakaat: 2).prayerTime)
+        XCTAssertEqual(RakaatPrayer.preset(for: .maghrib), .maghrib)
+        XCTAssertNil(RakaatPrayer.preset(for: .dhuha))
+    }
 }

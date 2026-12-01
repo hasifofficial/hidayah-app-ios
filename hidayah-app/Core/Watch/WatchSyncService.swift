@@ -6,8 +6,8 @@
 import Foundation
 import WatchConnectivity
 
-/// The iPhone side of the Watch link. Sends the tracker to the Watch after
-/// every change and applies completions the Watch asks for. iPhone only.
+/// The iPhone side of the Watch link. Sends the tracker and the prayer times
+/// to the Watch after every change and applies completions the Watch asks for. iPhone only.
 @MainActor
 final class WatchSyncService: NSObject {
     static let shared = WatchSyncService(
@@ -23,6 +23,8 @@ final class WatchSyncService: NSObject {
     /// The live rakaat session, kept in the application context beside the
     /// tracker so a Watch app opened mid-prayer catches up.
     private var rakaatPayload: [String: Any]?
+    private weak var prayerManager: PrayerTimesManager?
+    private var lastSentPrayerState: WatchPrayerState?
     var rakaatCommandHandler: ((RakaatCommand) -> Void)?
 
     init(
@@ -44,6 +46,53 @@ final class WatchSyncService: NSObject {
         guard let session else { return }
         session.delegate = self
         session.activate()
+    }
+
+    /// Sends the prayer times too, whenever they change.
+    func start(prayerManager: PrayerTimesManager) {
+        self.prayerManager = prayerManager
+        prayerManager.onChange = { [weak self] in
+            self?.sendPrayerState()
+        }
+    }
+
+    /// The prayer times for the Watch; nil while the feature is off.
+    func makePrayerState() -> WatchPrayerState? {
+        guard let prayerManager, prayerManager.isEnabled else { return nil }
+        return WatchPrayerState(
+            schedule: prayerManager.schedule?.window(from: now(), days: WatchPrayerState.days)
+        )
+    }
+
+    private var prayerPayload: [String: Any] {
+        makePrayerState().flatMap(WatchMessage.payload(for:)) ?? [:]
+    }
+
+    /// What a Watch asking for a snapshot gets back.
+    private func snapshotReply() -> [String: Any] {
+        let tracker = makeSnapshot().flatMap(WatchMessage.payload(for:)) ?? [:]
+        return tracker.merging(prayerPayload) { current, _ in current }
+    }
+
+    private func sendPrayerState() {
+        let state = makePrayerState()
+        guard state != lastSentPrayerState,
+              let session,
+              session.activationState == .activated,
+              session.isPaired,
+              session.isWatchAppInstalled else {
+            return
+        }
+
+        let tracker = makeSnapshot().flatMap(WatchMessage.payload(for:)) ?? [:]
+        do {
+            try session.updateApplicationContext(context(with: tracker))
+            lastSentPrayerState = state
+        } catch {
+            #if DEBUG
+            print("Watch context update failed: \(error.localizedDescription)")
+            #endif
+        }
     }
 
     /// Applies a completion from the Watch, then always answers with a fresh
@@ -139,10 +188,13 @@ extension WatchSyncService: RakaatWatchLink {
         try? session.updateApplicationContext(context(with: snapshotPayload))
     }
 
-    /// The whole application context: `payload` plus the rakaat session.
-    /// Each update replaces the context, so both go in every time.
+    /// The whole application context: `payload` plus the rakaat session and
+    /// the prayer times. Each update replaces the context, so all go in
+    /// every time.
     private func context(with payload: [String: Any]) -> [String: Any] {
-        payload.merging(rakaatPayload ?? [:]) { current, _ in current }
+        payload
+            .merging(rakaatPayload ?? [:]) { current, _ in current }
+            .merging(prayerPayload) { current, _ in current }
     }
 
     /// Applies a correction the Watch sent for the live rakaat session.
@@ -237,8 +289,7 @@ extension WatchSyncService: WCSessionDelegate {
             return
         }
         Task { @MainActor in
-            let payload = self.makeSnapshot().flatMap(WatchMessage.payload(for:))
-            replyHandler(payload ?? [:])
+            replyHandler(self.snapshotReply())
         }
     }
 }

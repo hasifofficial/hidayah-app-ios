@@ -8,10 +8,13 @@ import SwiftUI
 struct WidgetGuideView: View {
     @State private var viewModel: WidgetGuideViewModel
 
-    init(taskManager: TaskManager) {
+    @Environment(\.featureAvailability) private var availability
+
+    init(taskManager: TaskManager, prayerSchedule: PrayerSchedule? = nil) {
         _viewModel = State(
             initialValue: WidgetGuideViewModel(
-                taskManager: taskManager
+                taskManager: taskManager,
+                prayerSchedule: prayerSchedule
             )
         )
     }
@@ -27,7 +30,8 @@ struct WidgetGuideView: View {
                     completedCount: viewModel.completedCount,
                     totalCount: viewModel.totalCount,
                     upcomingTasks: viewModel.upcomingTasks,
-                    quickSurahs: viewModel.quickSurahs
+                    quickSurahs: viewModel.quickSurahs,
+                    prayerSchedule: viewModel.prayerSchedule
                 )
 
                 selectedWidgetInfo
@@ -57,34 +61,38 @@ struct WidgetGuideView: View {
                 .foregroundColor(.textGray)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            HStack(spacing: 8) {
-                ForEach(WidgetGuideKind.allCases) { kind in
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.22)) {
-                            viewModel.select(kind)
-                        }
-                    } label: {
-                        HStack(spacing: 6) {
-                            IllustrationImage(name: kind.illustration, size: 20)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(viewModel.kinds(for: availability)) { kind in
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.22)) {
+                                viewModel.select(kind)
+                            }
+                        } label: {
+                            HStack(spacing: 6) {
+                                IllustrationImage(name: kind.illustration, size: 20)
 
-                            Text(NSLocalizedString(kind.titleKey, comment: ""))
-                                .font(.system(size: 12, weight: .semibold))
+                                Text(NSLocalizedString(kind.titleKey, comment: ""))
+                                    .font(.system(size: 12, weight: .semibold))
+                            }
+                            .foregroundColor(
+                                viewModel.selectedWidget == kind ? .white : .title
+                            )
+                            .padding(.horizontal, 14)
+                            .frame(height: 38)
+                            .background(
+                                viewModel.selectedWidget == kind
+                                    ? Color.lightGreen
+                                    : Color.backgroundGray
+                            )
+                            .clipShape(Capsule())
                         }
-                        .foregroundColor(
-                            viewModel.selectedWidget == kind ? .white : .title
-                        )
-                        .padding(.horizontal, 14)
-                        .frame(height: 38)
-                        .background(
-                            viewModel.selectedWidget == kind
-                                ? Color.lightGreen
-                                : Color.backgroundGray
-                        )
-                        .clipShape(Capsule())
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
+            .contentMargins(.horizontal, 16, for: .scrollContent)
+            .padding(.horizontal, -16)
         }
     }
 

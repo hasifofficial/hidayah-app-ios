@@ -26,6 +26,9 @@ struct HomeView: View {
     /// Shows a Qada card under the tracker while fasts are still owed.
     var qadaManager: QadaFastingManager? = nil
     var onOpenQada: () -> Void = {}
+    /// Shows the prayer times card above the tracker.
+    var prayerManager: PrayerTimesManager? = nil
+    var onOpenPrayerTimes: () -> Void = {}
 
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.featureAvailability) private var availability
@@ -51,7 +54,7 @@ struct HomeView: View {
                     .padding(.bottom, 10)
                     .loadAnimation(delay: 0.04, offset: 12)
 
-                if showsTracker || showsQada {
+                if showsPrayer || showsTracker || showsQada {
                     todaySection
                         .loadAnimation(delay: 0.08, offset: 12)
                 }
@@ -166,6 +169,15 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionHeader(NSLocalizedString("home_today_title", comment: ""))
 
+            if showsPrayer, let prayerManager {
+                HomePrayerCard(
+                    schedule: prayerManager.schedule,
+                    hasPlace: prayerManager.hasPlace,
+                    isRefreshing: prayerManager.isRefreshing,
+                    onOpen: onOpenPrayerTimes
+                )
+            }
+
             if showsTracker {
                 trackerCard
             }
@@ -180,6 +192,10 @@ struct HomeView: View {
             }
         }
         .readableColumn()
+    }
+
+    private var showsPrayer: Bool {
+        availability.isEnabled(.prayer) && prayerManager != nil
     }
 
     private var showsTracker: Bool {

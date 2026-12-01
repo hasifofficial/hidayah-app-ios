@@ -24,6 +24,7 @@ class AppController: NSObject {
     )
     let taskManager: TaskManager
     let featureFlags: FeatureFlags
+    let prayerManager: PrayerTimesManager
     private let store: HidayahStore
     private let notificationCenter: NotificationScheduling
     private let watchSync: WatchSyncService
@@ -34,10 +35,12 @@ class AppController: NSObject {
         scheduler: TrackerNotificationScheduler = .shared,
         notificationCenter: NotificationScheduling = UNUserNotificationCenter.current(),
         watchSync: WatchSyncService = .shared,
-        featureFlags: FeatureFlags = .shared
+        featureFlags: FeatureFlags = .shared,
+        prayerManager: PrayerTimesManager = .shared
     ) {
         self.taskManager = taskManager
         self.featureFlags = featureFlags
+        self.prayerManager = prayerManager
         self.store = store
         self.notificationCenter = notificationCenter
         self.watchSync = watchSync
@@ -48,6 +51,9 @@ class AppController: NSObject {
         // respects them; RootView applies each download after that.
         router.apply(featureFlags.availability)
         watchSync.start(taskManager: taskManager)
+        watchSync.start(prayerManager: prayerManager)
+        prayerManager.setEnabled(featureFlags.isEnabled(.prayer))
+        prayerManager.clearIfDisabled()
 
         // Firebase may only be configured once per process.
         if FirebaseApp.app() == nil {
@@ -102,6 +108,14 @@ class AppController: NSObject {
 }
 
 extension AppController {
+    /// Downloads the flags, then brings prayer times up to date under what
+    /// they say.
+    func refreshFlagsAndPrayerTimes() async {
+        await featureFlags.refresh()
+        prayerManager.setEnabled(featureFlags.isEnabled(.prayer))
+        await prayerManager.refresh()
+    }
+
     private func reportStoreFailureIfNeeded() {
         guard let error = store.loadError else { return }
 

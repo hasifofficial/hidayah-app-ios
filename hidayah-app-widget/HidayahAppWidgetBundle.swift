@@ -13,5 +13,6 @@ struct HidayahAppWidgetBundle: WidgetBundle {
     var body: some Widget {
         TrackerWidget()
         QuickSurahWidget()
+        PrayerWidget()
     }
 }

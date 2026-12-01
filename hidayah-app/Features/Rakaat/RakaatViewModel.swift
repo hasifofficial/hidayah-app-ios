@@ -32,7 +32,11 @@ final class RakaatViewModel {
     typealias Scheduler = (_ delay: TimeInterval, _ action: @escaping @MainActor @Sendable () -> Void) -> Void
 
     var prayer: RakaatPrayer {
-        didSet { Storage.saveRakaatPrayer(prayer) }
+        didSet {
+            // Only a choice is remembered, so without prayer times the
+            // screen opens on what was last chosen.
+            if !isSuggesting { Storage.saveRakaatPrayer(prayer) }
+        }
     }
     /// Fades the counting screen to black with only the count while you
     /// pray, and dims the display. On OLED screens black pixels are off.
@@ -55,6 +59,11 @@ final class RakaatViewModel {
     /// True once the counting screen has faded to black.
     private(set) var isScreenDark = false
 
+    /// The latest of the five prayers to have begun, for choosing it.
+    @ObservationIgnored private let latestPrayer: (Date) -> PrayerMoment?
+    /// The prayer time last suggested, so a choice made during it stays.
+    @ObservationIgnored private var suggestedMoment: PrayerMoment?
+    @ObservationIgnored private var isSuggesting = false
     @ObservationIgnored private let sensor: ProximitySensing
     @ObservationIgnored private let watchLink: RakaatWatchLink?
     @ObservationIgnored private let now: () -> Date
@@ -82,7 +91,8 @@ final class RakaatViewModel {
         now: @escaping () -> Date = Date.init,
         schedule: @escaping Scheduler = RakaatViewModel.defaultSchedule,
         playsHaptics: Bool = true,
-        screen: ScreenBrightnessControlling? = DeviceScreenBrightness()
+        screen: ScreenBrightnessControlling? = DeviceScreenBrightness(),
+        latestPrayer: @escaping (Date) -> PrayerMoment? = { _ in nil }
     ) {
         let prayer = Storage.loadRakaatPrayer() ?? .dhuhr
         self.prayer = prayer
@@ -93,6 +103,7 @@ final class RakaatViewModel {
         self.schedule = schedule
         self.playsHaptics = playsHaptics
         self.screen = screen
+        self.latestPrayer = latestPrayer
         self.usesFocusScreen = Storage.load(key: .rakaatFocusScreen) as? Bool ?? true
     }
 
@@ -137,9 +148,26 @@ final class RakaatViewModel {
         scheduleFade(after: Self.wakeDuration)
     }
 
+    /// Chooses the latest prayer to have begun, such as Fajr until Dhuhr,
+    /// once per prayer, while nothing is being counted. Without prayer times
+    /// it leaves the choice alone.
+    func suggestCurrentPrayer() {
+        guard phase == .setup,
+              let moment = latestPrayer(now()),
+              moment != suggestedMoment,
+              let suggestion = RakaatPrayer.preset(for: moment.prayer) else {
+            return
+        }
+        suggestedMoment = moment
+        isSuggesting = true
+        prayer = suggestion
+        isSuggesting = false
+    }
+
     /// iOS puts your brightness back when the app leaves the foreground,
-    /// so dim again on return.
+    /// so dim again on return. A new prayer may have begun meanwhile too.
     func sceneDidBecomeActive() {
+        suggestCurrentPrayer()
         guard showsFocusScreen else { return }
         dimScreen()
     }

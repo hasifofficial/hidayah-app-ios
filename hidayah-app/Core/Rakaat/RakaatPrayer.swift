@@ -52,6 +52,23 @@ enum RakaatPrayer: Codable, Hashable, Identifiable {
         return count >= 3 ? [2, count] : [count]
     }
 
+    /// The prayer this counts; nil for Custom.
+    var prayerTime: Prayer? {
+        switch self {
+        case .fajr: return .fajr
+        case .dhuhr: return .dhuhr
+        case .asr: return .asr
+        case .maghrib: return .maghrib
+        case .isha: return .isha
+        case .custom: return nil
+        }
+    }
+
+    /// The choice for one of the five prayers; nil for any other time.
+    static func preset(for prayer: Prayer) -> RakaatPrayer? {
+        presets.first { $0.prayerTime == prayer }
+    }
+
     var isCustom: Bool {
         if case .custom = self { return true }
         return false

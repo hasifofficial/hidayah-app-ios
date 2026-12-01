@@ -29,7 +29,7 @@ final class HomeShortcutsViewModelTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(vm.selected, [.quran, .mathurat, .tasbih])
-        XCTAssertEqual(vm.available, [.qibla, .rakaat, .qada, .tracker])
+        XCTAssertEqual(vm.available, [.prayer, .qibla, .rakaat, .qada, .tracker])
         XCTAssertFalse(vm.canAdd)
         XCTAssertTrue(vm.isDefault)
     }
@@ -109,7 +109,7 @@ final class HomeShortcutsViewModelTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(vm.selected, [.quran, .tasbih])
-        XCTAssertEqual(vm.available, [.qibla, .rakaat, .tracker])
+        XCTAssertEqual(vm.available, [.prayer, .qibla, .rakaat, .tracker])
         XCTAssertTrue(vm.isDefault)
     }
 

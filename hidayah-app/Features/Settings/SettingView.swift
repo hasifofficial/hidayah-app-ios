@@ -13,6 +13,7 @@ struct SettingsView: View {
     var onOpenTrackerSettings: (() -> Void)? = nil
     var onOpenWidgetGuide: (() -> Void)? = nil
     var onOpenHomeShortcuts: (() -> Void)? = nil
+    var onOpenPrayerSettings: (() -> Void)? = nil
     /// The Rakaat counter's focus mode. The Rakaat section is left out when
     /// nil.
     var rakaatFocusMode: Binding<Bool>? = nil
@@ -44,6 +45,25 @@ struct SettingsView: View {
                 )
             ) {
                 onOpenHomeShortcuts?()
+            }
+
+            if availability.isEnabled(.prayer) {
+                SettingsSectionHeader(
+                    title: NSLocalizedString(
+                        "setting_prayer_section_title",
+                        comment: ""
+                    )
+                )
+
+                SettingsActionRow(
+                    icon: "clock",
+                    title: NSLocalizedString(
+                        "setting_prayer_title",
+                        comment: ""
+                    )
+                ) {
+                    onOpenPrayerSettings?()
+                }
             }
 
             if availability.isEnabled(.quran) {

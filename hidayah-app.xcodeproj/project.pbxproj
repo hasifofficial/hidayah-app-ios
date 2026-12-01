@@ -75,25 +75,27 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		1B79200D2DC1B8D10007CDDF /* Exceptions for "hidayah-app-widget" folder in "hidayah-app-widget" target */ = {
+		1B79200D2DC1B8D10007CDDF /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
 			target = 1B791FF62DC1B8D00007CDDF /* hidayah-app-widget */;
 		};
-		1B8DFA4830963CBE00AFCBFA /* Exceptions for "hidayah-app" folder in "hidayah-app" target */ = {
+		1B8DFA4830963CBE00AFCBFA /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
 			target = 1B78EB10260B327E004E07CD /* hidayah-app */;
 		};
-		1B8DFA4930963CBE00AFCBFA /* Exceptions for "hidayah-app" folder in "hidayah-app-widget" target */ = {
+		1B8DFA4930963CBE00AFCBFA /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Core/Models/Category.swift,
 				Core/Models/NotificationIdentifier.swift,
+				Core/Models/Prayer/Prayer.swift,
+				Core/Models/Prayer/PrayerSchedule.swift,
 				Core/Models/Quran/SurahBookmark.swift,
 				Core/Models/TaskDetails.swift,
 				Core/Models/Tracker/TrackerBadge.swift,
@@ -106,10 +108,18 @@
 				Core/Tracker/TaskManager.swift,
 				Core/Tracker/TrackerHistoryEngine.swift,
 				Core/Tracker/TrackerNotificationScheduler.swift,
+				Shared/UI/Components/PrayerSky.swift,
 			);
 			target = 1B791FF62DC1B8D00007CDDF /* hidayah-app-widget */;
 		};
-		7AA9D2BD6C0325B3F93206A9 /* Exceptions for "hidayah-app-widget" folder in "hidayah-app-widget-tests" target */ = {
+		5A1C0D2E7F3B4A6C8D9E0F12 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 853B26A895C64D481F47659F /* hidayah-app-watch */;
+		};
+		7AA9D2BD6C0325B3F93206A9 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				HidayahAppWidgetBundle.swift,
@@ -117,11 +127,13 @@
 			);
 			target = CC3CBF9CCAF398625445E69E /* hidayah-app-widget-tests */;
 		};
-		CC9A33765E6E58BEA8AF96EE /* Exceptions for "hidayah-app" folder in "hidayah-app-widget-tests" target */ = {
+		CC9A33765E6E58BEA8AF96EE /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Core/Models/Category.swift,
 				Core/Models/NotificationIdentifier.swift,
+				Core/Models/Prayer/Prayer.swift,
+				Core/Models/Prayer/PrayerSchedule.swift,
 				Core/Models/Quran/SurahBookmark.swift,
 				Core/Models/TaskDetails.swift,
 				Core/Models/Tracker/TrackerBadge.swift,
@@ -134,20 +146,25 @@
 				Core/Tracker/TaskManager.swift,
 				Core/Tracker/TrackerHistoryEngine.swift,
 				Core/Tracker/TrackerNotificationScheduler.swift,
+				Shared/UI/Components/PrayerSky.swift,
 			);
 			target = CC3CBF9CCAF398625445E69E /* hidayah-app-widget-tests */;
 		};
-		EBC1A3E6471D1666F314A9B3 /* Exceptions for "hidayah-app" folder in "hidayah-app-watch" target */ = {
+		EBC1A3E6471D1666F314A9B3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Core/Models/Category.swift,
+				Core/Models/Prayer/Prayer.swift,
+				Core/Models/Prayer/PrayerSchedule.swift,
 				Core/Models/TaskDetails.swift,
+				Core/Prayer/PrayerCountdown.swift,
 				Core/Qibla/QiblaMath.swift,
 				Core/Qibla/QiblaSensor.swift,
 				Core/Rakaat/RakaatCounter.swift,
 				Core/Rakaat/RakaatFeedback.swift,
 				Core/Rakaat/RakaatLiveState.swift,
 				Core/Rakaat/RakaatPrayer.swift,
+				Core/Watch/WatchPrayerState.swift,
 				Core/Watch/WatchTrackerSnapshot.swift,
 				Core/Watch/WatchTrackerState.swift,
 				Features/Qibla/QiblaViewModel.swift,
@@ -155,77 +172,18 @@
 				Shared/Services/AppHaptics.swift,
 				Shared/UI/Components/Illustration.swift,
 				Shared/UI/Components/LevelColor.swift,
-			);
-			target = 853B26A895C64D481F47659F /* hidayah-app-watch */;
-		};
-		5A1C0D2E7F3B4A6C8D9E0F12 /* Exceptions for "hidayah-app-watch" folder in "hidayah-app-watch" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
+				Shared/UI/Components/PrayerSky.swift,
 			);
 			target = 853B26A895C64D481F47659F /* hidayah-app-watch */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		1B791FFC2DC1B8D00007CDDF /* hidayah-app-widget */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				1B79200D2DC1B8D10007CDDF /* Exceptions for "hidayah-app-widget" folder in "hidayah-app-widget" target */,
-				7AA9D2BD6C0325B3F93206A9 /* Exceptions for "hidayah-app-widget" folder in "hidayah-app-widget-tests" target */,
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = "hidayah-app-widget";
-			sourceTree = "<group>";
-		};
-		1B8DFA0B30963CBD00AFCBFA /* hidayah-app */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				1B8DFA4830963CBE00AFCBFA /* Exceptions for "hidayah-app" folder in "hidayah-app" target */,
-				1B8DFA4930963CBE00AFCBFA /* Exceptions for "hidayah-app" folder in "hidayah-app-widget" target */,
-				CC9A33765E6E58BEA8AF96EE /* Exceptions for "hidayah-app" folder in "hidayah-app-widget-tests" target */,
-				EBC1A3E6471D1666F314A9B3 /* Exceptions for "hidayah-app" folder in "hidayah-app-watch" target */,
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = "hidayah-app";
-			sourceTree = "<group>";
-		};
-		B6F38842886C1E9413958FDC /* hidayah-app-tests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = "hidayah-app-tests";
-			sourceTree = "<group>";
-		};
-		C9534FFEE0A9AFF6E35B54D6 /* hidayah-app-watch */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				5A1C0D2E7F3B4A6C8D9E0F12 /* Exceptions for "hidayah-app-watch" folder in "hidayah-app-watch" target */,
-			);
-			path = "hidayah-app-watch";
-			sourceTree = "<group>";
-		};
-		D2BEB885B4B00D6775F92B0B /* hidayah-app-widget-tests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = "hidayah-app-widget-tests";
-			sourceTree = "<group>";
-		};
+		1B791FFC2DC1B8D00007CDDF /* hidayah-app-widget */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (1B79200D2DC1B8D10007CDDF /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 7AA9D2BD6C0325B3F93206A9 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "hidayah-app-widget"; sourceTree = "<group>"; };
+		1B8DFA0B30963CBD00AFCBFA /* hidayah-app */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (1B8DFA4830963CBE00AFCBFA /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 1B8DFA4930963CBE00AFCBFA /* PBXFileSystemSynchronizedBuildFileExceptionSet */, CC9A33765E6E58BEA8AF96EE /* PBXFileSystemSynchronizedBuildFileExceptionSet */, EBC1A3E6471D1666F314A9B3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "hidayah-app"; sourceTree = "<group>"; };
+		B6F38842886C1E9413958FDC /* hidayah-app-tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "hidayah-app-tests"; sourceTree = "<group>"; };
+		C9534FFEE0A9AFF6E35B54D6 /* hidayah-app-watch */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (5A1C0D2E7F3B4A6C8D9E0F12 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "hidayah-app-watch"; sourceTree = "<group>"; };
+		D2BEB885B4B00D6775F92B0B /* hidayah-app-widget-tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "hidayah-app-widget-tests"; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */

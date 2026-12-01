@@ -13,10 +13,13 @@ import WatchConnectivity
 @Observable
 final class WatchTrackerModel: NSObject {
     private(set) var state: WatchTrackerState
+    /// The iPhone's prayer times; nil while the feature is off there.
+    private(set) var prayerState: WatchPrayerState?
 
     @ObservationIgnored private let session: WCSession?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private static let stateKey = "watchTrackerState"
+    @ObservationIgnored private static let prayerKey = "watchPrayerState"
     /// Receives the iPhone's live rakaat session. The session has one
     /// delegate, so rakaat updates come through here.
     @ObservationIgnored var onRakaatState: ((RakaatLiveState) -> Void)?
@@ -33,6 +36,8 @@ final class WatchTrackerModel: NSObject {
         } else {
             state = WatchTrackerState()
         }
+        prayerState = defaults.data(forKey: Self.prayerKey)
+            .flatMap { try? JSONDecoder().decode(WatchPrayerState.self, from: $0) }
         super.init()
     }
 
@@ -53,8 +58,10 @@ final class WatchTrackerModel: NSObject {
             [WatchMessage.requestSnapshotKey: true],
             replyHandler: { reply in
                 guard let snapshot = WatchMessage.snapshot(from: reply) else { return }
+                let prayer = WatchMessage.prayerState(from: reply)
                 Task { @MainActor in
                     self.apply(snapshot)
+                    self.apply(prayer)
                 }
             },
             errorHandler: nil
@@ -112,6 +119,18 @@ final class WatchTrackerModel: NSObject {
         save()
     }
 
+    /// A context or snapshot reply carries the prayer times whenever the
+    /// feature is on, so one without them means it is off.
+    private func apply(_ prayer: WatchPrayerState?) {
+        guard prayer != prayerState else { return }
+        prayerState = prayer
+        if let prayer, let data = try? JSONEncoder().encode(prayer) {
+            defaults.set(data, forKey: Self.prayerKey)
+        } else {
+            defaults.removeObject(forKey: Self.prayerKey)
+        }
+    }
+
     private func save() {
         if let data = try? JSONEncoder().encode(state) {
             defaults.set(data, forKey: Self.stateKey)
@@ -128,9 +147,15 @@ extension WatchTrackerModel: WCSessionDelegate {
         let context = session.receivedApplicationContext
         let snapshot = WatchMessage.snapshot(from: context)
         let rakaat = WatchMessage.rakaatState(from: context)
+        let prayer = WatchMessage.prayerState(from: context)
+        // Nothing received yet says nothing about the feature.
+        let hasContext = !context.isEmpty
         Task { @MainActor in
             if let snapshot {
                 self.apply(snapshot)
+            }
+            if hasContext {
+                self.apply(prayer)
             }
             if let rakaat {
                 self.onRakaatState?(rakaat)
@@ -145,10 +170,12 @@ extension WatchTrackerModel: WCSessionDelegate {
     ) {
         let snapshot = WatchMessage.snapshot(from: applicationContext)
         let rakaat = WatchMessage.rakaatState(from: applicationContext)
+        let prayer = WatchMessage.prayerState(from: applicationContext)
         Task { @MainActor in
             if let snapshot {
                 self.apply(snapshot)
             }
+            self.apply(prayer)
             if let rakaat {
                 self.onRakaatState?(rakaat)
             }

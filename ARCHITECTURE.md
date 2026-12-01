@@ -49,7 +49,7 @@ App/
 - `AppController` is the composition root for services and shared state. Its initializer takes the task manager, store, notification scheduler and notification center, defaulting to the shared instances.
 - `RootView` owns tab and split-view navigation.
 - `AppRouter` owns tab selection, navigation paths, and sheet state.
-- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
+- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `prayer` (opens Home › Prayer Times), `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
 
 ## Core
 
@@ -60,6 +60,7 @@ Core/
   Persistence/   HidayahStore, Storage
   Tracker/       TaskManager, TrackerHistoryEngine, TrackerNotificationScheduler
   Fasting/       QadaFastingManager, RamadanCalendar
+  Prayer/        PrayerTimesManager, PrayerNotificationScheduler, PrayerLocator
   Mathurat/      MathuratLibrary
   Mushaf/        MushafLibrary
   Extensions/
@@ -67,6 +68,7 @@ Core/
 
 - `TaskManager` is the tracker domain facade. It takes its store, notification scheduler and clock (`now: () -> Date`) through `init`.
 - `QadaFastingManager` is the Qada fasting facade: Ramadan days owed per Hijri year (`QadaLedger`) and the makeup fasts kept against them, each counted against the oldest Ramadan still owed. It takes its store, `RamadanCalendar` (Umm al-Qura) and clock through `init`. Its store methods live in `HidayahStore+Qada.swift`, which is app-only.
+- `PrayerTimesManager` is the prayer times facade: settings, the downloaded timetable and what follows from them (see Prayer times).
 - `HidayahStore` owns SwiftData persistence, including the schema version and migration plan (see Persistence).
 - `Storage` owns App Group `UserDefaults` access and the widget snapshot.
 - `TrackerNotificationScheduler` posts tracker reminders through the `NotificationScheduling` protocol, which `UNUserNotificationCenter` conforms to.
@@ -77,7 +79,7 @@ Core/
 
 ## Features
 
-One folder per feature: `Home`, `Explore`, `Quran`, `Reading`, `Mathurat`, `Tasbih`, `Qibla`, `Rakaat`, `QadaFasting`, `Tracker`, `Search`, `Settings` and `WhatsNew`. Larger features split into sub-folders by screen (for example `Quran/List`, `Quran/Mushaf`, `Tracker/Calendar`), each with its own `Components/` where needed.
+One folder per feature: `Home`, `Explore`, `Quran`, `Reading`, `Mathurat`, `PrayerTimes`, `Tasbih`, `Qibla`, `Rakaat`, `QadaFasting`, `Tracker`, `Search`, `Settings` and `WhatsNew`. Larger features split into sub-folders by screen (for example `Quran/List`, `Quran/Mushaf`, `Tracker/Calendar`), each with its own `Components/` where needed.
 
 ### MVVM rules
 
@@ -121,6 +123,7 @@ hidayah-app-widget/
   Widgets/
     Tracker/       Tracker widget, provider and view
     QuickSurah/    Quick Surahs widget, configuration intent, provider and view
+    Prayer/        Prayer Times widget (Home and Lock Screen), provider and view
   Shared/          WidgetFontLoader
   Resources/       Assets, Fonts.bundle, en.lproj/Localizable.strings
   HidayahAppWidgetBundle.swift
@@ -131,6 +134,7 @@ hidayah-app-widget/
 - The snapshot records its `dayKey` and the task list as it will look after a reset (`resetUpcomingTasks`). Each timeline adds an entry at the next tracker day start, and a snapshot from an earlier day is shown as a fresh day, so the widget rolls over without the app running.
 - `ToggleTaskIntent` throws instead of toggling when the store is not persistent, so a tap can never appear to work and then be lost.
 - **Quick Surahs widget** uses `AppIntentConfiguration` so users choose surahs in the system's widget configuration UI.
+- **Prayer Times widget** reads the `PrayerSchedule` the app saves under `prayerSchedule`. Its timeline has an entry as each time begins and at midnight, so it needs no background work.
 - `WidgetFontLoader` registers the widget’s own font bundle at runtime.
 
 ## Watch app
@@ -141,6 +145,7 @@ hidayah-app-watch/
   Tracker/     Today's tasks
   Tasbih/      Counter with tap and Digital Crown
   Qibla/       Compass
+  Prayer/      Prayer times
   Rakaat/      Mirrors the iPhone's live rakaat count and plays its cues
   Resources/   Assets, en.lproj/Localizable.strings
   HidayahWatchApp.swift
@@ -148,7 +153,7 @@ hidayah-app-watch/
   PrivacyInfo.xcprivacy
 ```
 
-A companion watchOS app (`com.hasifofficial.simple-quran.watchkitapp`) embedded in the iPhone app by the **Embed Watch Content** phase. It needs the iPhone app (`WKRunsIndependentlyOfCompanionApp = NO`) and has four screens: Istiqamah tracker, Tasbih, Rakaat and Qibla.
+A companion watchOS app (`com.hasifofficial.simple-quran.watchkitapp`) embedded in the iPhone app by the **Embed Watch Content** phase. It needs the iPhone app (`WKRunsIndependentlyOfCompanionApp = NO`) and has five screens: Prayer Times (hidden while the feature is off on the iPhone), Istiqamah tracker, Tasbih, Rakaat and Qibla.
 
 ### Tracker sync
 
@@ -185,15 +190,35 @@ The widget target keeps its original product and module name, `app-widgetExtensi
 
 Some `Core` files are shared with the widget to support task toggling and snapshot access:
 
+- `Prayer`, `PrayerSchedule` and `PrayerSky`
 - Tracker models, `Category`, `TaskDetails`, `SurahBookmark`, `NotificationIdentifier` and `WidgetContext`
 - `TaskManager`, `HidayahStore`, and tracker history/notification services
 - `Storage` and related identifiers
 
 The shared files are listed in **two** exception sets on the `hidayah-app` folder: one for `hidayah-app-widget` and one for `hidayah-app-widget-tests`, which compiles the same Core files. The two lists must stay identical; a file added to only one breaks the other target's build.
 
-`hidayah-app-watch` has its own exception set on the `hidayah-app` folder listing the files it compiles: `Category`, `TaskDetails`, `QiblaMath`, `QiblaSensor`, `RakaatCounter`, `RakaatFeedback`, `RakaatLiveState`, `RakaatPrayer`, `WatchTrackerSnapshot`, `WatchTrackerState`, `QiblaViewModel`, `TasbihViewModel`, `AppHaptics`, `Illustration` and `LevelColor`. Anything added to that list must build for watchOS (no UIKit, SwiftData or WidgetKit). `WatchSyncService` is iPhone only and stays out of it.
+`hidayah-app-watch` has its own exception set on the `hidayah-app` folder listing the files it compiles: `Prayer`, `PrayerSchedule`, `PrayerCountdown`, `PrayerSky`, `WatchPrayerState`, `Category`, `TaskDetails`, `QiblaMath`, `QiblaSensor`, `RakaatCounter`, `RakaatFeedback`, `RakaatLiveState`, `RakaatPrayer`, `WatchTrackerSnapshot`, `WatchTrackerState`, `QiblaViewModel`, `TasbihViewModel`, `AppHaptics`, `Illustration` and `LevelColor`. Anything added to that list must build for watchOS (no UIKit, SwiftData or WidgetKit). `WatchSyncService` is iPhone only and stays out of it.
 
 `hidayah-app-widget-tests` excludes `HidayahAppWidgetBundle.swift` (it has `@main`) and `Info.plist` from the `hidayah-app-widget/` folder.
+
+## Prayer times
+
+`PrayerTimesService` (Aladhan, `api.aladhan.com`) and `ESolatService` (JAKIM, `www.e-solat.gov.my`) go through `APIClientService`, like `SurahService`. `PrayerTimetableLoader` picks between them and `PrayerTimesManager` owns the rest:
+
+- **Source.** In Malaysia with Automatic or JAKIM, times are JAKIM's official ones for the place's `JakimZone`. Aladhan fills days e-Solat is missing and the Hanafi Asr, and stands in when e-Solat can't be reached (asked again after an hour, also when few official days are left). Everywhere else is Aladhan. e-Solat answers within one calendar year, so a run over new year is two requests, and its month names are Malay.
+- **Zones.** JAKIM publishes no boundaries, so `JakimZone.nearest` goes by the nearest of a table of towns. Beside a border that can be the neighbouring zone, a minute or two apart; the user can choose the zone in Settings. With JAKIM's times the zone's districts show as the location (`PrayerSchedule.locationName`); notifications keep the short place name.
+- **Place.** Nothing is located or downloaded until the user taps Use My Location or picks a city. Coordinates are rounded to about a kilometre before they are sent. With an automatic place, each foreground refresh follows the device once it has moved 5 km.
+- **Timetable.** 45 days are downloaded at a time and kept as `prayerTimetable`, tagged with the `Basis` (place, method, Asr and high latitude choices) they answer. It downloads again when the basis changes, fewer than 14 days are left or it is a week old. Days whose times don't follow one another, as Aladhan answers near the poles, are dropped.
+- **JAKIM from Aladhan** is asked for as a custom method with Fajr at 18°, its angle since 2019; Aladhan's own JAKIM method still uses 20°. Automatic in Malaysia counts as JAKIM.
+- **Israk and Dhuha** aren't in Aladhan, and e-Solat has only Dhuha. Otherwise they are 15 and 25 minutes after sunrise (Federal Territories Mufti; JAKIM timetables), can be adjusted, and only notify when turned on.
+- **Hidden times.** Sunrise, Israk and Dhuha can be hidden. `PrayerSchedule.hidden` carries that to the Watch; a hidden time doesn't notify but still counts when finding the time of day.
+- **Adjustments** are applied on the device, so changing one needs no download.
+- **Sharing.** Every change saves the adjusted `PrayerSchedule` for the widget, reschedules the notifications and updates the Watch. The Watch gets nine days as `WatchPrayerState` in the application context.
+- **Notifications.** iOS keeps 64 pending notifications; `PrayerNotificationScheduler` uses 54 of them, about ten days of azan (five with early reminders). They are topped up whenever the app opens and by a background refresh (`PrayerBackgroundRefresh`).
+- **Wording.** `PrayerMessageTone` words notifications and early reminders. Gentle and Encouraging have a line per prayer, so a new notifying time needs strings for both.
+- **Azan.** No recordings are bundled yet, so only Notification Sound and Silent can be chosen. `AzanSound` explains how to add one; it becomes selectable by itself.
+- **Rakaat.** `RakaatViewModel.suggestCurrentPrayer` chooses the latest of the five prayers to have begun (Fajr until Dhuhr), once per prayer; a suggestion isn't remembered as the user's choice.
+- **Flag.** `isPrayerTimeEnabled` in the config, off until it says otherwise. Turning it off clears the widget's copy, the notifications and the Watch, and keeps the settings.
 
 ## Persistence
 

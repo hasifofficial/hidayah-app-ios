@@ -12,6 +12,7 @@ struct WidgetGuidePreviewView: View {
     let totalCount: Int
     let upcomingTasks: [TaskDetails]
     let quickSurahs: [WidgetGuideSurah]
+    var prayerSchedule: PrayerSchedule = .sample(on: Date())
 
     var body: some View {
         VStack(spacing: 10) {
@@ -46,10 +47,13 @@ struct WidgetGuidePreviewView: View {
                         statusBar
                         Spacer(minLength: 0)
 
-                        if kind == .tracker {
+                        switch kind {
+                        case .tracker:
                             trackerWidgetPreview
-                        } else {
+                        case .quickSurahs:
                             quickSurahWidgetPreview
+                        case .prayer:
+                            prayerWidgetPreview
                         }
 
                         Text("Hidayah")
@@ -218,6 +222,73 @@ struct WidgetGuidePreviewView: View {
         .scaleEffect(304 / 338)
         .frame(width: 304, height: 158 * 304 / 338)
         .shadow(color: .black.opacity(0.28), radius: 12, y: 6)
+    }
+
+    /// A copy of `PrayerWidgetMediumView`, laid out and scaled the same way
+    /// as the Quick Surahs preview. Keep the two in step.
+    @ViewBuilder
+    private var prayerWidgetPreview: some View {
+        let now = Date()
+
+        if let next = prayerSchedule.next(after: now), let day = prayerSchedule.day(at: now) {
+            VStack(spacing: 8) {
+                HStack(alignment: .top, spacing: 10) {
+                    IllustrationImage(name: next.prayer.illustration, size: 48)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(next.prayer.displayName) · \(prayerSchedule.timeText(next.date))")
+                            .font(.system(size: 17, weight: .bold))
+                            .minimumScaleFactor(0.7)
+
+                        Text(timerInterval: now...next.date, countsDown: true)
+                            .monospacedDigit()
+                            .font(.system(size: 11, weight: .medium))
+                            .opacity(0.9)
+
+                        Text(prayerSchedule.locationName)
+                            .font(.system(size: 10, weight: .medium))
+                            .opacity(0.8)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    Image("hidayah_logo")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 60, height: 30)
+                        .padding(.horizontal, -5)
+                }
+
+                HStack(spacing: 4) {
+                    ForEach(Prayer.obligatory) { prayer in
+                        VStack(spacing: 2) {
+                            Text(prayer.displayName)
+                                .font(.system(size: 10, weight: .semibold))
+
+                            IllustrationImage(name: prayer.illustration, size: 24)
+
+                            Text(prayerSchedule.compactTimeText(day.time(prayer)))
+                                .font(.system(size: 12, weight: .bold, design: .rounded))
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(
+                            .white.opacity(next.date == day.time(prayer) ? 0.24 : 0.08),
+                            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        )
+                    }
+                }
+                .frame(maxHeight: .infinity)
+            }
+            .foregroundColor(.white)
+            .lineLimit(1)
+            .padding(16)
+            .frame(width: 338, height: 158)
+            .background(PrayerSky(prayer: next.prayer))
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .scaleEffect(304 / 338)
+            .frame(width: 304, height: 158 * 304 / 338)
+            .shadow(color: .black.opacity(0.28), radius: 12, y: 6)
+        }
     }
 
     private func quickSurahCard(_ surah: WidgetGuideSurah) -> some View {

@@ -43,6 +43,9 @@ class Storage {
         case rakaatLastPrayer
         case rakaatFocusScreen
         case featureFlagConfig
+        case prayerSettings
+        case prayerTimetable
+        case prayerSchedule
     }
 
     static func save(_ key: StorageKey, _ value: Any) {

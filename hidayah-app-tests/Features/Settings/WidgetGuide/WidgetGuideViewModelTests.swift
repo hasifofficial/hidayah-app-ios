@@ -122,7 +122,8 @@ final class WidgetGuideViewModelTests: XCTestCase {
         // Assert
         XCTAssertEqual(summary, [
             ["tracker", "widget_guide_tracker_title", "widget_guide_tracker_body", "IllustrationTracker"],
-            ["quickSurahs", "widget_guide_quick_title", "widget_guide_quick_body", "IllustrationQuranClosed"]
+            ["quickSurahs", "widget_guide_quick_title", "widget_guide_quick_body", "IllustrationQuranClosed"],
+            ["prayer", "widget_guide_prayer_title", "widget_guide_prayer_body", "IllustrationPrayer"]
         ])
     }
 }
