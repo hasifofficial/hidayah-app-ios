@@ -134,18 +134,21 @@ final class PrayerSettingsViewModelTests: XCTestCase {
         XCTAssertEqual(preview.body, "Set the day down for a while. It’s time for Dhuhr.")
     }
 
-    func test_selectAzan_should_ignoreRecordingsNotBundled() {
+    func test_selectAzan_should_previewRecordings() {
         // Arrange
         let sut = makeSUT()
 
         // Act
-        sut.selectAzan(.makkah)
-        let afterMakkah = sut.azanSound
+        sut.selectAzan(.mishary1)
+        let selected = sut.azanSound
+        let previewing = sut.previewingSound
         sut.selectAzan(.silent)
 
         // Assert
-        XCTAssertEqual(afterMakkah, .system)
+        XCTAssertEqual(selected, .mishary1)
+        XCTAssertEqual(previewing, .mishary1)
         XCTAssertEqual(sut.azanSound, .silent)
+        XCTAssertNil(sut.previewingSound)
     }
 
     func test_checkNotificationAccess_should_reportDenied() async {

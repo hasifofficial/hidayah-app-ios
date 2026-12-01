@@ -3,6 +3,7 @@
 //  hidayah-app-tests
 //
 
+import AVFoundation
 import XCTest
 @testable import hidayah_app
 
@@ -125,16 +126,32 @@ final class PrayerSettingsTests: XCTestCase {
 
     func test_azanSound_should_preferFajrsOwnRecording() {
         // Arrange
-        let bundled: Set<String> = ["azan_makkah.caf", "azan_makkah_fajr.caf"]
+        let bundled: Set<String> = ["azan_mishary1.caf", "azan_mishary1_fajr.caf"]
 
         // Act
-        let fajr = AzanSound.makkah.fileName(for: .fajr, isBundled: bundled.contains)
-        let asr = AzanSound.makkah.fileName(for: .asr, isBundled: bundled.contains)
-        let fallback = AzanSound.makkah.fileName(for: .fajr) { $0 == "azan_makkah.caf" }
+        let fajr = AzanSound.mishary1.fileName(for: .fajr, isBundled: bundled.contains)
+        let asr = AzanSound.mishary1.fileName(for: .asr, isBundled: bundled.contains)
+        let fallback = AzanSound.mishary1.fileName(for: .fajr) { $0 == "azan_mishary1.caf" }
 
         // Assert
-        XCTAssertEqual(fajr, "azan_makkah_fajr.caf")
-        XCTAssertEqual(asr, "azan_makkah.caf")
-        XCTAssertEqual(fallback, "azan_makkah.caf")
+        XCTAssertEqual(fajr, "azan_mishary1_fajr.caf")
+        XCTAssertEqual(asr, "azan_mishary1.caf")
+        XCTAssertEqual(fallback, "azan_mishary1.caf")
+    }
+
+    func test_azanSound_should_bundleRecordingsIOSCanPlay() throws {
+        for sound in AzanSound.allCases where sound.isRecording {
+            // Arrange
+            let name = try XCTUnwrap(sound.fileName(for: .dhuhr), sound.rawValue)
+            let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: nil))
+
+            // Act
+            let file = try AVAudioFile(forReading: url)
+            let seconds = Double(file.length) / file.fileFormat.sampleRate
+
+            // Assert
+            XCTAssertLessThan(seconds, 30, name)
+            XCTAssertFalse(sound.title.hasPrefix("prayer_"), name)
+        }
     }
 }

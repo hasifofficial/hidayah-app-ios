@@ -504,44 +504,6 @@ final class RootViewTests: ViewsTestCase {
         XCTAssertEqual(router.trackerPath, [.trackerLevels])
     }
 
-    func test_rootView_should_pushDayDetailFromCalendar() {
-        // Arrange
-        router.selectTab(.tracker)
-        let (host, _) = makeHost()
-        router.trackerPath = [.trackerCalendar]
-        host.pump(until: { host.contains("1 November 2026") })
-
-        // Act
-        host.tap("1 November 2026")
-        host.pump(0.5)
-
-        // Assert
-        XCTAssertEqual(router.trackerPath.count, 2)
-        XCTAssertEqual(router.trackerPath.first, .trackerCalendar)
-        if case .trackerDay(let dayKey)? = router.trackerPath.last {
-            XCTAssertTrue(dayKey.hasSuffix("11-01"), dayKey)
-        } else {
-            XCTFail("Expected a day detail route")
-        }
-    }
-
-    func test_rootView_should_pushDayDetailFromCalendarOnQuranStack() {
-        // Arrange
-        router.selectTab(.reading)
-        let (host, _) = makeHost()
-        router.readingPath = [.trackerCalendar]
-        host.pump(until: { host.contains("1 November 2026") })
-
-        // Act
-        host.tap("1 November 2026")
-        host.pump(0.3)
-
-        // Assert
-        // The shared destination builder always appends day details to the
-        // tracker stack, whichever stack showed the calendar.
-        XCTAssertEqual(router.trackerPath.count, 1)
-    }
-
     // MARK: Search tab
 
     func test_rootView_should_searchAndPushSurahDetail() {

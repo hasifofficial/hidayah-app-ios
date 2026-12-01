@@ -45,6 +45,7 @@ final class PrayerSettingsViewModel {
     @ObservationIgnored private let notificationsAllowed: () async -> Bool
     @ObservationIgnored private let searchDelay: Duration
     @ObservationIgnored private var player: AVAudioPlayer?
+    @ObservationIgnored private var previewTask: Task<Void, Never>?
     @ObservationIgnored private var searchTask: Task<Void, Never>?
 
     init(
@@ -270,6 +271,7 @@ final class PrayerSettingsViewModel {
     }
 
     func stopPreview() {
+        previewTask?.cancel()
         player?.stop()
         player = nil
         previewingSound = nil
@@ -285,6 +287,11 @@ final class PrayerSettingsViewModel {
         self.player = player
         previewingSound = sound
         player.play()
+        previewTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(player.duration))
+            guard !Task.isCancelled else { return }
+            self?.stopPreview()
+        }
     }
 
     // MARK: - Place

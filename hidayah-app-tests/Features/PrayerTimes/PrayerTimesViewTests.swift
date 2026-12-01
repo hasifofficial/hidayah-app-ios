@@ -171,7 +171,7 @@ final class PrayerTimesViewTests: ViewsTestCase {
         }
     }
 
-    func test_notificationSettings_should_markAzanAsComingSoon() {
+    func test_notificationSettings_should_offerAzanRecordings() {
         // Arrange
         let viewModel = PrayerSettingsViewModel(
             manager: PrayerHarness().manager,
@@ -186,7 +186,7 @@ final class PrayerTimesViewTests: ViewsTestCase {
         host.pump(0.4)
 
         // Assert
-        for text in ["Prayer Notifications", "Azan Makkah", "Coming soon", "Silent", "Open Settings"] {
+        for text in ["Prayer Notifications", "Mishary Alafasy 1", "Mishary Alafasy 2", "Silent", "Open Settings"] {
             XCTAssertTrue(host.contains(text), "Missing \(text): \(host.labels())")
         }
     }

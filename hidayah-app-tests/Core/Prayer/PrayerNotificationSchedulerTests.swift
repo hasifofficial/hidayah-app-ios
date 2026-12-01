@@ -111,12 +111,31 @@ final class PrayerNotificationSchedulerTests: XCTestCase {
         XCTAssertNil(content.sound)
     }
 
-    func test_requests_should_fallBackToTheSystemSound_when_azanIsNotBundled() throws {
+    func test_requests_should_playTheAzan_when_chosen() throws {
         // Arrange & Act
-        let content = try XCTUnwrap(requests { $0.azanSound = .makkah }.first).content
+        let content = try XCTUnwrap(requests { $0.azanSound = .mishary2 }.first).content
 
         // Assert
-        XCTAssertEqual(content.sound, .default)
+        XCTAssertEqual(content.sound, UNNotificationSound(named: UNNotificationSoundName("azan_mishary2.caf")))
+    }
+
+    func test_requests_should_playTheAzanOnlyForObligatoryPrayers() throws {
+        // Arrange & Act
+        let requests = requests(days: 3...3) {
+            $0.azanSound = .nafees
+            $0.setNotifies(true, for: .israk)
+            $0.setNotifies(true, for: .dhuha)
+            $0.reminderMinutes = 10
+        }
+        let azan = UNNotificationSound(named: UNNotificationSoundName("azan_nafees.caf"))
+        let withAzan = requests.filter { $0.content.sound == azan }.map(\.identifier)
+        let others = requests.filter { $0.content.sound != azan }
+
+        // Assert
+        XCTAssertEqual(withAzan, ["fajr", "dhuhr", "asr", "maghrib", "isha"].map { "\(prefix)2026-12-03-\($0)" })
+        XCTAssertEqual(others.filter { $0.identifier.hasSuffix("-reminder") }.count, 5)
+        XCTAssertEqual(others.count, 7, "Israk, Dhuha and the reminders")
+        XCTAssertTrue(others.allSatisfy { $0.content.sound == .default })
     }
 
     func test_requests_should_leaveOutMutedPrayers() {
