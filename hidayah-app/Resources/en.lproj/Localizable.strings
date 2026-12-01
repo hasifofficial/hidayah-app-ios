@@ -603,7 +603,7 @@
 "prayer_setting_reminder_section" = "Early Reminder";
 "prayer_setting_reminder_title" = "Remind Me Before";
 "prayer_setting_azan_section" = "Azan";
-"prayer_setting_azan_note" = "Silent still shows the notification. Azan recordings will be added in a later update.";
+"prayer_setting_azan_note" = "The opening of the azan plays for the five daily prayers. Silent still shows the notification. More azan coming soon.";
 "prayer_setting_calculation_section" = "Calculation";
 "prayer_setting_method_title" = "Method";
 "prayer_setting_zone_title" = "JAKIM Zone";
@@ -630,9 +630,12 @@
 "prayer_reminder_format" = "%d minutes before";
 "prayer_azan_system" = "Notification Sound";
 "prayer_azan_silent" = "Silent";
-"prayer_azan_makkah" = "Azan Makkah";
-"prayer_azan_madinah" = "Azan Madinah";
-"prayer_azan_alAqsa" = "Azan Al-Aqsa";
+"prayer_azan_mishary1" = "Mishary Alafasy 1";
+"prayer_azan_mishary2" = "Mishary Alafasy 2";
+"prayer_azan_mishary3" = "Mishary Alafasy 3";
+"prayer_azan_nafees" = "Ahmad al-Nafees";
+"prayer_azan_ozcan" = "Hafiz Mustafa Özcan";
+"prayer_azan_zahrani" = "Mansour Al-Zahrani";
 "prayer_azan_coming_soon" = "Coming soon";
 "push_notification_prayer_body" = "It’s time for %1$@ in %2$@.";
 "prayer_setting_message_section" = "Message";

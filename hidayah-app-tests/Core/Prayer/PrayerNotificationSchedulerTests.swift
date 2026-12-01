@@ -111,12 +111,12 @@ final class PrayerNotificationSchedulerTests: XCTestCase {
         XCTAssertNil(content.sound)
     }
 
-    func test_requests_should_fallBackToTheSystemSound_when_azanIsNotBundled() throws {
+    func test_requests_should_playTheAzan_when_chosen() throws {
         // Arrange & Act
-        let content = try XCTUnwrap(requests { $0.azanSound = .makkah }.first).content
+        let content = try XCTUnwrap(requests { $0.azanSound = .mishary2 }.first).content
 
         // Assert
-        XCTAssertEqual(content.sound, .default)
+        XCTAssertEqual(content.sound, UNNotificationSound(named: UNNotificationSoundName("azan_mishary2.caf")))
     }
 
     func test_requests_should_leaveOutMutedPrayers() {
