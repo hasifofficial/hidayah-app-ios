@@ -116,7 +116,10 @@ final class StorageTests: XCTestCase {
         let rawValues = keys.map(\.rawValue)
 
         // Assert
-        XCTAssertEqual(keys.count, 23)
+        XCTAssertEqual(keys.count, 25)
+        // 1.2's key names, which the legacy import reads.
+        XCTAssertTrue(rawValues.contains("bookmarkRecitations"))
+        XCTAssertTrue(rawValues.contains("trackerContext"))
         XCTAssertTrue(rawValues.contains("rakaatLastPrayer"))
         XCTAssertTrue(rawValues.contains("mushafScrollsVertically"))
         XCTAssertTrue(rawValues.contains("widgetContext"))

@@ -639,6 +639,10 @@ final class HidayahStore {
     // MARK: - Migration / Reset
 
     private func prepareStorageIfNeeded() {
+        // Runs before the flag check: installs that opened an earlier 2.0
+        // build already have the flag but may still hold 1.2 data.
+        importLegacyDataIfNeeded()
+
         let hasMigrated = Storage.load(
             key: .hasMigratedToSwiftData
         ) as? Bool ?? false
@@ -689,7 +693,7 @@ final class HidayahStore {
         (try? context.fetch(descriptor)) ?? []
     }
 
-    private func fetchCount<T: PersistentModel>(_ type: T.Type) -> Int {
+    func fetchCount<T: PersistentModel>(_ type: T.Type) -> Int {
         (try? context.fetchCount(FetchDescriptor<T>())) ?? 0
     }
 
