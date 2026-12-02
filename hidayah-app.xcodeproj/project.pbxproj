@@ -292,8 +292,8 @@
 				1B78EB0E260B327E004E07CD /* Frameworks */,
 				1B78EB0F260B327E004E07CD /* Resources */,
 				1B7920112DC1B8D10007CDDF /* Embed Foundation Extensions */,
-				1B5E7BB02626D5A90006244D /* Crashlytics */,
 				198CEA723807F3437944780E /* Embed Watch Content */,
+				1B5E7BB02626D5A90006244D /* Crashlytics */,
 			);
 			buildRules = (
 			);
