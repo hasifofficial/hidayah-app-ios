@@ -13,15 +13,17 @@
 ## Layers
 
 ```
-simple-quran/
+hidayah-app/
   App/          Lifecycle, composition root, navigation, deep links
   Core/         Models, networking, persistence, tracker domain services
   Features/     Feature screens, view models, and feature components
   Shared/       Cross-feature UI, form controls, modifiers, services
   Resources/    Assets, fonts, localization, constants, bundled Al-Mathurat text and Mushaf pages
 
-simple-quranTests/   Unit tests for the app, mirroring simple-quran/
-app-widgetTests/     Unit tests for the widget, mirroring app-widget/
+hidayah-app-widget/         Widget extension
+hidayah-app-watch/          Apple Watch app
+hidayah-app-tests/          Unit tests for the app, mirroring hidayah-app/
+hidayah-app-widget-tests/   Unit tests for the widget, mirroring hidayah-app-widget/
 ```
 
 Dependency direction:
@@ -38,100 +40,46 @@ App ──► Features ──► Core
 
 ```
 App/
-  Lifecycle/
-    AppController.swift
-    AppDelegate.swift
-    HidayahApp.swift
-  Navigation/
-    AppRouter.swift
-    DeeplinkManager.swift
-  Root/
-    RootView.swift
-  Base.lproj/
-    LaunchScreen.storyboard
+  Lifecycle/    AppController, AppDelegate, HidayahApp
+  Navigation/   AppRouter, DeeplinkManager
+  Root/         RootView
+  Base.lproj/   LaunchScreen.storyboard
 ```
 
 - `AppController` is the composition root for services and shared state. Its initializer takes the task manager, store, notification scheduler and notification center, defaulting to the shared instances.
 - `RootView` owns tab and split-view navigation.
 - `AppRouter` owns tab selection, navigation paths, and sheet state.
-- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker` or `mathurat[/<order>]`; a Mathurat link sets `AppRouter.mathuratFocusOrder`, and the reader scrolls to the entry with that `order` in the current session (morning and evening variants of a dhikr share an order).
+- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `prayer` (opens Home › Prayer Times), `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
 
 ## Core
 
 ```
 Core/
-  Models/
-    Mathurat/
-    Quran/
-    Tracker/
-    Widget/
-  Networking/
-    Base/
-    Endpoints/
-    Services/
-  Persistence/
-    HidayahStore.swift
-    Storage.swift
-  Tracker/
-    TaskManager.swift
-    TrackerHistoryEngine.swift
-    TrackerNotificationScheduler.swift
-  Mathurat/
-    MathuratLibrary.swift
-  Mushaf/
-    MushafLibrary.swift
+  Models/        Mathurat, Quran, Tracker and Widget models
+  Networking/    Base, Endpoints, Services
+  Persistence/   HidayahStore, Storage
+  Tracker/       TaskManager, TrackerHistoryEngine, TrackerNotificationScheduler
+  Fasting/       QadaFastingManager, RamadanCalendar
+  Prayer/        PrayerTimesManager, PrayerNotificationScheduler, PrayerLocator
+  Mathurat/      MathuratLibrary
+  Mushaf/        MushafLibrary
   Extensions/
 ```
 
 - `TaskManager` is the tracker domain facade. It takes its store, notification scheduler and clock (`now: () -> Date`) through `init`.
+- `QadaFastingManager` is the Qada fasting facade: Ramadan days owed per Hijri year (`QadaLedger`) and the makeup fasts kept against them, each counted against the oldest Ramadan still owed. It takes its store, `RamadanCalendar` (Umm al-Qura) and clock through `init`. Its store methods live in `HidayahStore+Qada.swift`, which is app-only.
+- `PrayerTimesManager` is the prayer times facade: settings, the downloaded timetable and what follows from them (see Prayer times).
 - `HidayahStore` owns SwiftData persistence, including the schema version and migration plan (see Persistence).
 - `Storage` owns App Group `UserDefaults` access and the widget snapshot.
 - `TrackerNotificationScheduler` posts tracker reminders through the `NotificationScheduling` protocol, which `UNUserNotificationCenter` conforms to.
 - `APIClientService` and `SurahService` are stateless and `Sendable`, and use `async`/`await`. `APIClientService` takes its `URLSession` through `init`.
 - `SurahCatalog` caches the surah list on disk; its cache location is injectable.
-- `BundleMathuratLoader` (behind the `MathuratLoading` protocol) decodes the bundled Al-Mathurat Sughra and returns the entries for the morning or evening session; its directory is injectable.
-- `BundleMushafLoader` (behind `MushafLoading`) decodes the Mushaf page layout (`MushafLayout`: where each surah, ayah and juz falls on the 604 pages) and decodes page images with ImageIO straight to the screen's width; its directory is injectable.
+- `BundleMathuratLoader` (behind `MathuratLoading`) and `BundleMushafLoader` (behind `MushafLoading`) read the bundled content; their directories are injectable.
 - Models are plain value/reference types with no SwiftUI dependencies.
 
 ## Features
 
-```
-Features/
-  Quran/
-    List/
-    Detail/
-    Mushaf/
-    Bookmarks/
-    Components/
-  Search/
-  Settings/
-    SettingView.swift
-    SettingViewModel.swift
-    WidgetGuide/
-      WidgetGuideView.swift
-      WidgetGuideViewModel.swift
-      Components/
-        WidgetGuidePreviewView.swift
-  Tasbih/
-    TasbihView.swift
-    TasbihViewModel.swift
-    Components/
-      TasbihBeadProgressView.swift
-  Mathurat/
-    MathuratView.swift
-    MathuratViewModel.swift
-    Components/
-      MathuratEntryRow.swift
-  Tracker/
-    Home/
-    Calendar/
-    DayDetail/
-    Levels/
-    Achievements/
-    TaskEditor/
-    Settings/
-    Components/
-```
+One folder per feature: `Home`, `Explore`, `Quran`, `Reading`, `Mathurat`, `PrayerTimes`, `Tasbih`, `Qibla`, `Rakaat`, `QadaFasting`, `Tracker`, `Search`, `Settings` and `WhatsNew`. Larger features split into sub-folders by screen (for example `Quran/List`, `Quran/Mushaf`, `Tracker/Calendar`), each with its own `Components/` where needed.
 
 ### MVVM rules
 
@@ -144,119 +92,147 @@ Features/
 
 Examples:
 
-- `WidgetGuideView` owns presentation; `WidgetGuideViewModel` owns selection and tracker-derived preview data.
 - `TasbihView` owns animation/gesture presentation; `TasbihViewModel` owns counting, phrase state, and completion flow.
-- `TrackerCalendarViewModel` and `TrackerDayDetailViewModel` own date/record derivation.
-- `MathuratView` lays out the reader and measures the scroll position; `MathuratViewModel` owns the session (morning or evening from the clock), the repeat counts (tapping a finished counter starts it again from zero), the share text with its deep link, and the read progress (how far down the session is scrolled, following the scroll both ways). `RootView` holds it in `@State` so counts and progress survive tab switches.
-- `SearchViewModel` filters surahs and bookmarks by name, and the current Al-Mathurat session's entries by title through the same `MathuratLoading` loader. Picking a Mathurat result switches to the Mathurat tab and scrolls to that entry, as a deep link does.
+- `WidgetGuideView` owns presentation; `WidgetGuideViewModel` owns selection and tracker-derived preview data.
+- State that must survive tab switches (for example `MathuratViewModel`) is held in `@State` by `RootView`.
+- One view model can serve several places through `RootView`. `QadaFastingViewModel` backs the Qada screen, and Home's Qada card reads its `QadaFastingManager`, so logging a fast updates both. Settings' Rakaat focus mode toggle is bound to `RakaatViewModel.usesFocusScreen` itself, so a counter open behind the Settings sheet changes at once.
 
 ## Shared
 
 ```
 Shared/
-  Services/
-    AppHaptics.swift
+  Services/          AppHaptics, Reflection
   UI/
-    Components/
-      SettingsActionRow.swift
-      SettingsSectionHeader.swift
-      SettingsToggleRow.swift
-    Forms/
-      AppFormComponents.swift
-      ReadingSettingsView.swift
-      SelectionView.swift
-    Loading/
-    Modifiers/
-    Reader/
-      ReaderHeaderCard.swift
-      ReaderSelectionButton.swift
-      NumberSealBadge.swift
-      ReaderCircleButton.swift
-      ReaderTextBlock.swift
-    Representables/
+    Background/      App background gradient
+    Cards/           Feature cards and icons
+    Components/      Settings rows and headers
+    Forms/           Form controls, SelectionView, ReadingSettingsView
+    Loading/         Loading placeholders
+    Modifiers/       View modifiers, such as the load animation
+    Reader/          Building blocks shared by the Quran reader and Al-Mathurat
+    Representables/  UIKit wrappers (MailView, SafariView)
 ```
-
-Shared UI examples:
-
-- `AppFormHeader`, `AppFormCard`, `AppTextField`, `AppIconPicker`, `AppPrimaryButton`
-- `SettingsActionRow`, `SettingsSectionHeader`, `SettingsToggleRow`
-- `LoadAnimation`, `ShimmerBar`, `ListRowPlaceholder`
-- `MailView`, `SafariView`
-- `SelectionView`, `ReadingSettingsView` (used by the Quran reader, Al-Mathurat and Settings)
-- Reader building blocks shared by the Quran reader and Al-Mathurat, so both look the same: `ReaderHeaderCard`, `ReaderSelectionButton`, `NumberSealBadge`, `ReaderCircleButton`, `ReaderTextBlock`, `ReaderRowDivider`
 
 Naming rule: name components by responsibility, not by the first screen that used them.
 
 ## Widget extension
 
 ```
-app-widget/
-  AppIntents/
-    ToggleTaskIntent.swift
+hidayah-app-widget/
+  AppIntents/      ToggleTaskIntent
   Widgets/
-    Tracker/
-      TrackerWidget.swift
-      TrackerProvider.swift
-      TrackerWidgetView.swift
-    QuickSurah/
-      QuickSurahWidget.swift
-      QuickSurahConfigurationIntent.swift
-      QuickSurahProvider.swift
-      QuickSurahWidgetView.swift
-      QuickSurahCatalog.swift
-  Shared/
-    WidgetFontLoader.swift
-  Resources/
-    Assets.xcassets
-    Fonts.bundle/
-      Kitab-Regular.ttf
-      Kitab-Bold.ttf
-    en.lproj/
-      Localizable.strings
-  appWidgetBundle.swift
+    Tracker/       Tracker widget, provider and view
+    QuickSurah/    Quick Surahs widget, configuration intent, provider and view
+    Prayer/        Prayer Times widget (Home and Lock Screen), provider and view
+  Shared/          WidgetFontLoader
+  Resources/       Assets, Fonts.bundle, en.lproj/Localizable.strings
+  HidayahAppWidgetBundle.swift
   Info.plist
 ```
 
-### Widget behavior
-
-- **Tracker Widget** — small and medium. Reads the lightweight `WidgetContext` snapshot through `Storage`. Tapping a task invokes `ToggleTaskIntent`, which runs on the main actor and updates `TaskManager`.
-- The snapshot records its `dayKey` and the task list as it will look after a reset (`resetUpcomingTasks`). Each timeline adds an entry at the next midnight, and a snapshot from an earlier day is shown as a fresh day, so the widget rolls over without the app running.
+- **Tracker widget** reads the lightweight `WidgetContext` snapshot through `Storage`. Tapping a task invokes `ToggleTaskIntent`, which runs on the main actor and updates `TaskManager`.
+- The snapshot records its `dayKey` and the task list as it will look after a reset (`resetUpcomingTasks`). Each timeline adds an entry at the next tracker day start, and a snapshot from an earlier day is shown as a fresh day, so the widget rolls over without the app running.
 - `ToggleTaskIntent` throws instead of toggling when the store is not persistent, so a tap can never appear to work and then be lost.
-- **Quick Surahs Widget** — medium only. Uses `AppIntentConfiguration` so users can choose up to three surahs from the native widget configuration UI. Deep links open the selected surah.
-- Quick Surahs Arabic text uses the same Kitab font family as the app.
-- `WidgetFontLoader` registers the widget’s font bundle at runtime.
-- Widget gallery names, task counts, and configuration strings are localized in the widget’s own `Localizable.strings`.
+- **Quick Surahs widget** uses `AppIntentConfiguration` so users choose surahs in the system's widget configuration UI.
+- **Prayer Times widget** reads the `PrayerSchedule` the app saves under `prayerSchedule`. Its timeline has an entry as each time begins and at midnight, so it needs no background work.
+- `WidgetFontLoader` registers the widget’s own font bundle at runtime.
+
+## Watch app
+
+```
+hidayah-app-watch/
+  Sync/        WatchTrackerModel (WatchConnectivity on the Watch)
+  Tracker/     Today's tasks
+  Tasbih/      Counter with tap and Digital Crown
+  Qibla/       Compass
+  Prayer/      Prayer times
+  Rakaat/      Mirrors the iPhone's live rakaat count and plays its cues
+  Resources/   Assets, en.lproj/Localizable.strings
+  HidayahWatchApp.swift
+  WatchRootView.swift
+  PrivacyInfo.xcprivacy
+```
+
+A companion watchOS app (`com.hasifofficial.simple-quran.watchkitapp`) embedded in the iPhone app by the **Embed Watch Content** phase. It needs the iPhone app (`WKRunsIndependentlyOfCompanionApp = NO`) and has five screens: Prayer Times (hidden while the feature is off on the iPhone), Istiqamah tracker, Tasbih, Rakaat and Qibla.
+
+### Tracker sync
+
+The iPhone owns the tracker. The Watch has no store; it shows a snapshot and asks the iPhone for changes over WatchConnectivity.
+
+- **`WatchTrackerSnapshot`** (`Core/Watch/`) — today's day key and tasks, the current streak and level, and when the next tracker day starts and ends, so the Watch can show a fresh day before it hears from the iPhone. Past the end of the following day the Watch is *stale*: it shows the tasks but disables them until the iPhone sends a new snapshot.
+- **`WatchTaskCompletion`** — a request to set (not toggle) one task's completion for a given day key, so a request delivered twice changes nothing.
+- **`WatchSyncService`** (`Core/Watch/`, iPhone only) — `AppController` starts it with the `TaskManager`. It sets `TaskManager.onTrackerChange`, which runs on every widget refresh, and sends the snapshot with `updateApplicationContext` (plus a live message when the Watch is reachable). Completions from the Watch go through `TaskManager.setTaskCompletion(taskID:isCompleted:dayKey:)`, which ignores another day or a missing task; a request that changes nothing is answered with a fresh snapshot so the Watch drops it. In unit tests the shared instance has no session.
+- **`WatchTrackerState`** (`Core/Watch/`) — plain value logic for what the Watch shows: the snapshot with unanswered taps laid on top. Each tap records when it was sent, and each snapshot when it was made (`generatedAt`). A snapshot settles a tap when it already reflects it, was made after the tap was sent (the iPhone has seen it, whether or not it applied it), or has moved past the tap's day, so a tap the iPhone rejected never lingers. It takes `now` as a parameter and is tested in `hidayah-app-tests`.
+- **`WatchTrackerModel`** (Watch only) — keeps the `WatchTrackerState` in the Watch's `UserDefaults` so it shows on launch, and asks for a snapshot when the app becomes active. When the iPhone is reachable it sends a tap with `sendMessage` and a reply handler; the iPhone answers with the new snapshot, which settles the tap at once, and any send error falls back to `transferUserInfo`. Otherwise it uses `transferUserInfo` straight away (queued until the iPhone app runs).
+- `WatchSyncService` implements both `session(_:didReceiveMessage:)` variants. A message sent without a reply handler only reaches the variant without one, and WatchConnectivity drops it silently when that method is missing.
+
+Adding and editing tasks stays on the iPhone.
+
+### Tasbih and Qibla
+
+Both reuse the iPhone view models: `TasbihViewModel` (tap anywhere or turn the Digital Crown; turning back undoes) and `QiblaViewModel` with `CoreLocationQiblaSensor`. Only the views are Watch-specific. `AppHaptics` plays `WKHapticType`s on watchOS, and `QiblaSensor` leaves out the iOS-only heading orientation and calibration callback. Watches without a compass get the "No Compass" screen.
 
 ### Target membership
 
-All four targets use Xcode synchronized folders.
+All five targets use Xcode synchronized folders.
 
 | Target | Folders | Deployment target |
 |---|---|---|
-| `simple-quran` | `simple-quran/` | iOS 17.0 |
-| `app-widgetExtension` | `app-widget/` | iOS 18.4 |
-| `simple-quranTests` | `simple-quranTests/` (hosted by the app) | iOS 17.0 |
-| `app-widgetTests` | `app-widgetTests/` and `app-widget/` (no host) | iOS 18.4 |
+| `hidayah-app` | `hidayah-app/` | iOS 17.0 |
+| `hidayah-app-widget` | `hidayah-app-widget/` | iOS 18.4 |
+| `hidayah-app-tests` | `hidayah-app-tests/` (hosted by the app) | iOS 17.0 |
+| `hidayah-app-widget-tests` | `hidayah-app-widget-tests/` and `hidayah-app-widget/` (no host) | iOS 18.4 |
+| `hidayah-app-watch` | `hidayah-app-watch/` | watchOS 10.0 |
 
-Some `Core` files are intentionally shared with the widget to support task toggling and snapshot access. These files appear as shared-target items in Xcode:
+Targets, folders and schemes share the `hidayah-app` names, and the project is `hidayah-app.xcodeproj`. The app's Swift module is `hidayah_app` (`@testable import hidayah_app`). Bundle IDs, the App Group and notification identifiers keep their original `simple-quran` form, because they identify the app to the App Store and on users' devices.
 
+The widget target keeps its original product and module name, `app-widgetExtension` (`PRODUCT_NAME` and `PRODUCT_MODULE_NAME` are set explicitly). Users' configured Quick Surahs widgets store an App Intent that may be identified by that module, so renaming it could reset their choices. Leave both alone.
+
+Some `Core` files are shared with the widget to support task toggling and snapshot access:
+
+- `Prayer`, `PrayerSchedule` and `PrayerSky`
 - Tracker models, `Category`, `TaskDetails`, `SurahBookmark`, `NotificationIdentifier` and `WidgetContext`
 - `TaskManager`, `HidayahStore`, and tracker history/notification services
 - `Storage` and related identifiers
 
-The shared files are listed in **two** exception sets on the `simple-quran` folder: one for `app-widgetExtension` and one for `app-widgetTests`, which compiles the same Core files. The two lists must stay identical; a file added to only one breaks the other target's build.
+The shared files are listed in **two** exception sets on the `hidayah-app` folder: one for `hidayah-app-widget` and one for `hidayah-app-widget-tests`, which compiles the same Core files. The two lists must stay identical; a file added to only one breaks the other target's build.
 
-`app-widgetTests` excludes `appWidgetBundle.swift` (it has `@main`) and `Info.plist` from the `app-widget/` folder.
+`hidayah-app-watch` has its own exception set on the `hidayah-app` folder listing the files it compiles: `Prayer`, `PrayerSchedule`, `PrayerCountdown`, `PrayerSky`, `WatchPrayerState`, `Category`, `TaskDetails`, `QiblaMath`, `QiblaSensor`, `RakaatCounter`, `RakaatFeedback`, `RakaatLiveState`, `RakaatPrayer`, `WatchTrackerSnapshot`, `WatchTrackerState`, `QiblaViewModel`, `TasbihViewModel`, `AppHaptics`, `Illustration` and `LevelColor`. Anything added to that list must build for watchOS (no UIKit, SwiftData or WidgetKit). `WatchSyncService` is iPhone only and stays out of it.
 
-Do not manually add synchronized-folder files to target source phases. Add or remove membership through the synchronized-folder exceptions.
+`hidayah-app-widget-tests` excludes `HidayahAppWidgetBundle.swift` (it has `@main`) and `Info.plist` from the `hidayah-app-widget/` folder.
+
+## Prayer times
+
+`PrayerTimesService` (Aladhan, `api.aladhan.com`) and `ESolatService` (JAKIM, `www.e-solat.gov.my`) go through `APIClientService`, like `SurahService`. `PrayerTimetableLoader` picks between them and `PrayerTimesManager` owns the rest:
+
+- **Source.** In Malaysia with Automatic or JAKIM, times are JAKIM's official ones for the place's `JakimZone`. Aladhan fills days e-Solat is missing and the Hanafi Asr, and stands in when e-Solat can't be reached (asked again after an hour, also when few official days are left). Everywhere else is Aladhan. e-Solat answers within one calendar year, so a run over new year is two requests, and its month names are Malay.
+- **Zones.** JAKIM publishes no boundaries, so `JakimZone.nearest` goes by the nearest of a table of towns. Beside a border that can be the neighbouring zone, a minute or two apart; the user can choose the zone in Settings. With JAKIM's times the zone's districts show as the location (`PrayerSchedule.locationName`); notifications keep the short place name.
+- **Place.** Nothing is located or downloaded until the user taps Use My Location or picks a city. Coordinates are rounded to about a kilometre before they are sent. With an automatic place, each foreground refresh follows the device once it has moved 5 km.
+- **Timetable.** 45 days are downloaded at a time and kept as `prayerTimetable`, tagged with the `Basis` (place, method, Asr and high latitude choices) they answer. It downloads again when the basis changes, fewer than 14 days are left or it is a week old. Days whose times don't follow one another, as Aladhan answers near the poles, are dropped.
+- **JAKIM from Aladhan** is asked for as a custom method with Fajr at 18°, its angle since 2019; Aladhan's own JAKIM method still uses 20°. Automatic in Malaysia counts as JAKIM.
+- **Israk and Dhuha** aren't in Aladhan, and e-Solat has only Dhuha. Otherwise they are 15 and 25 minutes after sunrise (Federal Territories Mufti; JAKIM timetables), can be adjusted, and only notify when turned on.
+- **Hidden times.** Sunrise, Israk and Dhuha can be hidden. `PrayerSchedule.hidden` carries that to the Watch; a hidden time doesn't notify but still counts when finding the time of day.
+- **Adjustments** are applied on the device, so changing one needs no download.
+- **Sharing.** Every change saves the adjusted `PrayerSchedule` for the widget, reschedules the notifications and updates the Watch. The Watch gets nine days as `WatchPrayerState` in the application context.
+- **Notifications.** iOS keeps 64 pending notifications; `PrayerNotificationScheduler` uses 54 of them, about ten days of azan (five with early reminders). They are topped up whenever the app opens and by a background refresh (`PrayerBackgroundRefresh`).
+- **Wording.** `PrayerMessageTone` words notifications and early reminders. Gentle and Encouraging have a line per prayer, so a new notifying time needs strings for both.
+- **Azan.** `Resources/Azan` has the opening of six recordings from [aladhan.com](https://aladhan.com/download-adhans), cut at a pause to fit iOS's 30 seconds. `AzanSound` explains how to add one.
+- **Rakaat.** `RakaatViewModel.suggestCurrentPrayer` chooses the latest of the five prayers to have begun (Fajr until Dhuhr), once per prayer; a suggestion isn't remembered as the user's choice.
+- **Flag.** `isPrayerTimeEnabled` in the config, off until it says otherwise. Turning it off clears the widget's copy, the notifications and the Watch, and keeps the settings.
 
 ## Persistence
 
 - SwiftData store in App Group container: `group.com.hasifofficial.simple-quran`.
+- The schema is versioned. `HidayahSchemaV1` is frozen as first built (on development and TestFlight installs; no App Store release has used SwiftData); `HidayahSchemaV2` adds `StoredQadaYear` and `StoredQadaFast` through a lightweight stage. `HidayahStoreMigrationTests` opens a V1 store file and checks nothing is lost. Freeze V2 the same way before changing any model.
+- Resetting the tracker leaves the Qada ledger alone.
 - App Group `UserDefaults` for small preferences and the widget snapshot.
 - Widget display data comes from the snapshot; widget task toggles use the shared tracker domain.
 - No automatic destructive reset is allowed.
 - Clearing tracker data requires an explicit user action.
+
+### Known gap: data from 1.x
+
+The App Store app (Simple Quran 1.0–1.2, same bundle ID) kept everything in App Group `UserDefaults`. 2.0 reuses its settings keys (`selectedRecitation`, `selectedTranslation`, `allowKahfReminder`) but does not yet read `bookmarkRecitations` (`[SurahBookmark]` JSON) or `trackerContext` (`TrackerContext` JSON), so updating from 1.x loses bookmarks and tracker tasks. A one-time import into SwiftData is needed before 2.0 ships; clear the old keys only after it saves, and test it with data in the format from the `1.2` tag.
 
 ### Schema versioning
 
@@ -278,21 +254,27 @@ Changing a model without a new version makes the on-disk store fail to open.
 - `AppController` reports the error to Crashlytics and shows the user an alert.
 - `TaskManager.loadTasks()` calls `reconnectIfNeeded()`, so a temporary failure recovers on the next load or foreground.
 
+## Bundled content
+
+- `Resources/Mathurat.bundle/sughra.json` — Al-Mathurat Sughra: Arabic text, Malay translation, title, repeat count, and whether each entry is read in the morning, evening or both. Edit it by hand and run `MathuratLibraryTests`, which guard against accidental edits.
+- `Resources/Mushaf.bundle/` — the 604 Madani Mushaf page images and `pages.json`, which maps surahs, ayahs, juz and quarter hizb to pages. `MushafLayoutTests` and `MushafLibraryTests` check the layout against known pages.
+
 ## Localization
 
-- App UI: `Resources/en.lproj/Localizable.strings`
-- Widget UI: `app-widget/Resources/en.lproj/Localizable.strings`
-- Never rely on the app’s localization bundle from inside the widget; each target has its own bundle.
-- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `widget_`).
+- App UI: `hidayah-app/Resources/en.lproj/Localizable.strings`
+- Widget UI: `hidayah-app-widget/Resources/en.lproj/Localizable.strings`
+- Watch UI: `hidayah-app-watch/Resources/en.lproj/Localizable.strings`. It repeats the keys the shared view models and default category names use (`tasbih_`, `qibla_`, `default_category_`); keep their text the same as the app's.
+- Never rely on the app’s localization bundle from inside the widget or the Watch app; each target has its own bundle.
+- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `widget_`, `watch_`).
 - Arabic Quran/dhikr content, user-created names, and numeric values are data, not UI chrome.
-- Localize default category names when they are shown, not when they are saved. Day records store a copy of each task's category name, and a record saved from the widget holds the raw key; `TrackerDayDetailViewModel.categoryName(for:)` looks default names up from the category ID.
+- Localize default category names when they are shown, not when they are saved. Day records keep the category name as it was saved (a record saved from the widget holds the raw key), so look default names up from the category ID.
 
 ## Concurrency
 
 The project builds in Swift 5 mode with `SWIFT_STRICT_CONCURRENCY = complete` and `SWIFT_UPCOMING_FEATURE_INFER_SENDABLE_FROM_CAPTURES`. Production code has no concurrency warnings; keep it that way.
 
-- UI state, the tracker domain and persistence are `@MainActor`: `TaskManager`, `HidayahStore`, `TrackerNotificationScheduler`, `SurahCatalog`, `AppController`, `AppRouter`, `DeeplinkManager` and every `@Observable` view model, including `MathuratViewModel` and `MushafViewModel`. `BundleMathuratLoader` and `BundleMushafLoader` are `Sendable` structs; Mushaf pages decode in a detached task and are cached a few at a time.
-- Networking services are stateless and `Sendable`; requests and JSON decoding run off the main actor.
+- UI state, the tracker domain and persistence are `@MainActor`: `TaskManager`, `HidayahStore`, `TrackerNotificationScheduler`, `SurahCatalog`, `AppController`, `AppRouter`, `DeeplinkManager` and every `@Observable` view model.
+- Content loaders and networking services are `Sendable`; requests, JSON decoding and image decoding run off the main actor.
 - Callbacks the system delivers on the main queue (`NotificationCenter` observers with `queue: .main`) use `MainActor.assumeIsolated`.
 - `nonisolated(unsafe)` is allowed only with a comment explaining why it is safe.
 
@@ -304,53 +286,31 @@ When the process hosts unit tests, `AppEnvironment.isRunningUnitTests` switches 
 
 ### Test targets
 
-- **`simple-quranTests`** — hosted by the app. Covers Core, navigation, view models and every screen. Screens are rendered with `ViewHost`, which shows a view in a real window and drives its controls through the accessibility tree.
-- **`app-widgetTests`** — no host. Compiles the widget sources and the shared Core files directly, so widget code is in the test module without `@testable import`.
+- **`hidayah-app-tests`** — hosted by the app. Covers Core, navigation, view models and every screen. Screens are rendered with `ViewHost`, which shows a view in a real window and drives its controls through the accessibility tree.
+- **`hidayah-app-widget-tests`** — no host. Compiles the widget sources and the shared Core files directly, so widget code is in the test module without `@testable import`.
+- The Watch app has no test target. Its logic lives in shared `Core/Watch` files tested in `hidayah-app-tests/Core/Watch/`; keep Watch-only files to views and WatchConnectivity plumbing.
 
-Both run from the `simple-quran` scheme (⌘U) with code coverage enabled.
+Both run from the `hidayah-app` scheme (⌘U) with code coverage enabled.
 
 ### Test conventions
 
-- Test files mirror the app's folder structure: the tests for `simple-quran/Core/Tracker/TaskManager.swift` are in `simple-quranTests/Core/Tracker/TaskManagerTests.swift`. Shared fakes and fixtures live in each target's `Support/` folder.
+- Test files mirror the app's folder structure: the tests for `hidayah-app/Core/Tracker/TaskManager.swift` are in `hidayah-app-tests/Core/Tracker/TaskManagerTests.swift`. Shared fakes and fixtures live in each target's `Support/` folder.
 - XCTest, with names in the form `test_<subject>_should_<expectation>()`.
 - Every test body has `// Arrange`, `// Act` and `// Assert` sections.
 - Each test starts clean: a fresh in-memory store, `resetStorage()`, `StubURLProtocol.reset()` and a `TestClock` where dates matter.
 - Run the suite on more than one iOS version before merging; some UIKit details (tab bars, SF Symbol accessibility labels) differ between releases.
 
-## Bundled content
-
-`Resources/Mathurat.bundle/sughra.json` holds Al-Mathurat Sughra (morning and evening): the Arabic text, its Malay translation, a title and a repeat count for each entry.
-
-- Each entry records whether it is read in the morning, the evening or both, and the reader shows only that session's entries in their `order`.
-- The content tests in `MathuratLibraryTests` check entry counts per session, titles, repeat counts, the morning/evening wording and that no text is empty. They guard against accidental edits, not against errors in the text itself.
-- Edit the file by hand, run the tests, and review the text against a printed Al-Ma'thurat before release.
-
-`Resources/Mushaf.bundle/` holds the 604 Madani Mushaf pages (`page001.png` to `page604.png`, 1920 pixels wide, black text on transparency) and `pages.json`: the first page of each surah, the first ayah of each page, the first ayah of each juz and the first ayah of each of the 240 quarter hizb (`hizbQuarterStarts`, from the Tanzil Quran metadata; every eighth quarter is a juz start, which `MushafLayoutTests` checks).
-
-- `SurahDetailScreen` is the one way into a surah. It reads `StorageKey.quranReadingMode` and shows `SurahDetailView` (List) or `MushafView` (Mushaf), opening the Mushaf on the bookmarked ayah's page or the surah's first page. The mode is chosen in `ReadingSettingsView` when it is opened with `showsReadingMode: true`.
-- The pages are drawn as template images in the text colour, so they follow dark mode.
-- When the reading area is at least 600 points wide and not much taller than wide (an unfolded iPhone Duo, an iPad, a phone on its side), `MushafView` shows two-page spreads like a printed book: the odd page on the right, the even page after it on the left. The scroll position stays a page number, so folding or rotating keeps the place. Readers who prefer larger text can choose One Page for wide screens (`StorageKey.mushafShowsSpread`).
-- Page bookmarks reuse ayah bookmarks: bookmarking a page in `MushafView` saves its first ayah through `HidayahStore.toggleBookmark`, so it shows in the Bookmarks list and search and opens on the same place in either mode. A page counts as bookmarked when any ayah on it is, and removing its bookmark clears them all.
-- `MushafView` looks like a printed Mushaf. Each page is a `MushafFramedPage` (`Features/Quran/Mushaf/Components/`): the page image inside a green double-ruled frame, with a running head (juz and calligraphic surah name), the page number in Arabic-Indic digits in an eight-pointed star, a star in the outer margin where a quarter hizb begins (¼, ½, ¾ or the hizb number), and a bookmark ribbon. Spreads (`MushafSpreadView`) put the two pages on one sheet with a soft spine shadow.
-- The navigation and tab bars are hidden in Mushaf mode; `MushafToolbar` floats above the page with back, the page and juz/hizb, the navigator and reading settings. Tapping the page hides the toolbar and status bar (`MushafViewModel.isChromeHidden`), except under VoiceOver.
-- `MushafNavigatorSheet` moves around the Mushaf: a filmstrip of page thumbnails (decoded small and cached apart from full pages), the thirty juz as a bar, a searchable surah list, a page number field and the bookmarked pages.
-- Readers can turn pages by swiping (default) or scroll them one under another (`StorageKey.mushafScrollsVertically`, chosen in `ReadingSettingsView`).
-- `BundleMushafLoader` trims the same blank border from every page (`BundleMushafLoader.trim`, measured across all 604 pages), so the text fills the space it is given.
-- `MushafLayoutTests` and `MushafLibraryTests` check known pages (Al-Kahf on 293, Ayat al-Kursi on 42), the juz, that every page image exists and that images decode at the requested width.
-
 ## Privacy
 
-Both the app and the widget ship a `PrivacyInfo.xcprivacy` at the root of their folder. They declare `UserDefaults` access with reason `1C8F.1` (data shared within the App Group), no tracking, and no data collected by the app's own code; Firebase declares its own collection in its SDK manifests.
+The app, the widget and the Watch app each ship a `PrivacyInfo.xcprivacy` at the root of their folder. The app and widget declare `UserDefaults` access with reason `1C8F.1` (data shared within the App Group); the Watch app uses its own defaults and declares `CA92.1`. None track or collect data in their own code; Firebase declares its own collection in its SDK manifests.
 
-When code starts using another required-reason API (file timestamps, system boot time, disk space, active keyboards), declare it in both manifests.
+When code starts using another required-reason API (file timestamps, system boot time, disk space, active keyboards), declare it in every manifest whose target uses it.
 
 ## Synchronized folders
 
-The project uses Xcode synchronized folders.
-
 - New files inside existing folders are picked up automatically.
-- Do not add duplicate source references to `project.pbxproj`; doing so causes duplicate-build warnings.
-- Moving a shared file that belongs to the widget requires updating both the `app-widgetExtension` and `app-widgetTests` membership exceptions.
+- Do not add source references to `project.pbxproj` by hand; doing so causes duplicate-build warnings. Change membership through the synchronized-folder exceptions.
+- Moving a shared file that belongs to the widget requires updating both the `hidayah-app-widget` and `hidayah-app-widget-tests` membership exceptions.
 - Resource bundles and localized files must remain inside the target that uses them.
 
 ## Adding a feature
@@ -361,8 +321,8 @@ The project uses Xcode synchronized folders.
 4. Put cross-feature UI in `Shared/UI`.
 5. Inject services from the composition root or parent screen.
 6. Add localization keys under the feature prefix.
-7. If the feature has a widget, add a dedicated folder under `app-widget/Widgets`.
-8. If the feature shares a `Core` file with the widget, add it to both widget exception sets.
-9. Add tests in the matching folder under `simple-quranTests/` (or `app-widgetTests/`).
+7. If the feature has a widget, add a dedicated folder under `hidayah-app-widget/Widgets`.
+8. If the feature shares a `Core` file with the widget, add it to both widget exception sets. If it comes to the Watch, add the shared files to the `hidayah-app-watch` exception set and the Watch view under `hidayah-app-watch/`.
+9. Add tests in the matching folder under `hidayah-app-tests/` (or `hidayah-app-widget-tests/`).
 10. If the feature uses a new required-reason API, declare it in the privacy manifests.
 11. Build with a clean derived-data path and run the tests before merging.

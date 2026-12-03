@@ -1,0 +1,357 @@
+//
+//  SettingView.swift
+//  hidayah-app
+//
+//  Created by Mohammad Hasif Afiq on 02/11/2026.
+//
+
+import SwiftUI
+import MessageUI
+
+struct SettingsView: View {
+    let viewModel: SettingsViewModel
+    var onOpenTrackerSettings: (() -> Void)? = nil
+    var onOpenWidgetGuide: (() -> Void)? = nil
+    var onOpenHomeShortcuts: (() -> Void)? = nil
+    var onOpenPrayerSettings: (() -> Void)? = nil
+    /// The Rakaat counter's focus mode. The Rakaat section is left out when
+    /// nil.
+    var rakaatFocusMode: Binding<Bool>? = nil
+
+    @Environment(\.featureAvailability) private var availability
+    @Environment(\.whatsNewRelease) private var whatsNewRelease
+
+    @State private var activeSelection: SettingsSelection?
+    @State private var safariURL: URL?
+    @State private var showingMail = false
+    @State private var showingQuranReadingSettings = false
+    @State private var showingWhatsNew = false
+
+    var body: some View {
+        List {
+            SettingsSectionHeader(
+                title: NSLocalizedString(
+                    "setting_home_section_title",
+                    comment: ""
+                ),
+                topPadding: 16
+            )
+
+            SettingsActionRow(
+                icon: "house",
+                title: NSLocalizedString(
+                    "setting_home_shortcuts_title",
+                    comment: ""
+                )
+            ) {
+                onOpenHomeShortcuts?()
+            }
+
+            if availability.isEnabled(.prayer) {
+                SettingsSectionHeader(
+                    title: NSLocalizedString(
+                        "setting_prayer_section_title",
+                        comment: ""
+                    )
+                )
+
+                SettingsActionRow(
+                    icon: "clock",
+                    title: NSLocalizedString(
+                        "setting_prayer_title",
+                        comment: ""
+                    )
+                ) {
+                    onOpenPrayerSettings?()
+                }
+            }
+
+            if availability.isEnabled(.quran) {
+                SettingsSectionHeader(
+                    title: NSLocalizedString(
+                        "setting_quran_section_title",
+                        comment: ""
+                    )
+                )
+
+                SettingsActionRow(
+                    icon: "speaker.wave.2.bubble",
+                    title: NSLocalizedString(
+                        "setting_quran_recitation_title",
+                        comment: ""
+                    ),
+                    value: viewModel.selectedRecitationName
+                ) {
+                    openSelection(.recitation)
+                }
+
+                SettingsActionRow(
+                    icon: "globe",
+                    title: NSLocalizedString(
+                        "setting_quran_translation_title",
+                        comment: ""
+                    ),
+                    value: viewModel.selectedTranslationName
+                ) {
+                    openSelection(.translation)
+                }
+
+                SettingsActionRow(
+                    icon: "text.book.closed",
+                    title: NSLocalizedString(
+                        "setting_quran_font_size_title",
+                        comment: ""
+                    )
+                ) {
+                    showingQuranReadingSettings = true
+                }
+            }
+
+            if availability.isEnabled(.tracker) {
+                SettingsSectionHeader(
+                    title: NSLocalizedString(
+                        "setting_tracker_section_title",
+                        comment: ""
+                    )
+                )
+
+                SettingsActionRow(
+                    icon: "checklist.checked",
+                    title: NSLocalizedString(
+                        "setting_tracker_title",
+                        comment: ""
+                    )
+                ) {
+                    onOpenTrackerSettings?()
+                }
+            }
+
+            if let rakaatFocusMode, availability.isEnabled(.rakaat) {
+                SettingsSectionHeader(
+                    title: NSLocalizedString(
+                        "setting_rakaat_section_title",
+                        comment: ""
+                    )
+                )
+
+                SettingsToggleRow(
+                    icon: "moon",
+                    title: NSLocalizedString(
+                        "setting_rakaat_focus_title",
+                        comment: ""
+                    ),
+                    isOn: rakaatFocusMode
+                )
+            }
+
+            SettingsSectionHeader(
+                title: NSLocalizedString(
+                    "setting_widgets_section_title",
+                    comment: ""
+                )
+            )
+
+            SettingsActionRow(
+                icon: "square.grid.2x2",
+                title: NSLocalizedString(
+                    "setting_widgets_action_title",
+                    comment: ""
+                )
+            ) {
+                onOpenWidgetGuide?()
+            }
+
+            SettingsSectionHeader(
+                title: NSLocalizedString(
+                    "setting_notification_section_title",
+                    comment: ""
+                )
+            )
+
+            SettingsToggleRow(
+                icon: "bell",
+                title: NSLocalizedString(
+                    "setting_notification_alkahf_title",
+                    comment: ""
+                ),
+                isOn: Binding(
+                    get: { viewModel.allowKahfReminder },
+                    set: { viewModel.setKahfReminder($0) }
+                )
+            )
+
+            SettingsToggleRow(
+                icon: "flame",
+                title: NSLocalizedString(
+                    "setting_notification_tracker_cheerleader_title",
+                    comment: ""
+                ),
+                isOn: Binding(
+                    get: { viewModel.allowTrackerCheerleader },
+                    set: { viewModel.setTrackerCheerleader($0) }
+                )
+            )
+
+            SettingsSectionHeader(
+                title: NSLocalizedString(
+                    "setting_support_section_title",
+                    comment: ""
+                )
+            )
+
+            SettingsActionRow(
+                icon: "text.bubble",
+                title: NSLocalizedString(
+                    "setting_support_feedback_title",
+                    comment: ""
+                )
+            ) {
+                sendFeedback()
+            }
+
+            SettingsSectionHeader(
+                title: NSLocalizedString(
+                    "setting_about_section_title",
+                    comment: ""
+                )
+            )
+
+            if whatsNewRelease != nil {
+                SettingsActionRow(
+                    icon: "sparkles",
+                    title: NSLocalizedString(
+                        "setting_whats_new_title",
+                        comment: ""
+                    )
+                ) {
+                    showingWhatsNew = true
+                }
+            }
+
+            SettingsActionRow(
+                icon: "info.circle",
+                title: NSLocalizedString(
+                    "setting_about_us_title",
+                    comment: ""
+                )
+            ) {
+                openSafari(Constants.websiteUrl)
+            }
+
+            SettingsActionRow(
+                icon: "book.pages",
+                title: NSLocalizedString(
+                    "setting_about_privacy_title",
+                    comment: ""
+                )
+            ) {
+                openSafari(Constants.privacyUrl)
+            }
+
+            SettingsActionRow(
+                icon: "book.pages",
+                title: NSLocalizedString(
+                    "setting_about_term_title",
+                    comment: ""
+                )
+            ) {
+                openSafari(Constants.termConditionUrl)
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(.sheetBackground)
+        .safeAreaInset(edge: .bottom) {
+            versionLabel
+        }
+        .task {
+            viewModel.loadEditionsIfNeeded()
+        }
+        .sheet(item: $activeSelection) { selection in
+            SelectionView(
+                title: selection.title,
+                items: viewModel.items(for: selection),
+                selectedValue: viewModel.selectedValue(for: selection),
+                onSelect: { item in
+                    viewModel.select(item, for: selection)
+                }
+            )
+        }
+        .sheet(isPresented: $showingQuranReadingSettings) {
+            ReadingSettingsView(showsReadingMode: true)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showingWhatsNew) {
+            if let whatsNewRelease {
+                WhatsNewView(release: whatsNewRelease)
+            }
+        }
+        .sheet(isPresented: $showingMail) {
+            MailView(
+                subject: feedbackSubject,
+                recipients: [Constants.feedbackEmail]
+            ) {
+                showingMail = false
+            }
+            .ignoresSafeArea()
+        }
+        .sheet(
+            isPresented: Binding(
+                get: { safariURL != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        safariURL = nil
+                    }
+                }
+            )
+        ) {
+            if let safariURL {
+                SafariView(url: safariURL)
+                    .ignoresSafeArea()
+            }
+        }
+    }
+
+    private var versionLabel: some View {
+        Text(viewModel.versionText)
+            .font(.system(size: 14))
+            .foregroundColor(.textGray)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .background(.sheetBackground)
+    }
+
+    private var feedbackSubject: String {
+        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        let buildNumber = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+
+        return String(
+            format: NSLocalizedString(
+                "setting_support_feedback_mail_title",
+                comment: ""
+            ),
+            appVersion,
+            buildNumber
+        )
+    }
+
+    private func openSelection(_ selection: SettingsSelection) {
+        guard !viewModel.items(for: selection).isEmpty else { return }
+
+        activeSelection = selection
+    }
+
+    private func openSafari(_ urlString: String) {
+        guard let url = URL(string: urlString) else { return }
+
+        safariURL = url
+    }
+
+    private func sendFeedback() {
+        guard MFMailComposeViewController.canSendMail() else { return }
+
+        showingMail = true
+    }
+}
