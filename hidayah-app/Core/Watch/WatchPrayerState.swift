@@ -15,17 +15,3 @@ struct WatchPrayerState: Codable, Equatable {
     /// Days sent at a time, starting from yesterday.
     static let days = 9
 }
-
-extension WatchMessage {
-    static let prayerStateKey = "prayerState"
-
-    static func payload(for state: WatchPrayerState) -> [String: Any]? {
-        guard let data = try? JSONEncoder().encode(state) else { return nil }
-        return [prayerStateKey: data]
-    }
-
-    static func prayerState(from payload: [String: Any]) -> WatchPrayerState? {
-        guard let data = payload[prayerStateKey] as? Data else { return nil }
-        return try? JSONDecoder().decode(WatchPrayerState.self, from: data)
-    }
-}

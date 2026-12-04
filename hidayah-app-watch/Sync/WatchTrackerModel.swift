@@ -6,6 +6,7 @@
 import Foundation
 import Observation
 import WatchConnectivity
+import WidgetKit
 
 /// The Watch side of the tracker link. Keeps the iPhone's latest snapshot
 /// (saved so it shows straight away on launch) and sends taps back.
@@ -18,26 +19,35 @@ final class WatchTrackerModel: NSObject {
 
     @ObservationIgnored private let session: WCSession?
     @ObservationIgnored private let defaults: UserDefaults
+    /// The prayer times, where the Watch widgets read them.
+    @ObservationIgnored private let prayerStore: WatchPrayerStore
+    @ObservationIgnored private var prayerStatus: WatchPrayerStatus
+    @ObservationIgnored private let reloadComplications: () -> Void
     @ObservationIgnored private static let stateKey = "watchTrackerState"
-    @ObservationIgnored private static let prayerKey = "watchPrayerState"
     /// Receives the iPhone's live rakaat session. The session has one
     /// delegate, so rakaat updates come through here.
     @ObservationIgnored var onRakaatState: ((RakaatLiveState) -> Void)?
 
     init(
         session: WCSession? = WCSession.isSupported() ? .default : nil,
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        prayerStore: WatchPrayerStore? = nil,
+        reloadComplications: @escaping () -> Void = {
+            WidgetCenter.shared.reloadTimelines(ofKind: WatchPrayerStore.widgetKind)
+        }
     ) {
         self.session = session
         self.defaults = defaults
+        self.prayerStore = prayerStore ?? .shared(migratingFrom: defaults)
+        self.reloadComplications = reloadComplications
         if let data = defaults.data(forKey: Self.stateKey),
            let saved = try? JSONDecoder().decode(WatchTrackerState.self, from: data) {
             state = saved
         } else {
             state = WatchTrackerState()
         }
-        prayerState = defaults.data(forKey: Self.prayerKey)
-            .flatMap { try? JSONDecoder().decode(WatchPrayerState.self, from: $0) }
+        prayerStatus = self.prayerStore.load()
+        prayerState = prayerStatus.state
         super.init()
     }
 
@@ -122,13 +132,12 @@ final class WatchTrackerModel: NSObject {
     /// A context or snapshot reply carries the prayer times whenever the
     /// feature is on, so one without them means it is off.
     private func apply(_ prayer: WatchPrayerState?) {
-        guard prayer != prayerState else { return }
+        let status = WatchPrayerStatus(prayer)
+        guard status != prayerStatus else { return }
+        prayerStatus = status
         prayerState = prayer
-        if let prayer, let data = try? JSONEncoder().encode(prayer) {
-            defaults.set(data, forKey: Self.prayerKey)
-        } else {
-            defaults.removeObject(forKey: Self.prayerKey)
-        }
+        prayerStore.save(status)
+        reloadComplications()
     }
 
     private func save() {

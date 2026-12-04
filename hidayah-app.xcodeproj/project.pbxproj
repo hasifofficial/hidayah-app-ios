@@ -72,6 +72,7 @@
 		93C02A0C01546A1F7E216613 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		D69317EB623433755CA5F244 /* app-widgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "app-widgetExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E8541C17F08F2EB125D1A663 /* hidayah-app-widget-tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "hidayah-app-widget-tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7C0FFEE0000000000005010 /* hidayah-app-watch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "hidayah-app-watch.entitlements"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -166,7 +167,9 @@
 				Core/Rakaat/RakaatFeedback.swift,
 				Core/Rakaat/RakaatLiveState.swift,
 				Core/Rakaat/RakaatPrayer.swift,
+				"Core/Watch/WatchMessage+Prayer.swift",
 				Core/Watch/WatchPrayerState.swift,
+				Core/Watch/WatchPrayerStore.swift,
 				Core/Watch/WatchTrackerSnapshot.swift,
 				Core/Watch/WatchTrackerState.swift,
 				Features/Qibla/QiblaViewModel.swift,
@@ -242,6 +245,7 @@
 				B6F38842886C1E9413958FDC /* hidayah-app-tests */,
 				D2BEB885B4B00D6775F92B0B /* hidayah-app-widget-tests */,
 				C9534FFEE0A9AFF6E35B54D6 /* hidayah-app-watch */,
+				A7C0FFEE0000000000005010 /* hidayah-app-watch.entitlements */,
 			);
 			sourceTree = "<group>";
 		};
@@ -578,6 +582,7 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = "hidayah-app-watch.entitlements";
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = R53DENZ7QG;
 				ENABLE_PREVIEWS = YES;
@@ -922,6 +927,7 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_ENTITLEMENTS = "hidayah-app-watch.entitlements";
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = R53DENZ7QG;
 				ENABLE_PREVIEWS = YES;
