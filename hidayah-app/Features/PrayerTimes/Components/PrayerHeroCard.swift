@@ -21,11 +21,15 @@ struct PrayerHeroCard: View {
                     Text(next.prayer.displayName)
                         .font(.system(size: 30, weight: .bold))
                         .foregroundColor(.white)
+                        .contentTransition(.opacity)
+                        .animation(.prayerSceneChange, value: next.prayer)
 
                     Text(schedule.timeText(next.date))
                         .font(.system(size: 20, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .foregroundColor(.white)
+                        .contentTransition(.opacity)
+                        .animation(.prayerSceneChange, value: next.prayer)
 
                     PrayerCountdownText(date: next.date)
                         .font(.system(size: 15, weight: .bold, design: .rounded))
@@ -37,7 +41,7 @@ struct PrayerHeroCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                IllustrationImage(name: next.prayer.illustration, size: 128)
+                PrayerIllustration(prayer: next.prayer, size: 128)
             }
 
             // Across the card, since a zone can name many districts.
