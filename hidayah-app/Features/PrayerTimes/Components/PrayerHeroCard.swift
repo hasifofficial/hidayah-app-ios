@@ -41,7 +41,7 @@ struct PrayerHeroCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                PrayerIllustration(prayer: next.prayer, size: 128)
+                PrayerIllustration(prayer: next.prayer, size: 128, sweepsFromFajr: true)
             }
 
             // Across the card, since a zone can name many districts.
@@ -58,7 +58,8 @@ struct PrayerHeroCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
-        .background(PrayerSceneBackground(prayer: next.prayer))
+        // The day plays from Fajr up to the next prayer as the screen opens.
+        .background(PrayerSceneBackground(prayer: next.prayer, sweepsFromFajr: true))
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .accessibilityElement(children: .combine)
     }

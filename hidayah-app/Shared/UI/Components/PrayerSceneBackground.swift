@@ -12,10 +12,12 @@ struct PrayerSceneBackground: View {
     let prayer: Prayer
     /// How dark the trailing edge is; darker when text reaches it.
     var trailingShade = 0.2
+    /// Plays the day from Fajr up to `prayer` when it appears.
+    var sweepsFromFajr = false
 
     var body: some View {
         ZStack {
-            PrayerSceneTimeline(prayer: prayer) { phase in
+            PrayerSceneTimeline(prayer: prayer, sweepsFromFajr: sweepsFromFajr) { phase in
                 scene(at: phase)
             }
 

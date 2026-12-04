@@ -9,26 +9,53 @@ extension Animation {
     /// How one prayer's scene moves on to the next: long enough to watch
     /// the sun travel.
     static let prayerSceneChange = Animation.easeInOut(duration: 2)
+
+    /// The day played from Fajr up to the next prayer when a screen opens:
+    /// longer the further it goes, and after a moment so the screen has
+    /// settled first.
+    static func prayerSceneSweep(steps: Double) -> Animation {
+        .easeInOut(duration: min(1 + steps * 0.3, 3)).delay(0.3)
+    }
 }
 
 /// Shows `content` at the scene phase for `prayer`, and when the prayer
 /// changes, moves the phase forward through the day instead of jumping, so
 /// the sun, moon and sky travel to their new places.
+///
+/// With `sweepsFromFajr`, it first plays the day from Fajr up to `prayer`
+/// when it appears, once.
 struct PrayerSceneTimeline<Content: View>: View {
     let prayer: Prayer
+    let sweepsFromFajr: Bool
     let content: (Double) -> Content
 
     @State private var phase: Double
+    @State private var hasSwept = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(prayer: Prayer, @ViewBuilder content: @escaping (Double) -> Content) {
+    init(
+        prayer: Prayer,
+        sweepsFromFajr: Bool = false,
+        @ViewBuilder content: @escaping (Double) -> Content
+    ) {
         self.prayer = prayer
+        self.sweepsFromFajr = sweepsFromFajr
         self.content = content
-        _phase = State(initialValue: prayer.scenePhase)
+        _phase = State(initialValue: sweepsFromFajr ? Prayer.fajr.scenePhase : prayer.scenePhase)
     }
 
     var body: some View {
         PhaseAnimated(phase: phase, content: content)
+            .onAppear {
+                // Only the first time: coming back from a screen pushed on
+                // top shouldn't replay it.
+                guard sweepsFromFajr, !hasSwept else { return }
+                hasSwept = true
+                let target = Prayer.scenePhase(after: phase, toward: prayer)
+                withAnimation(reduceMotion ? nil : .prayerSceneSweep(steps: target - phase)) {
+                    phase = target
+                }
+            }
             .onChange(of: prayer) { _, newPrayer in
                 let target = Prayer.scenePhase(after: phase, toward: newPrayer)
                 withAnimation(reduceMotion ? nil : .prayerSceneChange) {
@@ -56,9 +83,11 @@ private struct PhaseAnimated<Content: View>: View, Animatable {
 struct PrayerIllustration: View {
     let prayer: Prayer
     let size: CGFloat
+    /// Plays the day from Fajr up to `prayer` when it appears.
+    var sweepsFromFajr = false
 
     var body: some View {
-        PrayerSceneTimeline(prayer: prayer) { phase in
+        PrayerSceneTimeline(prayer: prayer, sweepsFromFajr: sweepsFromFajr) { phase in
             PrayerSceneArt(phase: phase)
         }
         .frame(width: size, height: size)
