@@ -1,0 +1,21 @@
+/* Hidayah Watch widgets. Keys shared with the Watch app keep the same text. */
+
+/* Prayer Times */
+"watch_widget_prayer_title" = "Prayer Times";
+"watch_widget_prayer_description" = "The next prayer and how long until it begins.";
+"watch_widget_prayer_setup" = "Set up on iPhone";
+"watch_widget_prayer_off" = "Prayer times off";
+"watch_widget_prayer_off_message" = "Prayer Times is turned off in Hidayah on your iPhone.";
+"watch_widget_prayer_stale" = "Open iPhone app";
+"watch_prayer_setup_message" = "Set up Prayer Times in Hidayah on your iPhone to see them here.";
+"watch_prayer_stale_message" = "Open Hidayah on your iPhone to update prayer times.";
+
+/* Prayer names */
+"prayer_name_fajr" = "Fajr";
+"prayer_name_sunrise" = "Sunrise";
+"prayer_name_israk" = "Israk";
+"prayer_name_dhuha" = "Dhuha";
+"prayer_name_dhuhr" = "Dhuhr";
+"prayer_name_asr" = "Asr";
+"prayer_name_maghrib" = "Maghrib";
+"prayer_name_isha" = "Isha";
