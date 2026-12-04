@@ -41,7 +41,7 @@ struct HomePrayerCard: View {
     ) -> some View {
         VStack(spacing: 14) {
             HStack(spacing: 14) {
-                IllustrationImage(name: next.prayer.illustration, size: 64)
+                PrayerIllustration(prayer: next.prayer, size: 64)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(NSLocalizedString("prayer_next_label", comment: ""))
@@ -56,6 +56,8 @@ struct HomePrayerCard: View {
                         .minimumScaleFactor(0.7)
                         // Only shrinks to fit the width, not the height.
                         .fixedSize(horizontal: false, vertical: true)
+                        .contentTransition(.opacity)
+                        .animation(.prayerSceneChange, value: next.prayer)
 
                     PrayerCountdownText(date: next.date)
                         .font(.system(size: 14, weight: .bold, design: .rounded))
@@ -104,7 +106,8 @@ struct HomePrayerCard: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundColor(.white.opacity(isNext ? 1 : 0.8))
 
-            IllustrationImage(name: prayer.illustration, size: 30)
+            PrayerSceneArt(prayer: prayer)
+                .frame(width: 30, height: 30)
 
             Text(schedule.compactTimeText(day.time(prayer)))
                 .font(.system(size: 12, weight: .bold, design: .rounded))
@@ -119,6 +122,8 @@ struct HomePrayerCard: View {
             .white.opacity(isNext ? 0.22 : 0.08),
             in: RoundedRectangle(cornerRadius: 12, style: .continuous)
         )
+        // The highlight moves on with the scene.
+        .animation(.prayerSceneChange, value: isNext)
     }
 
     // MARK: - No times

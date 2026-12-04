@@ -17,7 +17,8 @@ struct PrayerTimeRow: View {
     var body: some View {
         HStack(spacing: 14) {
             HStack(spacing: 14) {
-                IllustrationImage(name: prayer.illustration, size: 48)
+                PrayerSceneArt(prayer: prayer)
+                    .frame(width: 48, height: 48)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(prayer.displayName)

@@ -19,23 +19,28 @@ struct PrayerSky: View {
     }
 
     static func colors(for prayer: Prayer) -> [Color] {
+        hexes(for: prayer).map(rgb)
+    }
+
+    /// The sky's two colours as hex, for blending one sky into the next.
+    static func hexes(for prayer: Prayer) -> [Int] {
         switch prayer {
         case .fajr:
-            return [rgb(0x1E2A6B), rgb(0x6A5BA8)]
+            return [0x1E2A6B, 0x6A5BA8]
         case .sunrise:
-            return [rgb(0x9A4A16), rgb(0xBF6A26)]
+            return [0x9A4A16, 0xBF6A26]
         case .israk:
-            return [rgb(0x8A5312), rgb(0xA8742A)]
+            return [0x8A5312, 0xA8742A]
         case .dhuha:
-            return [rgb(0x176580), rgb(0x2A86A0)]
+            return [0x176580, 0x2A86A0]
         case .dhuhr:
-            return [rgb(0x0F5DA6), rgb(0x1A7CC8)]
+            return [0x0F5DA6, 0x1A7CC8]
         case .asr:
-            return [rgb(0x6E4710), rgb(0xA86D1C)]
+            return [0x6E4710, 0xA86D1C]
         case .maghrib:
-            return [rgb(0x4A2163), rgb(0xB53C72)]
+            return [0x4A2163, 0xB53C72]
         case .isha:
-            return [rgb(0x0B1238), rgb(0x2A3F85)]
+            return [0x0B1238, 0x2A3F85]
         }
     }
 

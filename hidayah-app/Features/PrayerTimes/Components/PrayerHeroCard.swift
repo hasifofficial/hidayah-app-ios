@@ -21,11 +21,15 @@ struct PrayerHeroCard: View {
                     Text(next.prayer.displayName)
                         .font(.system(size: 30, weight: .bold))
                         .foregroundColor(.white)
+                        .contentTransition(.opacity)
+                        .animation(.prayerSceneChange, value: next.prayer)
 
                     Text(schedule.timeText(next.date))
                         .font(.system(size: 20, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .foregroundColor(.white)
+                        .contentTransition(.opacity)
+                        .animation(.prayerSceneChange, value: next.prayer)
 
                     PrayerCountdownText(date: next.date)
                         .font(.system(size: 15, weight: .bold, design: .rounded))
@@ -37,7 +41,7 @@ struct PrayerHeroCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                IllustrationImage(name: next.prayer.illustration, size: 128)
+                PrayerIllustration(prayer: next.prayer, size: 128, sweepsFromFajr: true)
             }
 
             // Across the card, since a zone can name many districts.
@@ -54,7 +58,8 @@ struct PrayerHeroCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
-        .background(PrayerSceneBackground(prayer: next.prayer))
+        // The day plays from Fajr up to the next prayer as the screen opens.
+        .background(PrayerSceneBackground(prayer: next.prayer, sweepsFromFajr: true))
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .accessibilityElement(children: .combine)
     }
