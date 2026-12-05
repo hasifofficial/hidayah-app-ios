@@ -11,6 +11,7 @@ struct WatchTasbihView: View {
     @State private var viewModel = TasbihViewModel()
     @State private var crownValue = 0.0
     @State private var crownBaseline = 0.0
+    @State private var isPickingVibrateInterval = false
 
     /// Crown travel that counts as one bead.
     private let crownStep = 1.0
@@ -28,7 +29,31 @@ struct WatchTasbihView: View {
             }
         }
         .navigationTitle(String(localized: "tasbih_header_title"))
+        .sheet(isPresented: $isPickingVibrateInterval) {
+            WatchVibrateIntervalView(viewModel: viewModel)
+        }
         .toolbar {
+            if viewModel.isFreeCount && !viewModel.showCompletion {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isPickingVibrateInterval = true
+                    } label: {
+                        Image(
+                            systemName: viewModel.vibrateInterval == nil
+                                ? "bell.slash"
+                                : "bell.fill"
+                        )
+                        // The button is filled with the tint, so the icon is white.
+                        .foregroundStyle(.white)
+                    }
+                    .accessibilityLabel(String(localized: "tasbih_vibrate_title"))
+                    .accessibilityValue(
+                        viewModel.vibrateInterval.map(WatchVibrateIntervalView.everyLabel)
+                            ?? String(localized: "tasbih_vibrate_off")
+                    )
+                }
+            }
+
             // The completion screen has its own Start Again button, which
             // these would cover.
             if !viewModel.showCompletion {
@@ -97,6 +122,12 @@ struct WatchTasbihView: View {
                         .font(.system(size: 40, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .contentTransition(.numericText())
+                    if viewModel.isFreeCount, let interval = viewModel.vibrateInterval {
+                        Text(WatchVibrateIntervalView.everyLabel(interval))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
                     if !viewModel.isFreeCount {
                         Text(
                             String(

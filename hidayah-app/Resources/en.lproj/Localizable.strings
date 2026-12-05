@@ -286,6 +286,16 @@
 
 "tasbih_free_count" = "Free count";
 "tasbih_free_count_active" = "Free count active";
+"tasbih_vibrate_title" = "Vibrate";
+"tasbih_vibrate_off" = "Off";
+"tasbih_vibrate_off_label" = "Vibrate off";
+"tasbih_vibrate_every_format" = "Vibrate every %d";
+"tasbih_vibrate_custom" = "Custom…";
+"tasbih_vibrate_custom_title" = "Vibrate Every";
+"tasbih_vibrate_custom_message" = "Enter how many counts between each vibration.";
+"tasbih_vibrate_custom_placeholder" = "e.g. 500";
+"tasbih_vibrate_custom_save" = "Save";
+"tasbih_vibrate_custom_cancel" = "Cancel";
 "tasbih_count_of_format" = "of %d";
 "tasbih_tap_instruction" = "Tap anywhere to count";
 "tasbih_reset" = "Reset";

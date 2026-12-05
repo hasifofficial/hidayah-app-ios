@@ -116,7 +116,7 @@ final class StorageTests: XCTestCase {
         let rawValues = keys.map(\.rawValue)
 
         // Assert
-        XCTAssertEqual(keys.count, 25)
+        XCTAssertEqual(keys.count, 26)
         // 1.2's key names, which the legacy import reads.
         XCTAssertTrue(rawValues.contains("bookmarkRecitations"))
         XCTAssertTrue(rawValues.contains("trackerContext"))
@@ -125,5 +125,6 @@ final class StorageTests: XCTestCase {
         XCTAssertTrue(rawValues.contains("widgetContext"))
         XCTAssertTrue(rawValues.contains("hasMigratedToSwiftData"))
         XCTAssertTrue(rawValues.contains("featureFlagConfig"))
+        XCTAssertTrue(rawValues.contains("tasbihFreeCountVibrateInterval"))
     }
 }

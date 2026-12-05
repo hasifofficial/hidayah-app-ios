@@ -23,6 +23,12 @@
 /* Tasbih */
 "tasbih_header_title" = "Tasbih";
 "tasbih_free_count" = "Free count";
+"tasbih_vibrate_title" = "Vibrate";
+"tasbih_vibrate_off" = "Off";
+"tasbih_vibrate_every_format" = "Every %d";
+"tasbih_vibrate_custom" = "Custom…";
+"tasbih_vibrate_custom_title" = "Vibrate Every";
+"tasbih_vibrate_custom_save" = "Save";
 "tasbih_count_of_format" = "of %d";
 "tasbih_reset" = "Reset";
 "tasbih_phrase_1_title" = "Subhanallah";

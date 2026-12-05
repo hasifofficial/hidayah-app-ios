@@ -276,4 +276,182 @@ final class TasbihViewModelTests: XCTestCase {
         // Assert
         XCTAssertEqual(vm.progress, 1)
     }
+    // MARK: - Free count vibration
+
+    func test_init_should_haveVibrationOffByDefault() {
+        // Arrange
+        // Nothing to arrange beyond the clean state from setUp.
+
+        // Act
+        let vm = TasbihViewModel()
+
+        // Assert
+        XCTAssertNil(vm.vibrateInterval)
+    }
+
+    func test_increment_should_vibrateEachTimeFreeCountReachesInterval() {
+        // Arrange
+        var vibrations: [Int] = []
+        var vm: TasbihViewModel!
+        vm = TasbihViewModel(onReachInterval: { vibrations.append(vm.freeCount) })
+        vm.setVibrateInterval(10)
+        vm.toggleFreeCount()
+
+        // Act
+        increment(vm, times: 35)
+
+        // Assert
+        XCTAssertEqual(vibrations, [10, 20, 30])
+    }
+
+    func test_increment_should_notVibrateWhenIntervalIsOff() {
+        // Arrange
+        var vibrations = 0
+        let vm = TasbihViewModel(onReachInterval: { vibrations += 1 })
+        vm.toggleFreeCount()
+
+        // Act
+        increment(vm, times: 100)
+
+        // Assert
+        XCTAssertEqual(vibrations, 0)
+    }
+
+    func test_increment_should_notVibrateOnIntervalInTargetMode() {
+        // Arrange
+        var vibrations = 0
+        let vm = TasbihViewModel(onReachInterval: { vibrations += 1 })
+        vm.setVibrateInterval(5)
+
+        // Act
+        increment(vm, times: 10)
+
+        // Assert
+        XCTAssertEqual(vibrations, 0)
+    }
+
+    func test_increment_should_vibrateAgainAfterDecrementAndRecount() {
+        // Arrange
+        var vibrations = 0
+        let vm = TasbihViewModel(onReachInterval: { vibrations += 1 })
+        vm.setVibrateInterval(3)
+        vm.toggleFreeCount()
+        increment(vm, times: 3)
+        vm.decrement()
+
+        // Act
+        vm.increment()
+
+        // Assert
+        XCTAssertEqual(vibrations, 2)
+    }
+
+    func test_setVibrateInterval_should_turnOffForZeroNegativeOrNil() {
+        // Arrange
+        let vm = TasbihViewModel()
+
+        // Act & Assert
+        vm.setVibrateInterval(33)
+        vm.setVibrateInterval(0)
+        XCTAssertNil(vm.vibrateInterval)
+
+        vm.setVibrateInterval(33)
+        vm.setVibrateInterval(-4)
+        XCTAssertNil(vm.vibrateInterval)
+
+        vm.setVibrateInterval(33)
+        vm.setVibrateInterval(nil)
+        XCTAssertNil(vm.vibrateInterval)
+    }
+
+    func test_setVibrateInterval_should_capAtMaximum() {
+        // Arrange
+        let vm = TasbihViewModel()
+
+        // Act
+        vm.setVibrateInterval(9_999_999)
+
+        // Assert
+        XCTAssertEqual(vm.vibrateInterval, TasbihViewModel.maxVibrateInterval)
+    }
+
+    func test_setVibrateInterval_should_persistAcrossInstances() {
+        // Arrange
+        let vm = TasbihViewModel()
+
+        // Act
+        vm.setVibrateInterval(250)
+        let reloaded = TasbihViewModel()
+
+        // Assert
+        XCTAssertEqual(reloaded.vibrateInterval, 250)
+    }
+
+    func test_setVibrateInterval_should_persistTurningOff() {
+        // Arrange
+        TasbihViewModel().setVibrateInterval(99)
+
+        // Act
+        TasbihViewModel().setVibrateInterval(nil)
+        let reloaded = TasbihViewModel()
+
+        // Assert
+        XCTAssertNil(reloaded.vibrateInterval)
+    }
+
+    func test_vibrateIntervalKey_should_matchStorageKey() {
+        // Arrange
+        let storageKey = Storage.StorageKey.tasbihFreeCountVibrateInterval.rawValue
+
+        // Act
+        let key = TasbihViewModel.vibrateIntervalKey
+
+        // Assert
+        XCTAssertEqual(key, storageKey)
+    }
+
+    func test_startAgain_should_keepVibrateInterval() {
+        // Arrange
+        let vm = TasbihViewModel()
+        vm.setVibrateInterval(33)
+
+        // Act
+        vm.startAgain()
+
+        // Assert
+        XCTAssertEqual(vm.vibrateInterval, 33)
+    }
+
+    func test_vibrateIntervalOptions_should_listPresetsSmallestFirst() {
+        // Arrange
+        let vm = TasbihViewModel()
+
+        // Act
+        let options = vm.vibrateIntervalOptions
+
+        // Assert
+        XCTAssertEqual(options, [33, 99, 100, 1000])
+    }
+
+    func test_vibrateIntervalOptions_should_sortCustomNumberIntoList() {
+        // Arrange
+        let vm = TasbihViewModel()
+
+        // Act
+        vm.setVibrateInterval(50)
+
+        // Assert
+        XCTAssertEqual(vm.vibrateIntervalOptions, [33, 50, 99, 100, 1000])
+    }
+
+    func test_vibrateIntervalOptions_should_notDuplicatePresetWhenSelected() {
+        // Arrange
+        let vm = TasbihViewModel()
+
+        // Act
+        vm.setVibrateInterval(99)
+
+        // Assert
+        XCTAssertEqual(vm.vibrateIntervalOptions, [33, 99, 100, 1000])
+    }
 }

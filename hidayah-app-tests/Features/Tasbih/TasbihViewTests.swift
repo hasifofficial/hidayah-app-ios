@@ -119,6 +119,37 @@ final class TasbihViewTests: ViewsTestCase {
         XCTAssertFalse(host.contains("Subhanallah"))
     }
 
+    func test_tasbihView_should_showVibrateOffInFreeCountOnly() {
+        // Arrange
+        let viewModel = TasbihViewModel()
+        let host = makeHost(viewModel: viewModel)
+        host.pump(0.6)
+        let shownInTargetMode = host.contains("Vibrate off")
+
+        // Act
+        host.tap("Free count")
+        host.pump(0.3)
+
+        // Assert
+        XCTAssertFalse(shownInTargetMode)
+        XCTAssertTrue(host.contains("Vibrate off"))
+    }
+
+    func test_tasbihView_should_showSavedVibrateInterval() {
+        // Arrange
+        let viewModel = TasbihViewModel()
+        viewModel.setVibrateInterval(250)
+        viewModel.toggleFreeCount()
+
+        // Act
+        let host = makeHost(viewModel: viewModel)
+        host.pump(0.6)
+
+        // Assert
+        XCTAssertTrue(host.contains("Vibrate every 250"))
+        XCTAssertFalse(host.contains("Vibrate off"))
+    }
+
     func test_tasbihView_should_selectPhraseFromPicker() {
         // Arrange
         let viewModel = TasbihViewModel()

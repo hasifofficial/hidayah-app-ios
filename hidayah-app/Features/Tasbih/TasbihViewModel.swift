@@ -17,6 +17,11 @@ struct TasbihPhrase {
 @MainActor
 @Observable
 final class TasbihViewModel {
+    /// Quick picks offered for the free-count vibration. Any other
+    /// positive number can be typed in.
+    static let vibrateIntervalPresets = [33, 99, 100, 1000]
+    static let maxVibrateInterval = 100_000
+
     let target = 33
     let phrases: [TasbihPhrase] = [
         TasbihPhrase(
@@ -40,6 +45,49 @@ final class TasbihViewModel {
     var isCompleting = false
     var showCompletion = false
 
+    /// In free count, vibrate each time the count reaches a multiple of
+    /// this number. `nil` turns the vibration off. Saved straight away.
+    var vibrateInterval: Int? {
+        didSet {
+            guard vibrateInterval != oldValue else { return }
+            store?.set(vibrateInterval ?? 0, forKey: Self.vibrateIntervalKey)
+        }
+    }
+
+    /// The numbers listed in the vibrate menu, smallest first: the presets
+    /// plus the saved custom number when it is not one of them.
+    var vibrateIntervalOptions: [Int] {
+        var options = Set(Self.vibrateIntervalPresets)
+        if let vibrateInterval {
+            options.insert(vibrateInterval)
+        }
+        return options.sorted()
+    }
+
+    @ObservationIgnored private let store: UserDefaults?
+    @ObservationIgnored private let onReachInterval: () -> Void
+
+    /// Matches `Storage.StorageKey.tasbihFreeCountVibrateInterval`; spelled
+    /// out because the Watch target does not build `Storage`.
+    static let vibrateIntervalKey = "tasbihFreeCountVibrateInterval"
+
+    #if os(watchOS)
+    static var defaultStore: UserDefaults? { .standard }
+    #else
+    static var defaultStore: UserDefaults? { Storage.userDefaults }
+    #endif
+
+    init(
+        store: UserDefaults? = TasbihViewModel.defaultStore,
+        onReachInterval: @escaping () -> Void = { AppHaptics.milestone() }
+    ) {
+        self.store = store
+        self.onReachInterval = onReachInterval
+
+        let saved = store?.integer(forKey: Self.vibrateIntervalKey) ?? 0
+        self.vibrateInterval = saved > 0 ? saved : nil
+    }
+
     var currentPhrase: TasbihPhrase {
         phrases[phraseIndex]
     }
@@ -61,15 +109,30 @@ final class TasbihViewModel {
         isFreeCount.toggle()
     }
 
+    /// Sets the free-count vibration; `nil`, zero or less turns it off.
+    func setVibrateInterval(_ interval: Int?) {
+        guard let interval, interval > 0 else {
+            vibrateInterval = nil
+            return
+        }
+        vibrateInterval = min(interval, Self.maxVibrateInterval)
+    }
+
     func increment() {
         guard !isCompleting else { return }
 
-        AppHaptics.tap()
-
         if isFreeCount {
             freeCount += 1
+
+            if let vibrateInterval, freeCount % vibrateInterval == 0 {
+                onReachInterval()
+            } else {
+                AppHaptics.tap()
+            }
             return
         }
+
+        AppHaptics.tap()
 
         count += 1
 
