@@ -7,7 +7,8 @@ import XCTest
 @testable import hidayah_app
 
 final class WatchPrayerTimelineTests: XCTestCase {
-    private let schedule = PrayerFixtures.schedule(days: 1...5)
+    /// Israk and Dhuha hidden, so only the five prayers count.
+    private let schedule = PrayerFixtures.schedule(days: 1...5, hiding: Prayer.sunnah)
 
     func test_make_should_startWithAnEntryNow() {
         // Arrange
@@ -36,7 +37,7 @@ final class WatchPrayerTimelineTests: XCTestCase {
         XCTAssertEqual(dates, dates.sorted())
     }
 
-    func test_make_should_skipSunriseIsrakAndDhuha() {
+    func test_make_should_skipSunriseIsrakAndDhuha_when_theyAreHidden() {
         // Arrange
         let now = PrayerFixtures.date(2, 4)
 
@@ -46,7 +47,51 @@ final class WatchPrayerTimelineTests: XCTestCase {
         // Assert
         let dates = Set(result.entries.map(\.date))
         XCTAssertFalse(dates.contains(PrayerFixtures.date(2, 7, 3)))
+        XCTAssertFalse(dates.contains(PrayerFixtures.date(2, 7, 18)))
+        XCTAssertFalse(dates.contains(PrayerFixtures.date(2, 7, 28)))
         XCTAssertTrue(dates.contains(PrayerFixtures.date(2, 5, 41)))
+        XCTAssertEqual(result.entries.first { $0.date == PrayerFixtures.date(2, 5, 41) }?.next?.prayer, .dhuhr)
+    }
+
+    func test_make_should_countDownToIsrakAndDhuha_when_theyAreShown() {
+        // Arrange
+        let shown = PrayerFixtures.schedule(days: 1...5)
+        let now = PrayerFixtures.date(2, 6)
+
+        // Act
+        let result = WatchPrayerTimeline.make(for: .schedule(shown), now: now)
+
+        // Assert: Israk at 7:18 and Dhuha at 7:28, then Dhuhr; never sunrise.
+        let upcoming = result.entries.prefix(4).compactMap(\.next)
+        XCTAssertEqual(upcoming.map(\.prayer), [.israk, .dhuha, .dhuhr, .asr])
+        XCTAssertEqual(result.entries[1].date, PrayerFixtures.date(2, 7, 18))
+        XCTAssertFalse(result.entries.contains { $0.date == PrayerFixtures.date(2, 7, 3) })
+        XCTAssertFalse(result.entries.contains { $0.next?.prayer == .sunrise })
+    }
+
+    func test_make_should_startTheGaugeAtDhuha_when_dhuhaIsShown() {
+        // Arrange
+        let shown = PrayerFixtures.schedule(days: 1...5)
+        let now = PrayerFixtures.date(2, 10)
+
+        // Act
+        let result = WatchPrayerTimeline.make(for: .schedule(shown), now: now)
+
+        // Assert
+        XCTAssertEqual(result.entries.first?.interval, PrayerFixtures.date(2, 7, 28)...PrayerFixtures.date(2, 13, 2))
+    }
+
+    func test_make_should_countDownToDhuhaOnly_when_onlyIsrakIsHidden() {
+        // Arrange
+        let schedule = PrayerFixtures.schedule(days: 1...5, hiding: [.israk])
+        let now = PrayerFixtures.date(2, 6)
+
+        // Act
+        let result = WatchPrayerTimeline.make(for: .schedule(schedule), now: now)
+
+        // Assert
+        XCTAssertEqual(result.entries.first?.next?.prayer, .dhuha)
+        XCTAssertEqual(result.entries.first?.interval, PrayerFixtures.date(2, 5, 41)...PrayerFixtures.date(2, 7, 28))
     }
 
     func test_make_should_showTheFollowingPrayer_when_aPrayerBegins() {

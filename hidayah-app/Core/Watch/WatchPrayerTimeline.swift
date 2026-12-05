@@ -35,9 +35,10 @@ struct WatchPrayerEntryContent: Equatable, Sendable {
     }
 }
 
-/// The Watch complications' timeline: one entry now and one as each of the
-/// five prayers begins, when the next prayer changes. Countdowns tick on their
-/// own between entries.
+/// The Watch complications' timeline: one entry now and one as each shown
+/// time begins, when the next one changes. The shown times are the five
+/// prayers, plus Israk and Dhuha unless they're hidden in the app.
+/// Countdowns tick on their own between entries.
 enum WatchPrayerTimeline {
     /// How far ahead a timeline reaches. WidgetKit asks again at its end, and
     /// the Watch app reloads it whenever new times arrive.
@@ -61,8 +62,8 @@ enum WatchPrayerTimeline {
         }
 
         let end = now.addingTimeInterval(span)
-        let changes = schedule.moments
-            .filter { $0.prayer.isObligatory && $0.date > now && $0.date <= end }
+        let changes = shownMoments(in: schedule)
+            .filter { $0.date > now && $0.date <= end }
             .map(\.date)
 
         let entries = ([now] + changes).map { content(at: $0, in: schedule) }
@@ -72,16 +73,27 @@ enum WatchPrayerTimeline {
     }
 
     static func content(at date: Date, in schedule: PrayerSchedule) -> WatchPrayerEntryContent {
-        guard let next = schedule.next(after: date) else {
+        let shown = shownMoments(in: schedule)
+        guard let next = shown.first(where: { $0.date > date }) else {
             return WatchPrayerEntryContent(date: date, kind: .stale, schedule: schedule)
         }
-        let previous = schedule.latestPrayer(at: date)?.date
+        let previous = shown.last { $0.date <= date }?.date
             ?? next.date.addingTimeInterval(-fallbackGaugeSpan)
         return WatchPrayerEntryContent(
             date: date,
             kind: .upcoming(next: next, previous: previous),
             schedule: schedule
         )
+    }
+
+    /// Whether a complication counts down to `prayer`: the five prayers
+    /// always, Israk and Dhuha when the app shows them, sunrise never.
+    static func shows(_ prayer: Prayer, in schedule: PrayerSchedule) -> Bool {
+        prayer.isObligatory || (prayer.isSunnah && schedule.hidden?.contains(prayer) != true)
+    }
+
+    private static func shownMoments(in schedule: PrayerSchedule) -> [PrayerMoment] {
+        schedule.moments.filter { shows($0.prayer, in: schedule) }
     }
 
     private static func single(_ kind: WatchPrayerEntryContent.Kind, now: Date) -> Result {
