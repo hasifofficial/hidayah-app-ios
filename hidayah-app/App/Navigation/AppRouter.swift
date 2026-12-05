@@ -171,6 +171,8 @@ enum AppRoute: Hashable {
     case qibla
     case rakaat
     case qadaFasting
+    case haid
+    case haidCalendar
     case prayerTimes
     case surahDetail(
         surahNumber: Int,

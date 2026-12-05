@@ -92,6 +92,7 @@ struct RootView: View {
     @State private var rakaatViewModel: RakaatViewModel
     @State private var qiblaViewModel: QiblaViewModel
     @State private var qadaViewModel: QadaFastingViewModel
+    @State private var haidViewModel: HaidViewModel
     @State private var prayerViewModel: PrayerTimesViewModel
 
     /// The release whose What's New screen shows on launch until seen;
@@ -107,6 +108,7 @@ struct RootView: View {
         whatsNewRelease: WhatsNewRelease? = .current,
         qiblaSensor: QiblaSensing? = nil,
         qadaManager: QadaFastingManager = .shared,
+        haidManager: HaidManager = .shared,
         featureFlags: FeatureFlags = .shared,
         prayerManager: PrayerTimesManager = .shared
     ) {
@@ -121,6 +123,7 @@ struct RootView: View {
         )
         _prayerViewModel = State(initialValue: PrayerTimesViewModel(manager: prayerManager))
         _qadaViewModel = State(initialValue: QadaFastingViewModel(manager: qadaManager))
+        _haidViewModel = State(initialValue: HaidViewModel(manager: haidManager))
         _qiblaViewModel = State(
             initialValue: QiblaViewModel(sensor: qiblaSensor ?? CoreLocationQiblaSensor())
         )
@@ -216,6 +219,7 @@ struct RootView: View {
                 taskManager: taskManager,
                 rakaatFocusMode: $rakaatViewModel.usesFocusScreen,
                 prayerManager: prayerManager,
+                haidManager: haidViewModel.manager,
                 initialPath: router.settingsPath
             )
             .presentationBackground(.sheetBackground)
@@ -265,9 +269,13 @@ struct RootView: View {
         featureFlags.whatsNew(bundledWhatsNewRelease)
     }
 
-    /// The features the remote feature flags leave on.
+    /// The features the remote feature flags leave on, less Haid & Nifas
+    /// until she turns it on in Settings.
     private var availability: FeatureAvailability {
-        featureFlags.availability
+        featureFlags.availability.hiding(
+            .haid,
+            when: !haidViewModel.manager.isTrackingEnabled
+        )
     }
 
     private var hasPushedNavigation: Bool {
@@ -648,6 +656,14 @@ struct RootView: View {
                 viewModel: qadaViewModel,
                 onOpenSettings: { router.settingsPresented = true }
             )
+        case .haid:
+            HaidView(
+                viewModel: haidViewModel,
+                onOpenCalendar: { router.push(.haidCalendar) },
+                onOpenSettings: { router.settingsPresented = true }
+            )
+        case .haidCalendar:
+            HaidCalendarView(viewModel: HaidCalendarViewModel(haid: haidViewModel))
         case .prayerTimes:
             PrayerTimesView(
                 viewModel: prayerViewModel,
@@ -713,6 +729,7 @@ private struct SettingsSheet: View {
     /// at once on a counter screen open behind the sheet.
     @Binding var rakaatFocusMode: Bool
     let prayerManager: PrayerTimesManager
+    let haidManager: HaidManager
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.featureAvailability) private var availability
@@ -726,11 +743,13 @@ private struct SettingsSheet: View {
         taskManager: TaskManager,
         rakaatFocusMode: Binding<Bool>,
         prayerManager: PrayerTimesManager,
+        haidManager: HaidManager = .shared,
         initialPath: [SettingsRoute] = []
     ) {
         self.taskManager = taskManager
         _rakaatFocusMode = rakaatFocusMode
         self.prayerManager = prayerManager
+        self.haidManager = haidManager
         _path = State(initialValue: initialPath)
         _prayerSettingsViewModel = State(
             initialValue: PrayerSettingsViewModel(manager: prayerManager)
@@ -758,7 +777,11 @@ private struct SettingsSheet: View {
                 onOpenPrayerSettings: {
                     path.append(.prayerSettings)
                 },
-                rakaatFocusMode: $rakaatFocusMode
+                rakaatFocusMode: $rakaatFocusMode,
+                haidTracking: Binding(
+                    get: { haidManager.isTrackingEnabled },
+                    set: { haidManager.setTrackingEnabled($0) }
+                )
             )
             .navigationTitle(
                 NSLocalizedString(

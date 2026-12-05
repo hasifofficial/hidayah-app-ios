@@ -11,7 +11,7 @@ import XCTest
 final class AppFeatureTests: XCTestCase {
     func test_allCases_should_listMainFeaturesInOrder() {
         // Arrange
-        let expected: [AppFeature] = [.quran, .mathurat, .prayer, .tasbih, .qibla, .rakaat, .qada, .tracker]
+        let expected: [AppFeature] = [.quran, .mathurat, .prayer, .tasbih, .qibla, .rakaat, .qada, .haid, .tracker]
 
         // Act
         let features = AppFeature.allCases
@@ -34,6 +34,14 @@ final class AppFeatureTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(missing, [])
+    }
+
+    func test_canBeHomeShortcut_should_excludeOnlyHaid() {
+        // Arrange & Act
+        let excluded = AppFeature.allCases.filter { !$0.canBeHomeShortcut }
+
+        // Assert
+        XCTAssertEqual(excluded, [.haid])
     }
 
     func test_tasbih_should_useBeadIcon() {
@@ -67,7 +75,10 @@ final class AppFeatureTests: XCTestCase {
                 Illustration.qadaMoon,
                 Illustration.qadaMoonFull,
                 Illustration.rakaatPhone,
-                Illustration.rakaatFocus
+                Illustration.rakaatFocus,
+                Illustration.nifas,
+                Illustration.ghusl,
+                Illustration.haidCalendar
             ]
 
         // Act

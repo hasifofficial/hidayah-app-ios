@@ -677,3 +677,116 @@
 /* Prayer Times widget guide */
 "widget_guide_prayer_title" = "Prayer Times";
 "widget_guide_prayer_body" = "See the next prayer and today’s times. Small and medium sizes, plus the Lock Screen.";
+
+/* Haid & Nifas */
+"haid_madhab_shafii" = "Shafi'i";
+"haid_madhab_hanafi" = "Hanafi";
+"haid_madhab_maliki" = "Maliki";
+"haid_madhab_hanbali" = "Hanbali";
+"haid_header_title" = "Haid & Nifas";
+"explore_haid_subtitle" = "Log haid and nifas, see your next one, and keep Qada in step.";
+"setting_haid_section_title" = "Haid & Nifas";
+"setting_haid_title" = "Haid & Nifas tracking";
+"haid_settings_label" = "Settings";
+
+"haid_kind_haid" = "Haid";
+"haid_kind_nifas" = "Nifas";
+"haid_kind_section" = "Type";
+"haid_day_count" = "%d days";
+"haid_day_count_one" = "%d day";
+
+"haid_status_none" = "No period ongoing";
+"haid_status_none_detail" = "Log it when it starts, today or on an earlier day.";
+"haid_status_started" = "Started %1$@ · %2$@";
+"haid_status_haid_day" = "Haid · day %d";
+"haid_status_expected_end" = "Usually ends around %@";
+"haid_status_expected_end_today" = "Usually ends around today";
+"haid_status_nifas_day" = "Nifas · day %1$d of up to %2$d";
+"haid_nifas_congratulations" = "Congratulations. May Allah bless your baby.";
+"haid_action_start" = "Start period";
+"haid_action_gave_birth" = "I've given birth";
+"haid_action_end" = "End period";
+"haid_action_reopen" = "Bleeding came back";
+"haid_action_start_confirm" = "Start";
+
+"haid_guidance_haid" = "Prayer and fasting are lifted during haid, and missed prayers aren't made up. Dhikr, du'a and istighfar are still encouraged.";
+"haid_guidance_nifas" = "Prayer and fasting are lifted during nifas, and missed prayers aren't made up. Dhikr, du'a and istighfar are still encouraged.";
+
+"haid_notice_shorter" = "This is shorter than %1$d days. In the %2$@ school, bleeding this short isn't counted as haid, so you still need to pray. Please check with a scholar.";
+"haid_notice_longer_haid" = "This is longer than %1$d days. In the %2$@ school, bleeding beyond this is istihadah and you need to pray again. Please check with a scholar.";
+"haid_notice_longer_nifas" = "This is longer than %1$d days. In the %2$@ school, bleeding beyond this is istihadah and you need to pray again. Please check with a scholar.";
+"haid_notice_purity" = "This began less than %1$d clean days after your last haid. In the %2$@ school, it may not count as a new haid. Please check with a scholar.";
+
+"haid_ghusl_title" = "Ghusl";
+"haid_ghusl_message" = "Remember to do ghusl before your next prayer.";
+"haid_ghusl_done" = "Done";
+
+"haid_qada_title" = "Add to Qada Fasting?";
+"haid_qada_message_haid" = "Some days of Ramadan %d were during haid. Change the number if your local dates were different.";
+"haid_qada_message_nifas" = "Some days of Ramadan %d were during nifas. Change the number if your local dates were different.";
+"haid_qada_add" = "Add";
+"haid_qada_skip" = "Skip";
+"haid_qada_skip_hint" = "Skip if you already entered these days in Qada Fasting yourself.";
+
+"haid_estimate_title" = "Next haid expected";
+"haid_estimate_in_days" = "In about %d days";
+"haid_estimate_tomorrow" = "From tomorrow";
+"haid_estimate_now" = "Around now";
+"haid_estimate_passed" = "The expected window has passed";
+"haid_estimate_basis" = "Based on your last %1$d periods · usually %2$d days apart, lasting about %3$d days";
+"haid_estimate_needs_one" = "Log %d more period to see an estimate.";
+"haid_estimate_needs_more" = "Log %d periods to see an estimate.";
+"haid_estimate_paused_nifas" = "Your estimate will come back after 2 periods.";
+"haid_estimate_ramadan" = "This may fall in Ramadan";
+"haid_estimate_disclaimer" = "An estimate only. Rulings follow when bleeding actually starts.";
+
+"haid_calendar_open" = "Calendar";
+"haid_calendar_title" = "Calendar";
+"haid_calendar_previous" = "Previous month";
+"haid_calendar_next" = "Next month";
+"haid_calendar_expected" = "Expected";
+"haid_calendar_ramadan" = "Ramadan";
+"haid_calendar_this_month" = "This month";
+"haid_calendar_month_empty" = "Nothing logged this month.";
+"haid_calendar_day_of_period" = "%1$@ · day %2$d · %3$@";
+"haid_calendar_start_haid" = "Start haid on this day";
+"haid_calendar_start_nifas" = "Start nifas on this day";
+"haid_calendar_end_here" = "End period on this day";
+"haid_calendar_log_past" = "Log a past period from this day";
+"haid_calendar_edit" = "Edit period";
+
+"haid_history_section" = "History";
+"haid_history_ongoing" = "%@ – ongoing";
+"haid_history_has_notice" = "Has a note";
+
+"haid_start_title" = "Start period";
+"haid_start_date_section" = "First day";
+"haid_start_birth_section" = "Day of birth";
+"haid_nifas_miscarriage_note" = "If you miscarried, whether this is nifas depends on how far along the pregnancy was. Please check with a scholar.";
+"haid_end_title" = "End period";
+"haid_end_date_section" = "Last day of bleeding";
+
+"haid_editor_add_title" = "Log a period";
+"haid_editor_edit_title" = "Edit period";
+"haid_editor_dates_section" = "Dates";
+"haid_editor_start" = "First day";
+"haid_editor_end" = "Last day";
+"haid_editor_ongoing" = "Still ongoing";
+"haid_editor_save" = "Save";
+"haid_editor_delete" = "Delete period";
+"haid_delete_title" = "Delete this period?";
+"haid_delete_message" = "It can't be undone.";
+
+"haid_error_already_ongoing" = "A period is already ongoing. End it first.";
+"haid_error_future" = "Choose today or an earlier day.";
+"haid_error_overlap" = "These dates overlap a period you've already logged.";
+"haid_error_end_before_start" = "The last day can't be before the first day.";
+"haid_error_nothing_ongoing" = "No period is ongoing.";
+"haid_error_not_found" = "This period no longer exists.";
+
+"haid_setup_message" = "Log haid and nifas so you know when prayer and fasting are lifted, get a reminder for ghusl, and add missed Ramadan days to Qada Fasting.";
+"haid_setup_madhab_section" = "Madhab";
+"haid_setup_madhab_note" = "Used only for gentle notes when a period is outside its limits. You can change it later.";
+"haid_setup_privacy" = "Everything stays on this iPhone. Hidayah never sends it anywhere.";
+"haid_setup_continue" = "Continue";
+"haid_privacy_footer" = "Stays on this iPhone · %@";

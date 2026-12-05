@@ -10,11 +10,31 @@ import SwiftUI
 /// so screens shown on their own (previews, tests) need no setup.
 struct FeatureAvailability: Equatable, Sendable {
     var disabled: Set<AppFeature> = []
+    /// Features the flags allow but the user has turned off in Settings
+    /// (Haid & Nifas until she turns it on).
+    var hiddenByUser: Set<AppFeature> = []
 
     static let all = FeatureAvailability()
 
     func isEnabled(_ feature: AppFeature) -> Bool {
+        !disabled.contains(feature) && !hiddenByUser.contains(feature)
+    }
+
+    /// Whether the flags allow `feature`, whatever the user chose. Settings
+    /// uses it to offer the switch that turns the feature on.
+    func isAllowedByFlags(_ feature: AppFeature) -> Bool {
         !disabled.contains(feature)
+    }
+
+    /// This availability with `feature` hidden when `hidden` is true.
+    func hiding(_ feature: AppFeature, when hidden: Bool) -> FeatureAvailability {
+        var copy = self
+        if hidden {
+            copy.hiddenByUser.insert(feature)
+        } else {
+            copy.hiddenByUser.remove(feature)
+        }
+        return copy
     }
 
     /// The features Explore lists, in Explore order.
@@ -68,6 +88,8 @@ extension AppRoute {
             return .rakaat
         case .qadaFasting:
             return .qada
+        case .haid, .haidCalendar:
+            return .haid
         case .prayerTimes:
             return .prayer
         case .trackerCalendar, .trackerAchievements, .trackerLevels, .trackerDay:

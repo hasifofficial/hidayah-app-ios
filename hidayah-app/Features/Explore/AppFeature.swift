@@ -16,6 +16,7 @@ enum AppFeature: String, CaseIterable, Identifiable {
     case qibla
     case rakaat
     case qada
+    case haid
     case tracker
 
     var id: String { rawValue }
@@ -43,6 +44,8 @@ enum AppFeature: String, CaseIterable, Identifiable {
             return NSLocalizedString("rakaat_header_title", comment: "")
         case .qada:
             return NSLocalizedString("qada_header_title", comment: "")
+        case .haid:
+            return NSLocalizedString("haid_header_title", comment: "")
         case .tracker:
             return NSLocalizedString("tracker_list_header_title", comment: "")
         }
@@ -80,6 +83,8 @@ enum AppFeature: String, CaseIterable, Identifiable {
             return "figure.mind.and.body"
         case .qada:
             return "moon.stars.fill"
+        case .haid:
+            return "drop.fill"
         case .tracker:
             return "checklist.checked"
         }
@@ -98,6 +103,12 @@ enum AppFeature: String, CaseIterable, Identifiable {
     /// A 3D-style illustration drawn for this feature.
     var illustration: String {
         "Illustration\(rawValue.prefix(1).uppercased())\(rawValue.dropFirst())"
+    }
+
+    /// Whether it can be pinned on Home. Haid & Nifas stays off Home so it
+    /// is only seen by someone who opens Explore.
+    var canBeHomeShortcut: Bool {
+        self != .haid
     }
 
     /// The illustration for the "All" tile that opens Explore.
@@ -119,6 +130,8 @@ enum AppFeature: String, CaseIterable, Identifiable {
             return .route(.rakaat)
         case .qada:
             return .route(.qadaFasting)
+        case .haid:
+            return .route(.haid)
         case .tracker:
             return .tab(.tracker)
         }
