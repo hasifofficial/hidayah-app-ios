@@ -72,6 +72,50 @@ final class HidayahStoreMigrationTests: XCTestCase {
         XCTAssertEqual(ledger.years.map(\.madeUpDays), [1])
     }
 
+    func test_makeContainer_should_keepV2DataWhenOpeningAV2Store() throws {
+        // Arrange
+        let url = directory.appendingPathComponent("Hidayah.store")
+        let taskID = UUID()
+        try writeV2Store(at: url, taskID: taskID)
+
+        // Act
+        let store = HidayahStore(makeContainer: {
+            try HidayahStore.makeContainer(at: url)
+        })
+
+        // Assert
+        XCTAssertTrue(store.isPersistent, String(describing: store.loadError))
+        XCTAssertEqual(store.loadTrackerData().tasks.map(\.id), [taskID])
+        XCTAssertEqual(store.bookmarks().map(\.surahNumber), [36])
+        let ledger = store.loadQadaLedger()
+        XCTAssertEqual(ledger.years.map(\.hijriYear), [1446])
+        XCTAssertEqual(ledger.years.map(\.owedDays), [7])
+        XCTAssertEqual(ledger.years.map(\.madeUpDays), [1])
+    }
+
+    func test_makeContainer_should_storeHaidPeriodsAfterMigratingAV2Store() throws {
+        // Arrange
+        let url = directory.appendingPathComponent("Hidayah.store")
+        try writeV2Store(at: url, taskID: UUID())
+        let store = HidayahStore(makeContainer: {
+            try HidayahStore.makeContainer(at: url)
+        })
+        let period = HaidPeriod(
+            kind: .nifas,
+            startDate: Date(timeIntervalSince1970: 0),
+            qadaResolvedYears: [1446]
+        )
+
+        // Act
+        store.saveHaidPeriod(period)
+        let reopened = HidayahStore(makeContainer: {
+            try HidayahStore.makeContainer(at: url)
+        })
+
+        // Assert
+        XCTAssertEqual(reopened.loadHaidPeriods(), [period])
+    }
+
     // MARK: - Helpers
 
     /// Writes a store with the shipped V1 schema only, as an installed copy
@@ -99,6 +143,37 @@ final class HidayahStoreMigrationTests: XCTestCase {
         day.points = 40
         context.insert(day)
         context.insert(HidayahSchemaV1.StoredBookmark(surahNumber: 18, numberInSurah: 10))
+        try context.save()
+    }
+
+    /// Writes a store with the shipped V2 schema only, as an installed copy
+    /// of the app from before Haid & Nifas would have.
+    private func writeV2Store(at url: URL, taskID: UUID) throws {
+        let schema = Schema(versionedSchema: HidayahSchemaV2.self)
+        let container = try ModelContainer(
+            for: schema,
+            configurations: [ModelConfiguration(schema: schema, url: url)]
+        )
+        let context = ModelContext(container)
+
+        context.insert(
+            HidayahSchemaV2.StoredTask(
+                id: taskID,
+                name: "Fajr prayer",
+                categoryID: "default_\(DefaultCategory.fajr.rawValue)",
+                isCompleted: false,
+                sortOrder: 0
+            )
+        )
+        context.insert(HidayahSchemaV2.StoredBookmark(surahNumber: 36, numberInSurah: 1))
+        context.insert(HidayahSchemaV2.StoredQadaYear(hijriYear: 1446, owedDays: 7))
+        context.insert(
+            HidayahSchemaV2.StoredQadaFast(
+                id: UUID(),
+                date: Date(timeIntervalSince1970: 0),
+                hijriYear: 1446
+            )
+        )
         try context.save()
     }
 }

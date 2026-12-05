@@ -10,10 +10,12 @@ import Foundation
 struct RamadanCalendar {
     static let ramadanMonth = 9
 
+    let timeZone: TimeZone
     private let hijri: Calendar
     private let gregorian: Calendar
 
     init(timeZone: TimeZone = .current) {
+        self.timeZone = timeZone
         var hijri = Calendar(identifier: .islamicUmmAlQura)
         hijri.timeZone = timeZone
         self.hijri = hijri
@@ -51,6 +53,28 @@ struct RamadanCalendar {
             from: startOfDay(date),
             to: start
         ).day
+    }
+
+    /// The Hijri year when `date` is in Ramadan, otherwise nil.
+    func ramadanYear(of date: Date) -> Int? {
+        let components = hijri.dateComponents([.year, .month], from: date)
+        guard components.month == Self.ramadanMonth else { return nil }
+        return components.year
+    }
+
+    /// The start of the day `days` after `date` (before, when negative).
+    func addingDays(_ days: Int, to date: Date) -> Date {
+        let start = startOfDay(date)
+        return gregorian.date(byAdding: .day, value: days, to: start) ?? start
+    }
+
+    /// Whole days from the day of `start` to the day of `end`.
+    func days(from start: Date, to end: Date) -> Int {
+        gregorian.dateComponents(
+            [.day],
+            from: startOfDay(start),
+            to: startOfDay(end)
+        ).day ?? 0
     }
 
     func startOfDay(_ date: Date) -> Date {
