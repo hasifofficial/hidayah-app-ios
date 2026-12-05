@@ -13,6 +13,8 @@ struct TasbihView: View {
     @Bindable private var viewModel: TasbihViewModel
     @State private var pulse = false
     @State private var isPresented = false
+    @State private var isEnteringCustomInterval = false
+    @State private var customIntervalText = ""
 
     init(
         onOpenSettings: @escaping () -> Void,
@@ -51,6 +53,35 @@ struct TasbihView: View {
             Text(
                 NSLocalizedString(
                     "tasbih_completion_message",
+                    comment: ""
+                )
+            )
+        }
+        .alert(
+            NSLocalizedString("tasbih_vibrate_custom_title", comment: ""),
+            isPresented: $isEnteringCustomInterval
+        ) {
+            TextField(
+                NSLocalizedString(
+                    "tasbih_vibrate_custom_placeholder",
+                    comment: ""
+                ),
+                text: $customIntervalText
+            )
+            .keyboardType(.numberPad)
+
+            Button(NSLocalizedString("tasbih_vibrate_custom_save", comment: "")) {
+                viewModel.setVibrateInterval(Int(customIntervalText))
+            }
+
+            Button(
+                NSLocalizedString("tasbih_vibrate_custom_cancel", comment: ""),
+                role: .cancel
+            ) {}
+        } message: {
+            Text(
+                NSLocalizedString(
+                    "tasbih_vibrate_custom_message",
                     comment: ""
                 )
             )
@@ -194,6 +225,7 @@ struct TasbihView: View {
         VStack(spacing: 16) {
             Spacer()
             countView
+            vibrateMenu
             Spacer()
             Text(
                 NSLocalizedString(
@@ -206,6 +238,81 @@ struct TasbihView: View {
             Spacer(minLength: 12)
         }
         .padding(.horizontal, 24)
+    }
+
+    private var vibrateMenu: some View {
+        Menu {
+            Picker(
+                NSLocalizedString("tasbih_vibrate_title", comment: ""),
+                selection: Binding(
+                    get: { viewModel.vibrateInterval },
+                    set: { viewModel.setVibrateInterval($0) }
+                )
+            ) {
+                Text(NSLocalizedString("tasbih_vibrate_off", comment: ""))
+                    .tag(Int?.none)
+
+                ForEach(viewModel.vibrateIntervalOptions, id: \.self) { interval in
+                    Text(vibrateEveryLabel(interval))
+                        .tag(Int?.some(interval))
+                }
+            }
+
+            Button {
+                customIntervalText = viewModel.vibrateInterval.map(String.init) ?? ""
+                isEnteringCustomInterval = true
+            } label: {
+                Text(NSLocalizedString("tasbih_vibrate_custom", comment: ""))
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(
+                    systemName: viewModel.vibrateInterval == nil
+                        ? "iphone.slash"
+                        : "iphone.radiowaves.left.and.right"
+                )
+                .font(.system(size: 11, weight: .semibold))
+
+                Text(
+                    viewModel.vibrateInterval.map(vibrateEveryLabel)
+                        ?? NSLocalizedString("tasbih_vibrate_off_label", comment: "")
+                )
+                .font(.system(size: 12, weight: .medium))
+
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 9, weight: .semibold))
+            }
+            .foregroundColor(
+                viewModel.vibrateInterval == nil ? .textGray : .title
+            )
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(
+                viewModel.vibrateInterval == nil
+                    ? Color.backgroundGray
+                    : Color.lightGreen.opacity(0.14)
+            )
+            .clipShape(Capsule())
+            .overlay {
+                Capsule()
+                    .stroke(
+                        viewModel.vibrateInterval == nil
+                            ? Color.textGray.opacity(0.08)
+                            : Color.lightGreen.opacity(0.35),
+                        lineWidth: 1
+                    )
+            }
+        }
+        // Keep Off and the smallest number first wherever the menu opens.
+        .menuOrder(.fixed)
+        .accessibilityIdentifier("tasbih_vibrate_menu")
+    }
+
+    private func vibrateEveryLabel(_ interval: Int) -> String {
+        String(
+            format: NSLocalizedString("tasbih_vibrate_every_format", comment: ""),
+            interval
+        )
     }
 
     private var background: some View {
