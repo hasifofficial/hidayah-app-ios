@@ -188,9 +188,8 @@ extension AppFeature {
 
     /// Whether the feature shows when the config doesn't set its flag (key
     /// missing or wrong type, or no config downloaded yet). Quran,
-    /// Al-Mathurat and the Istiqamah Tracker are on without the config, and
-    /// so is Haid & Nifas, which stays hidden until she turns it on in
-    /// Settings; its flag only takes the switch away.
+    /// Al-Mathurat, Haid & Nifas and the Istiqamah Tracker are on without
+    /// the config.
     var isEnabledByDefault: Bool {
         switch self {
         case .quran, .mathurat, .tracker, .haid:

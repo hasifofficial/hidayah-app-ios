@@ -40,9 +40,6 @@ final class HaidManager {
     /// Oldest first.
     private(set) var periods: [HaidPeriod] = []
     private(set) var madhab: Madhab
-    /// Whether she has turned Haid & Nifas on in Settings. Off by default,
-    /// so nobody sees it unless they choose to.
-    private(set) var isTrackingEnabled: Bool
     /// Whether she has been through the first-time setup (chosen a madhab).
     private(set) var hasCompletedSetup: Bool
 
@@ -65,7 +62,6 @@ final class HaidManager {
             .flatMap(Madhab.init(rawValue:))
         madhab = savedMadhab ?? .default
         hasCompletedSetup = savedMadhab != nil
-        isTrackingEnabled = Storage.load(key: .haidTrackingEnabled) as? Bool ?? false
         reload()
     }
 
@@ -81,12 +77,6 @@ final class HaidManager {
         self.madhab = madhab
         hasCompletedSetup = true
         Storage.save(.haidMadhab, madhab.rawValue)
-    }
-
-    /// Shows or hides Haid & Nifas. Turning it off keeps every period.
-    func setTrackingEnabled(_ isEnabled: Bool) {
-        isTrackingEnabled = isEnabled
-        Storage.save(.haidTrackingEnabled, isEnabled)
     }
 
     var rules: HaidRules {

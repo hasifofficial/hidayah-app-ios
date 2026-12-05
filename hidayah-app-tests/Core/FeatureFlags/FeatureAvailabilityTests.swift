@@ -63,37 +63,15 @@ final class FeatureAvailabilityTests: XCTestCase {
         XCTAssertEqual(AppRoute.rakaat.feature, .rakaat)
     }
 
-    func test_hiddenByUser_should_hideFeatureButStayAllowedByFlags() {
+    func test_exploreFeatures_should_listHaid_unless_flagTurnsItOff() {
         // Arrange
-        let sut = FeatureAvailability(hiddenByUser: [.haid])
+        let allOn = FeatureAvailability.all
+        let haidOff = FeatureAvailability(disabled: [.haid])
 
         // Act & Assert
-        XCTAssertFalse(sut.isEnabled(.haid))
-        XCTAssertTrue(sut.isAllowedByFlags(.haid))
-        XCTAssertFalse(sut.exploreFeatures.contains(.haid))
-        XCTAssertFalse(sut.allows(.haidCalendar))
-    }
-
-    func test_isAllowedByFlags_should_beFalse_when_flagIsOff() {
-        // Arrange
-        let sut = FeatureAvailability(disabled: [.haid])
-
-        // Act & Assert
-        XCTAssertFalse(sut.isAllowedByFlags(.haid))
-    }
-
-    func test_hiding_should_addAndRemoveUserHiddenFeature() {
-        // Arrange
-        let sut = FeatureAvailability.all
-
-        // Act
-        let hidden = sut.hiding(.haid, when: true)
-        let shown = hidden.hiding(.haid, when: false)
-
-        // Assert
-        XCTAssertEqual(hidden.hiddenByUser, [.haid])
-        XCTAssertFalse(hidden.isEnabled(.haid))
-        XCTAssertEqual(shown, sut)
+        XCTAssertTrue(allOn.exploreFeatures.contains(.haid))
+        XCTAssertFalse(haidOff.exploreFeatures.contains(.haid))
+        XCTAssertFalse(haidOff.allows(.haidCalendar))
     }
 
     func test_routeFeature_should_mapHaidScreens() {

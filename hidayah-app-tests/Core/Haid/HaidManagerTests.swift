@@ -448,21 +448,6 @@ final class HaidManagerTests: XCTestCase {
 
     // MARK: - Settings
 
-    func test_isTrackingEnabled_should_beFalseByDefault() {
-        // Act & Assert
-        XCTAssertFalse(sut.isTrackingEnabled)
-    }
-
-    func test_setTrackingEnabled_should_persistAcrossManagers() {
-        // Act
-        sut.setTrackingEnabled(true)
-        let reloaded = makeHaidManager(store: store, clock: clock)
-
-        // Assert
-        XCTAssertTrue(sut.isTrackingEnabled)
-        XCTAssertTrue(reloaded.isTrackingEnabled)
-    }
-
     func test_hasCompletedSetup_should_turnTrueOnceMadhabIsSaved() {
         // Arrange
         let before = sut.hasCompletedSetup

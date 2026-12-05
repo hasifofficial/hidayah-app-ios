@@ -36,8 +36,7 @@ class AppController: NSObject {
         notificationCenter: NotificationScheduling = UNUserNotificationCenter.current(),
         watchSync: WatchSyncService = .shared,
         featureFlags: FeatureFlags = .shared,
-        prayerManager: PrayerTimesManager = .shared,
-        haidManager: HaidManager = .shared
+        prayerManager: PrayerTimesManager = .shared
     ) {
         self.taskManager = taskManager
         self.featureFlags = featureFlags
@@ -50,9 +49,7 @@ class AppController: NSObject {
 
         // The flags saved last time, so a link opened at launch already
         // respects them; RootView applies each download after that.
-        router.apply(
-            featureFlags.availability.hiding(.haid, when: !haidManager.isTrackingEnabled)
-        )
+        router.apply(featureFlags.availability)
         watchSync.start(taskManager: taskManager)
         watchSync.start(prayerManager: prayerManager)
         prayerManager.setEnabled(featureFlags.isEnabled(.prayer))

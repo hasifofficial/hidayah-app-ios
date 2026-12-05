@@ -48,7 +48,6 @@ class Storage {
         case prayerSchedule
         case tasbihFreeCountVibrateInterval
         case haidMadhab
-        case haidTrackingEnabled
 
         // Written only by Simple Quran 1.0–1.2. Read once by
         // HidayahStore's legacy import, then removed.

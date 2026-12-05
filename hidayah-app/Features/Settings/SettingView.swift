@@ -17,9 +17,6 @@ struct SettingsView: View {
     /// The Rakaat counter's focus mode. The Rakaat section is left out when
     /// nil.
     var rakaatFocusMode: Binding<Bool>? = nil
-    /// Haid & Nifas on or off. The section is left out when nil or when the
-    /// feature flags turn the feature off.
-    var haidTracking: Binding<Bool>? = nil
 
     @Environment(\.featureAvailability) private var availability
     @Environment(\.whatsNewRelease) private var whatsNewRelease
@@ -144,24 +141,6 @@ struct SettingsView: View {
                         comment: ""
                     ),
                     isOn: rakaatFocusMode
-                )
-            }
-
-            if let haidTracking, availability.isAllowedByFlags(.haid) {
-                SettingsSectionHeader(
-                    title: NSLocalizedString(
-                        "setting_haid_section_title",
-                        comment: ""
-                    )
-                )
-
-                SettingsToggleRow(
-                    icon: "drop",
-                    title: NSLocalizedString(
-                        "setting_haid_title",
-                        comment: ""
-                    ),
-                    isOn: haidTracking
                 )
             }
 
