@@ -40,11 +40,12 @@ enum PrayerFixtures {
         )
     }
 
-    static func schedule(days: ClosedRange<Int> = 1...20) -> PrayerSchedule {
+    static func schedule(days: ClosedRange<Int> = 1...20, hiding hidden: [Prayer]? = nil) -> PrayerSchedule {
         PrayerSchedule(
             placeName: "Kuala Lumpur",
             timeZoneID: "Asia/Kuala_Lumpur",
-            days: days.map(day)
+            days: days.map(day),
+            hidden: hidden
         )
     }
 
