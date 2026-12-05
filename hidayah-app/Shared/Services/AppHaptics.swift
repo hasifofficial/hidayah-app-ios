@@ -35,11 +35,6 @@ enum AppHaptics {
     static func success() {
         play(.success)
     }
-
-    /// A long, firm buzz that stands apart from the per-tap click.
-    static func milestone() {
-        play(.notification)
-    }
     #else
     private static let impact = UIImpactFeedbackGenerator(style: .light)
     private static let notification = UINotificationFeedbackGenerator()
@@ -65,13 +60,6 @@ enum AppHaptics {
     static func success() {
         notification.prepare()
         notification.notificationOccurred(.success)
-    }
-
-    /// A strong double buzz that stands apart from the per-tap click,
-    /// so it can be felt without looking at the screen.
-    static func milestone() {
-        notification.prepare()
-        notification.notificationOccurred(.warning)
     }
     #endif
 }
