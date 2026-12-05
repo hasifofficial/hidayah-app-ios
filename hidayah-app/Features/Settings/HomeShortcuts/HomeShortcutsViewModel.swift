@@ -32,7 +32,7 @@ final class HomeShortcutsViewModel {
 
     /// Features not on Home yet, in Explore order.
     var available: [AppFeature] {
-        availability.exploreFeatures.filter { $0.canBeHomeShortcut && !selected.contains($0) }
+        availability.exploreFeatures.filter { !selected.contains($0) }
     }
 
     var canAdd: Bool {

@@ -36,14 +36,6 @@ final class AppFeatureTests: XCTestCase {
         XCTAssertEqual(missing, [])
     }
 
-    func test_canBeHomeShortcut_should_excludeOnlyHaid() {
-        // Arrange & Act
-        let excluded = AppFeature.allCases.filter { !$0.canBeHomeShortcut }
-
-        // Assert
-        XCTAssertEqual(excluded, [.haid])
-    }
-
     func test_tasbih_should_useBeadIcon() {
         // Arrange
         let feature = AppFeature.tasbih

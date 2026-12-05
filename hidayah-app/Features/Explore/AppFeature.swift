@@ -105,12 +105,6 @@ enum AppFeature: String, CaseIterable, Identifiable {
         "Illustration\(rawValue.prefix(1).uppercased())\(rawValue.dropFirst())"
     }
 
-    /// Whether it can be pinned on Home. Haid & Nifas stays off Home so it
-    /// is only seen by someone who opens Explore.
-    var canBeHomeShortcut: Bool {
-        self != .haid
-    }
-
     /// The illustration for the "All" tile that opens Explore.
     static let allIllustration = "IllustrationAll"
 
