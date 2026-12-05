@@ -27,16 +27,17 @@ Watch stay exactly as they are.
 ## Name
 
 Shown as **Haid & Nifas** everywhere in the UI: the Explore card, the screen
-title, the Settings toggle ("Haid & Nifas tracking") and the setup sheet. Code
+title and the setup sheet. Code
 keeps the shorter `Haid` prefix (`HaidManager`, `Features/Haid/`, `haid_` keys,
 `isHaidTrackerEnabled`) since it covers both kinds.
 
 ## Principles
 
-- **Off by default.** Turned on in Settings; only then does it appear in Explore.
-  Users who never turn it on never see it.
-- **Discreet.** Not on Home, the widget or the Watch. Notification text never
-  says haid or period.
+- **A regular feature.** Listed in Explore like the others and can be pinned to
+  Home. (It was first planned as off until turned on in Settings; that was
+  dropped on 2026-12-06.)
+- **Discreet.** Not on the widget or the Watch. Notification text never says
+  haid or period.
 - **On device only.** Stored in the existing SwiftData store. Never sent to
   Crashlytics, logs or any server. No HealthKit in v1.
 - **No fatwas.** The app applies the limits of the madhab she picks, flags
@@ -106,14 +107,13 @@ Schema V3:
   `StoredHaidPeriod`. No existing model changes.
 - Lightweight V2 → V3 stage, plus a migration test like `HidayahStoreMigrationTests`.
 
-Settings (App Group `UserDefaults`): `haidTrackingEnabled`, `haidMadhab`,
-`haidGhuslReminder`.
+Settings (App Group `UserDefaults`): `haidMadhab`, later `haidGhuslReminder`.
 
 ### 2. Screens
 
 - `Features/Haid/` — `HaidView` + `HaidViewModel`, `Components/`.
-- Entry point: Explore card, shown only when turned on in Settings (and the
-  remote flag allows it). Optional deep link `hidayahapp://inAppDeeplink/haid`.
+- Entry point: Explore card (when the remote flag allows it), and a Home
+  shortcut if she pins one. Optional deep link `hidayahapp://inAppDeeplink/haid`.
 - Main card: "Start" or "Ongoing · day 4 · End". Start/end default to today,
   with a date picker for logging late.
 - History list of past periods (length, Hijri and Gregorian dates), editable and
@@ -204,16 +204,14 @@ handling.
 ### 6. Remote flag
 
 `isHaidTrackerEnabled` in `FeatureFlagKey` / `AppFeature`, so it can be switched
-off remotely without losing data, like the other features. Unlike most features it
-defaults to on: the Settings switch (off by default) already keeps it hidden, so the
-flag only decides whether that switch is offered. `FeatureAvailability.hiddenByUser`
-carries her choice alongside the flags.
+off remotely without losing data, like the other features. It defaults to on
+when the config doesn't set it, like Quran, Al-Mathurat and the Tracker.
 
 ## Phases
 
 1. **Core** — models, rules, schema V3 + migration test, `HaidManager`, store
    extension, unit tests.
-2. **UI** — Settings toggle, setup sheet, Explore card, Haid & Nifas screen, history,
+2. **UI** — setup sheet, Explore card, Haid & Nifas screen, history,
    notices, ghusl card and notification, calendar, estimate, localization
    (`haid_` keys).
 3. **Nifas** — start flow, ongoing card, stop and restart, notices, calendar
@@ -242,7 +240,7 @@ carries her choice alongside the flags.
 - `HaidCalendarViewModelTests`: days marked per month, periods crossing a month
   boundary, ongoing period, Ramadan outline, start/end from a tapped day.
 - Qada prompt: day count across Ramadan start/end, no double offer.
-- Feature hidden when the setting or the remote flag is off.
+- Feature hidden when the remote flag is off.
 - `HaidEstimatorTests`: too few periods, averaging, outlier gaps left out,
   wider window for irregular cycles, minimum purity floor per madhab, nifas
   ignored, ongoing and stale data.

@@ -97,7 +97,6 @@ Examples:
 - `TasbihView` owns animation/gesture presentation; `TasbihViewModel` owns counting, phrase state, completion flow, and the free-count vibrate interval.
 - `WidgetGuideView` owns presentation; `WidgetGuideViewModel` owns selection and tracker-derived preview data.
 - State that must survive tab switches (for example `MathuratViewModel`) is held in `@State` by `RootView`.
-- Haid & Nifas is off until she turns it on in Settings. `RootView` and `AppController` pass the flags' availability through `hiding(.haid, when:)`, so Explore, routes and restored paths all see it as off; Settings offers the switch whenever `isAllowedByFlags(.haid)`. It is never a Home shortcut (`AppFeature.canBeHomeShortcut`), and has no widget, Watch or deep link.
 - One view model can serve several places through `RootView`. `QadaFastingViewModel` backs the Qada screen, and Home's Qada card reads its `QadaFastingManager`, so logging a fast updates both. Settings' Rakaat focus mode toggle is bound to `RakaatViewModel.usesFocusScreen` itself, so a counter open behind the Settings sheet changes at once.
 
 ## Shared
