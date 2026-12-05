@@ -73,14 +73,36 @@ extension WatchPrayerEntryContent {
 /// A prayer's scene at `side` points. WidgetKit refuses an image much
 /// bigger than the space it fills, and the scenes are 360 pixels, so each is
 /// drawn down to size first.
+///
+/// Tinted faces would otherwise turn the scene into a solid white shape,
+/// so there it's drawn in greys; tinted faces don't allow full colour.
+/// Before watchOS 11, which can't do either, it's left out on them.
 private struct PrayerIllustration: View {
     let prayer: Prayer
     let side: CGFloat
 
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
     var body: some View {
         if let image = Self.image(named: prayer.illustration, side: side) {
-            Image(uiImage: image)
-                .resizable()
+            if #available(watchOS 11.0, *) {
+                Image(uiImage: image)
+                    .resizable()
+                    .widgetAccentedRenderingMode(.desaturated)
+                    .modifier(Framed(side: side))
+            } else if renderingMode == .fullColor {
+                Image(uiImage: image)
+                    .resizable()
+                    .modifier(Framed(side: side))
+            }
+        }
+    }
+
+    private struct Framed: ViewModifier {
+        let side: CGFloat
+
+        func body(content: Content) -> some View {
+            content
                 .scaledToFit()
                 .frame(width: side, height: side)
                 .accessibilityHidden(true)
