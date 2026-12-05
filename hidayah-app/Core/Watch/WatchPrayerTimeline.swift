@@ -100,3 +100,28 @@ enum WatchPrayerTimeline {
         Result(entries: [WatchPrayerEntryContent(date: now, kind: kind, schedule: nil)], reloadDate: nil)
     }
 }
+
+/// One of the five prayers in the complication that lists them all.
+struct WatchPrayerDayTime: Equatable, Sendable {
+    let prayer: Prayer
+    let date: Date
+    /// The next of the five prayers.
+    let isNext: Bool
+}
+
+extension WatchPrayerEntryContent {
+    /// The five prayers of the day the next one falls on: today's until
+    /// Isha begins, then tomorrow's. Israk and Dhuha are left out to fit.
+    /// Empty without a next prayer.
+    var dayTimes: [WatchPrayerDayTime] {
+        guard case .upcoming = kind,
+              let schedule,
+              let next = schedule.next(after: date),
+              let day = schedule.day(at: next.date) else {
+            return []
+        }
+        return Prayer.obligatory.map {
+            WatchPrayerDayTime(prayer: $0, date: day.time($0), isNext: $0 == next.prayer)
+        }
+    }
+}

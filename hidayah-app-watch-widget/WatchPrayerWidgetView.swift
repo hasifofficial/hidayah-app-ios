@@ -243,6 +243,64 @@ struct WatchPrayerCornerView: View {
     }
 }
 
+/// The next prayer and its countdown, over the day's five times with the
+/// next one marked.
+struct WatchPrayerDayView: View {
+    let content: WatchPrayerEntryContent
+
+    var body: some View {
+        let times = content.dayTimes
+        if let next = times.first(where: \.isNext), let schedule = content.schedule {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 4) {
+                    Text(next.prayer.displayName)
+                        .font(.system(size: 13, weight: .bold))
+                        .widgetAccentable()
+                    Text(next.date, style: .timer)
+                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                        .monospacedDigit()
+                        .opacity(0.85)
+                }
+                .lineLimit(1)
+
+                HStack(spacing: 2) {
+                    ForEach(times, id: \.prayer) { time in
+                        VStack(spacing: 0) {
+                            Text(time.prayer.displayName)
+                                .font(.system(size: 10, weight: .medium))
+                            Text(schedule.compactTimeText(time.date))
+                                .font(.system(size: 13, weight: time.isNext ? .bold : .semibold, design: .rounded))
+                                .monospacedDigit()
+                        }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 2)
+                        .background {
+                            if time.isNext {
+                                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                    .fill(.white.opacity(0.22))
+                            }
+                        }
+                        .opacity(time.isNext ? 1 : 0.75)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(times.map { content.nameAndTime(PrayerMoment(prayer: $0.prayer, date: $0.date)) }.joined(separator: ", "))
+        } else {
+            WatchPrayerRectangularView(content: content)
+        }
+    }
+}
+
+#Preview("Day", as: .accessoryRectangular) {
+    WatchPrayerDayWidget()
+} timeline: {
+    WatchPrayerProvider.sampleEntry(date: .now)
+}
+
 #Preview("Circular", as: .accessoryCircular) {
     WatchPrayerWidget()
 } timeline: {

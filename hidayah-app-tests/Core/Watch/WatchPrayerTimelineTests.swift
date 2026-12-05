@@ -155,6 +155,56 @@ final class WatchPrayerTimelineTests: XCTestCase {
         XCTAssertNil(result.reloadDate)
     }
 
+    func test_dayTimes_should_listTodaysFivePrayers_withTheNextMarked() {
+        // Arrange
+        let now = PrayerFixtures.date(2, 10)
+
+        // Act
+        let times = WatchPrayerTimeline.make(for: .schedule(schedule), now: now).entries[0].dayTimes
+
+        // Assert
+        XCTAssertEqual(times.map(\.prayer), Prayer.obligatory)
+        XCTAssertEqual(times.first?.date, PrayerFixtures.date(2, 5, 41))
+        XCTAssertEqual(times.last?.date, PrayerFixtures.date(2, 20, 15))
+        XCTAssertEqual(times.filter(\.isNext).map(\.prayer), [.dhuhr])
+    }
+
+    func test_dayTimes_should_listTomorrow_when_ishaHasBegun() {
+        // Arrange
+        let now = PrayerFixtures.date(2, 21)
+
+        // Act
+        let times = WatchPrayerTimeline.make(for: .schedule(schedule), now: now).entries[0].dayTimes
+
+        // Assert
+        XCTAssertEqual(times.first?.date, PrayerFixtures.date(3, 5, 41))
+        XCTAssertEqual(times.filter(\.isNext).map(\.prayer), [.fajr])
+    }
+
+    func test_dayTimes_should_leaveOutIsrakAndDhuha_when_theyAreShown() {
+        // Arrange
+        let shown = PrayerFixtures.schedule(days: 1...5)
+        let now = PrayerFixtures.date(2, 6)
+
+        // Act
+        let times = WatchPrayerTimeline.make(for: .schedule(shown), now: now).entries[0].dayTimes
+
+        // Assert: the complication's next is Israk, but Dhuhr is the next of the five.
+        XCTAssertEqual(times.map(\.prayer), Prayer.obligatory)
+        XCTAssertEqual(times.filter(\.isNext).map(\.prayer), [.dhuhr])
+    }
+
+    func test_dayTimes_should_beEmpty_when_stale() {
+        // Arrange
+        let now = PrayerFixtures.date(9, 10)
+
+        // Act
+        let times = WatchPrayerTimeline.make(for: .schedule(schedule), now: now).entries[0].dayTimes
+
+        // Assert
+        XCTAssertTrue(times.isEmpty)
+    }
+
     func test_make_should_showSetup_when_nothingSynced() {
         // Arrange
         let now = PrayerFixtures.date(2, 10)

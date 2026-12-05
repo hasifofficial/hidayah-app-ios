@@ -7,6 +7,8 @@
 "watch_widget_prayer_off" = "Prayer times off";
 "watch_widget_prayer_off_message" = "Prayer Times is turned off in Hidayah on your iPhone.";
 "watch_widget_prayer_stale" = "Open iPhone app";
+"watch_widget_prayer_day_title" = "Today's Prayer Times";
+"watch_widget_prayer_day_description" = "All five prayer times for the day, with the next one marked.";
 "watch_prayer_setup_message" = "Set up Prayer Times in Hidayah on your iPhone to see them here.";
 "watch_prayer_stale_message" = "Open Hidayah on your iPhone to update prayer times.";
 

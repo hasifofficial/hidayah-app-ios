@@ -36,8 +36,12 @@ enum WatchPrayerStatus: Equatable, Sendable {
 /// what the Watch app last received. Watch only.
 struct WatchPrayerStore {
     static let appGroup = "group.com.hasifofficial.simple-quran"
-    /// The Watch widget that shows the prayer times, reloaded on each change.
+    /// The Watch widget that shows the next prayer.
     static let widgetKind = "WatchPrayerWidget"
+    /// The Watch widget that lists the day's five prayers.
+    static let dayWidgetKind = "WatchPrayerDayWidget"
+    /// Both widgets, reloaded whenever the times change.
+    static let widgetKinds = [widgetKind, dayWidgetKind]
 
     private static let stateKey = "watchPrayerState"
     private static let offKey = "watchPrayerOff"

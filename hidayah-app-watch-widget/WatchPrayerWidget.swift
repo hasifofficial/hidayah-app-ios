@@ -10,6 +10,7 @@ import WidgetKit
 struct HidayahWatchWidgetBundle: WidgetBundle {
     var body: some Widget {
         WatchPrayerWidget()
+        WatchPrayerDayWidget()
     }
 }
 
@@ -29,6 +30,29 @@ struct WatchPrayerWidget: Widget {
             .accessoryInline,
             .accessoryCorner
         ])
+    }
+}
+
+/// All five of the day's prayers, with the next one marked.
+struct WatchPrayerDayWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(
+            kind: WatchPrayerStore.dayWidgetKind,
+            provider: WatchPrayerProvider(),
+            content: { entry in
+                WatchPrayerDayView(content: entry.content)
+                    .containerBackground(for: .widget) {
+                        if let next = entry.content.next {
+                            PrayerSky(prayer: next.prayer)
+                        } else {
+                            Color.black
+                        }
+                    }
+            }
+        )
+        .configurationDisplayName(LocalizedStringResource("watch_widget_prayer_day_title"))
+        .description(LocalizedStringResource("watch_widget_prayer_day_description"))
+        .supportedFamilies([.accessoryRectangular])
     }
 }
 

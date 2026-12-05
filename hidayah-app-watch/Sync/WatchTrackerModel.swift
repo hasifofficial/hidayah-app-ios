@@ -33,7 +33,7 @@ final class WatchTrackerModel: NSObject {
         defaults: UserDefaults = .standard,
         prayerStore: WatchPrayerStore? = nil,
         reloadComplications: @escaping () -> Void = {
-            WidgetCenter.shared.reloadTimelines(ofKind: WatchPrayerStore.widgetKind)
+            WatchPrayerStore.widgetKinds.forEach(WidgetCenter.shared.reloadTimelines(ofKind:))
         }
     ) {
         self.session = session
