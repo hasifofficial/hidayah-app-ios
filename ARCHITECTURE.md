@@ -92,7 +92,7 @@ One folder per feature: `Home`, `Explore`, `Quran`, `Reading`, `Mathurat`, `Pray
 
 Examples:
 
-- `TasbihView` owns animation/gesture presentation; `TasbihViewModel` owns counting, phrase state, and completion flow.
+- `TasbihView` owns animation/gesture presentation; `TasbihViewModel` owns counting, phrase state, completion flow, and the free-count vibrate interval.
 - `WidgetGuideView` owns presentation; `WidgetGuideViewModel` owns selection and tracker-derived preview data.
 - State that must survive tab switches (for example `MathuratViewModel`) is held in `@State` by `RootView`.
 - One view model can serve several places through `RootView`. `QadaFastingViewModel` backs the Qada screen, and Home's Qada card reads its `QadaFastingManager`, so logging a fast updates both. Settings' Rakaat focus mode toggle is bound to `RakaatViewModel.usesFocusScreen` itself, so a counter open behind the Settings sheet changes at once.
@@ -171,6 +171,8 @@ Adding and editing tasks stays on the iPhone.
 ### Tasbih and Qibla
 
 Both reuse the iPhone view models: `TasbihViewModel` (tap anywhere or turn the Digital Crown; turning back undoes) and `QiblaViewModel` with `CoreLocationQiblaSensor`. Only the views are Watch-specific. `AppHaptics` plays `WKHapticType`s on watchOS, and `QiblaSensor` leaves out the iOS-only heading orientation and calibration callback. Watches without a compass get the "No Compass" screen.
+
+Free count can buzz each time the count reaches a multiple of a number the user picks (`TasbihViewModel.vibrateInterval`; `nil` is off). That count plays `AppHaptics.milestone()` in place of the usual tap. The iPhone saves the number in App Group `UserDefaults` and the Watch in its own, so each device keeps its own choice. The key is spelled out in `TasbihViewModel.vibrateIntervalKey` because the Watch does not build `Storage`; it matches `Storage.StorageKey.tasbihFreeCountVibrateInterval`, and a unit test keeps the two the same. On the Watch, Custom picks from a Crown wheel that steps by ones to 100, tens to 1,000 and hundreds to 10,000.
 
 ### Target membership
 
