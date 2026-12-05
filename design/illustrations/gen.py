@@ -624,5 +624,72 @@ body += '<path d="M60 52 L60 30 M60 52 L76 43" stroke="#12402C" stroke-width="4"
 body += '<path d="M24 44 A40 40 0 0 1 48 20" stroke="#fff" stroke-opacity="0.45" stroke-width="3" fill="none" stroke-linecap="round"/>'
 out['Prayer'] = svg(defs, body)
 
+# Haid & Nifas: soft rose shapes, nothing anatomical, so the screen stays
+# discreet. A drop pointing up, its round part centred on (cx, cy).
+def drop_path(cx, cy, r, h):
+    ty = cy - h
+    return (f'M{cx} {ty} C{cx + r*0.18:.2f} {ty + h*0.32:.2f} {cx + r} {cy - r*0.62:.2f} {cx + r} {cy} '
+            f'A{r} {r} 0 0 1 {cx - r} {cy} '
+            f'C{cx - r} {cy - r*0.62:.2f} {cx - r*0.18:.2f} {ty + h*0.32:.2f} {cx} {ty} Z')
+
+# Haid: a rose drop under a crescent, with a teal ghusl badge
+sd, se = shadow(60, 108, 32, 5)
+defs = sd + lg('moon', '#FFF0B0', '#F2B437', 0, 0, 1, 1) + lg('rose', '#F7A3BA', '#C94672') + lg('gh', '#5FD8BE', '#168A72')
+body = se
+body += f'<path d="{crescent_path((40, 34), 18, (48, 27), 15)}" fill="url(#moon)"/>'
+body += sparkle(94, 24, 5, '#F6C94C') + sparkle(102, 44, 3.2, '#FFE48A') + sparkle(18, 64, 3.2, '#FFF3C4')
+body += f'<path d="{drop_path(62, 70, 28.5, 50)}" fill="#A33760" transform="translate(2.5 3)"/>'
+body += f'<path d="{drop_path(62, 70, 28.5, 50)}" fill="url(#rose)"/>'
+body += '<path d="M43 62 Q41 76 49 85" stroke="#fff" stroke-opacity="0.45" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+body += '<ellipse cx="53" cy="45" rx="2.6" ry="3.8" fill="#fff" fill-opacity="0.4"/>'
+body += '<circle cx="90" cy="88" r="14.5" fill="#fff"/><circle cx="90" cy="88" r="11.8" fill="url(#gh)"/>'
+body += f'<path d="{drop_path(90, 91, 4.8, 10.5)}" fill="#fff"/>'
+out['Haid'] = svg(defs, body)
+
+# Nifas: a pale rose heart, for the weeks after birth. Bold enough to sit
+# inside the nifas progress ring.
+sd, se = shadow(60, 108, 32, 5)
+defs = sd + lg('heart', '#FBC6D4', '#E0789A')
+heart = 'M60 98 C26 78 12 56 22 40 C31 26 51 26 60 42 C69 26 89 26 98 40 C108 56 94 78 60 98 Z'
+body = se
+body += f'<path d="{heart}" fill="#B8506F" transform="translate(3 4)"/><path d="{heart}" fill="url(#heart)"/>'
+body += '<path d="M29 46 Q31 36 41 33" stroke="#fff" stroke-opacity="0.6" stroke-width="4" fill="none" stroke-linecap="round"/>'
+body += sparkle(100, 24, 7, '#F6C94C') + sparkle(108, 46, 4, '#FFE48A') + sparkle(14, 28, 4.5, '#FFF3C4')
+out['Nifas'] = svg(defs, body)
+
+# Ghusl: teal water drops
+sd, se = shadow(58, 108, 30, 5)
+defs = sd + lg('wat', '#8AE9D4', '#13907A')
+body = se
+for cx, cy, r, h in [(56, 72, 26, 46), (92, 50, 8.5, 16), (88, 86, 6.5, 12)]:
+    body += f'<path d="{drop_path(cx, cy, r, h)}" fill="#0D6B5A" transform="translate({r*0.09:.2f} {r*0.11:.2f})"/>'
+    body += f'<path d="{drop_path(cx, cy, r, h)}" fill="url(#wat)"/>'
+body += '<path d="M39 66 Q37 79 45 87" stroke="#fff" stroke-opacity="0.5" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+body += '<ellipse cx="48" cy="48" rx="2.4" ry="3.6" fill="#fff" fill-opacity="0.45"/>'
+body += sparkle(26, 32, 5, '#FFF3C4') + sparkle(100, 24, 4, '#FFE48A')
+out['Ghusl'] = svg(defs, body)
+
+# Haid calendar: the desk calendar in rose, with logged days filled and the
+# expected days dashed
+sd, se = shadow(60, 110, 36, 5)
+defs = sd + lg('calh', '#F08AA8', '#B9436B') + lg('calb', '#FFFFFF', '#EEF0F3') + lg('gold', '#F6D77A', '#C08A1E') + lg('day', '#EE8AA7', '#C5476F')
+body = se
+body += '<rect x="18" y="26" width="84" height="80" rx="13" fill="#C9C2C8"/><rect x="18" y="22" width="84" height="80" rx="13" fill="url(#calb)"/>'
+body += '<path d="M18 35 Q18 22 31 22 L89 22 Q102 22 102 35 L102 44 L18 44 Z" fill="url(#calh)"/>'
+for x in (40, 80):
+    body += f'<rect x="{x-3.5}" y="12" width="7" height="18" rx="3.5" fill="url(#gold)"/>'
+logged, expected = {(0, 2), (0, 3), (1, 0)}, {(2, 1), (2, 2)}
+for r in range(3):
+    for c in range(4):
+        x, y = 32 + c*19, 56 + r*15
+        if (r, c) in logged:
+            body += f'<rect x="{x-7}" y="{y-5}" width="14" height="10" rx="4" fill="url(#day)"/>'
+        elif (r, c) in expected:
+            body += f'<rect x="{x-6.2}" y="{y-4.2}" width="12.4" height="8.4" rx="3.5" fill="none" stroke="#D2557C" stroke-width="1.6" stroke-dasharray="2.4 1.8"/>'
+        else:
+            body += f'<rect x="{x-5}" y="{y-3.5}" width="10" height="7" rx="3" fill="#D8DDE3"/>'
+body += '<path d="M24 32 Q24 27 30 27 L60 27" stroke="#fff" stroke-opacity="0.4" stroke-width="2" fill="none" stroke-linecap="round"/>'
+out['HaidCalendar'] = svg(defs, body)
+
 for k, v in out.items():
     open(f'{k}.svg', 'w').write(v)

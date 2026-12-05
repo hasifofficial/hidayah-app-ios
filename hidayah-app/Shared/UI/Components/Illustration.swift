@@ -38,6 +38,11 @@ enum Illustration {
     static let taskAdd = "IllustrationTaskAdd"
     static let taskEdit = "IllustrationTaskEdit"
     static let categoryAdd = "IllustrationCategoryAdd"
+    /// Haid & Nifas: a heart inside the nifas ring, teal drops on the ghusl
+    /// card, and a rose calendar for the estimate and the calendar row.
+    static let nifas = "IllustrationNifas"
+    static let ghusl = "IllustrationGhusl"
+    static let haidCalendar = "IllustrationHaidCalendar"
 
     /// The size of an illustration in an empty state.
     static let emptyStateSize: CGFloat = 96
