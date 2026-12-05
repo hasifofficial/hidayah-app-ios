@@ -60,6 +60,7 @@ Core/
   Persistence/   HidayahStore, Storage
   Tracker/       TaskManager, TrackerHistoryEngine, TrackerNotificationScheduler
   Fasting/       QadaFastingManager, RamadanCalendar
+  Haid/          HaidManager, HaidRules, HaidEstimator
   Prayer/        PrayerTimesManager, PrayerNotificationScheduler, PrayerLocator
   Mathurat/      MathuratLibrary
   Mushaf/        MushafLibrary
@@ -68,6 +69,7 @@ Core/
 
 - `TaskManager` is the tracker domain facade. It takes its store, notification scheduler and clock (`now: () -> Date`) through `init`.
 - `QadaFastingManager` is the Qada fasting facade: Ramadan days owed per Hijri year (`QadaLedger`) and the makeup fasts kept against them, each counted against the oldest Ramadan still owed. It takes its store, `RamadanCalendar` (Umm al-Qura) and clock through `init`. Its store methods live in `HidayahStore+Qada.swift`, which is app-only.
+- `HaidManager` is the Haid & Nifas facade: the periods she logs (`HaidPeriod`, haid or nifas), notices from the madhab limits in `HaidRules`, the next-haid estimate from `HaidEstimator`, the ghusl reminder, and offers to add Ramadan days to the Qada ledger through `QadaFastingManager` (only after she confirms). It takes its store, `QadaFastingManager`, `RamadanCalendar` and clock through `init`; the madhab is kept under `haidMadhab` (Shafi'i by default). Its store methods live in `HidayahStore+Haid.swift`, which is app-only. Nothing about it is logged or sent anywhere.
 - `PrayerTimesManager` is the prayer times facade: settings, the downloaded timetable and what follows from them (see Prayer times).
 - `HidayahStore` owns SwiftData persistence, including the schema version and migration plan (see Persistence).
 - `Storage` owns App Group `UserDefaults` access and the widget snapshot.
@@ -79,7 +81,7 @@ Core/
 
 ## Features
 
-One folder per feature: `Home`, `Explore`, `Quran`, `Reading`, `Mathurat`, `PrayerTimes`, `Tasbih`, `Qibla`, `Rakaat`, `QadaFasting`, `Tracker`, `Search`, `Settings` and `WhatsNew`. Larger features split into sub-folders by screen (for example `Quran/List`, `Quran/Mushaf`, `Tracker/Calendar`), each with its own `Components/` where needed.
+One folder per feature: `Home`, `Explore`, `Quran`, `Reading`, `Mathurat`, `PrayerTimes`, `Tasbih`, `Qibla`, `Rakaat`, `QadaFasting`, `Haid`, `Tracker`, `Search`, `Settings` and `WhatsNew`. Larger features split into sub-folders by screen (for example `Quran/List`, `Quran/Mushaf`, `Tracker/Calendar`), each with its own `Components/` where needed.
 
 ### MVVM rules
 
@@ -95,6 +97,7 @@ Examples:
 - `TasbihView` owns animation/gesture presentation; `TasbihViewModel` owns counting, phrase state, completion flow, and the free-count vibrate interval.
 - `WidgetGuideView` owns presentation; `WidgetGuideViewModel` owns selection and tracker-derived preview data.
 - State that must survive tab switches (for example `MathuratViewModel`) is held in `@State` by `RootView`.
+- Haid & Nifas is off until she turns it on in Settings. `RootView` and `AppController` pass the flags' availability through `hiding(.haid, when:)`, so Explore, routes and restored paths all see it as off; Settings offers the switch whenever `isAllowedByFlags(.haid)`. It is never a Home shortcut (`AppFeature.canBeHomeShortcut`), and has no widget, Watch or deep link.
 - One view model can serve several places through `RootView`. `QadaFastingViewModel` backs the Qada screen, and Home's Qada card reads its `QadaFastingManager`, so logging a fast updates both. Settings' Rakaat focus mode toggle is bound to `RakaatViewModel.usesFocusScreen` itself, so a counter open behind the Settings sheet changes at once.
 
 ## Shared
@@ -225,8 +228,8 @@ The shared files are listed in **two** exception sets on the `hidayah-app` folde
 ## Persistence
 
 - SwiftData store in App Group container: `group.com.hasifofficial.simple-quran`.
-- The schema is versioned. `HidayahSchemaV1` is frozen as first built (on development and TestFlight installs; no App Store release has used SwiftData); `HidayahSchemaV2` adds `StoredQadaYear` and `StoredQadaFast` through a lightweight stage. `HidayahStoreMigrationTests` opens a V1 store file and checks nothing is lost. Freeze V2 the same way before changing any model.
-- Resetting the tracker leaves the Qada ledger alone.
+- The schema is versioned. `HidayahSchemaV1` is frozen as first built (on development and TestFlight installs; no App Store release has used SwiftData); `HidayahSchemaV2` adds `StoredQadaYear` and `StoredQadaFast` through a lightweight stage and is frozen the same way; `HidayahSchemaV3` adds `StoredHaidPeriod`, also lightweight. `HidayahStoreMigrationTests` opens V1 and V2 store files and checks nothing is lost. Freeze V3 the same way before changing any model.
+- Resetting the tracker leaves the Qada ledger and Haid & Nifas periods alone.
 - App Group `UserDefaults` for small preferences and the widget snapshot.
 - Widget display data comes from the snapshot; widget task toggles use the shared tracker domain.
 - No automatic destructive reset is allowed.
@@ -238,10 +241,10 @@ The App Store app (Simple Quran 1.0–1.2, same bundle ID) kept everything in Ap
 
 ### Schema versioning
 
-The store opens with `HidayahSchemaV1` and `HidayahMigrationPlan` (both in `HidayahStore.swift`). Before changing any `@Model`:
+The store opens with the newest schema (`HidayahSchemaV3`) and `HidayahMigrationPlan` (both in `HidayahStore.swift`). Before changing any `@Model`:
 
-1. Freeze the current version by nesting copies of the current models inside `HidayahSchemaV1`.
-2. Add `HidayahSchemaV2` with the changed models.
+1. Freeze the current version by nesting copies of the current models inside it (as `HidayahSchemaV1` and `HidayahSchemaV2` are).
+2. Add the next version with the changed models.
 3. Add a migration stage to `HidayahMigrationPlan`.
 
 Changing a model without a new version makes the on-disk store fail to open.
