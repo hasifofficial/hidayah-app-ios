@@ -79,7 +79,7 @@ final class TasbihViewModel {
 
     init(
         store: UserDefaults? = TasbihViewModel.defaultStore,
-        onReachInterval: @escaping () -> Void = { AppHaptics.milestone() }
+        onReachInterval: @escaping () -> Void = { AppHaptics.success() }
     ) {
         self.store = store
         self.onReachInterval = onReachInterval
