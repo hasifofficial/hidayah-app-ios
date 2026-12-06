@@ -230,8 +230,8 @@ struct HaidQadaOfferCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Image(systemName: "moon.stars")
-                    .foregroundColor(.lightGreen)
+                // Qada Fasting's own illustration, so it's clear where the days go.
+                IllustrationImage(name: AppFeature.qada.illustration, size: 32)
                     .accessibilityHidden(true)
                 Text(NSLocalizedString("haid_qada_title", comment: ""))
                     .font(.system(size: 15, weight: .bold))
