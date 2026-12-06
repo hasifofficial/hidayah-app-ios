@@ -394,6 +394,29 @@ def performance(t):
     return doc(t, defs, body)
 scenes['performance'] = performance
 
+def placeholder(t):
+    """Shown while a page's hosted illustration loads: the same backdrop and phone as the
+    pages, with skeleton content, so the swap to the real art is calm. Nothing feature-specific."""
+    defs, body, (sx, sy, sw, sh) = phone(t, 117, 34, 86, 160, 'ph')
+    # Skeleton screen: a hero block and rows.
+    body += f'<rect x="{sx + 5}" y="{sy + 16}" width="{sw - 10}" height="44" rx="9" fill="{t["line2"]}"/>'
+    body += f'<circle cx="{sx + 22}" cy="{sy + 38}" r="10" fill="{t["line"]}"/>'
+    body += lines(t, sx + 38, sy + 32, (sw - 50, sw - 62), 8)
+    for i in range(3):
+        ry = sy + 74 + i * 22
+        body += f'<rect x="{sx + 5}" y="{ry - 7}" width="14" height="14" rx="4" fill="{t["line"]}"/>'
+        body += lines(t, sx + 24, ry - 4, (sw - 34 - i * 6, sw - 46 - i * 4), 7, 3.5)
+    # Two floating cards either side.
+    for uid, x, y, w, h in (('pl', 34, 70, 62, 54), ('pr', 224, 108, 62, 54)):
+        cd, cb = card(t, x, y, w, h, uid)
+        defs += cd
+        body += cb
+        body += f'<rect x="{x + 9}" y="{y + 10}" width="16" height="16" rx="5" fill="{t["line"]}"/>'
+        body += lines(t, x + 9, y + 33, (w - 18, w - 30), 8)
+    body += sparkles([(60, 50, 6, '#E6B54A', 0.55), (270, 74, 5, '#E6B54A', 0.55), (210, 186, 4, '#E6B54A', 0.45)])
+    return doc(t, defs, body)
+scenes['placeholder'] = placeholder
+
 os.makedirs(OUT, exist_ok=True)
 for name, make in scenes.items():
     for theme, t in THEMES.items():
