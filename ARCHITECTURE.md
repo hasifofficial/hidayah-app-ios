@@ -75,6 +75,7 @@ Core/
 - `Storage` owns App Group `UserDefaults` access and the widget snapshot.
 - `TrackerNotificationScheduler` posts tracker reminders through the `NotificationScheduling` protocol, which `UNUserNotificationCenter` conforms to.
 - `APIClientService` and `SurahService` are stateless and `Sendable`, and use `async`/`await`. `APIClientService` takes its `URLSession` through `init`.
+- `FeatureService` downloads the feature flag file from `hidayah.hasifofficial.com`: `/experiments/staging/config.json` in Debug builds, `/experiments/config.json` in Release (TestFlight and the App Store).
 - `SurahCatalog` caches the surah list on disk; its cache location is injectable.
 - `BundleMathuratLoader` (behind `MathuratLoading`) and `BundleMushafLoader` (behind `MushafLoading`) read the bundled content; their directories are injectable.
 - Models are plain value/reference types with no SwiftUI dependencies.
