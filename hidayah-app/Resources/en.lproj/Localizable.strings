@@ -21,7 +21,7 @@
 
 
 "search_header_title" = "Search";
-"search_textfield_placeholder" = "Search surah or Mathurat";
+"search_textfield_placeholder" = "Search surah, notes or Mathurat";
 "search_bookmarked_surah_section_title" = "Bookmark";
 "search_surah_section_title" = "Surah";
 "search_mathurat_section_title" = "Al-Mathurat";
@@ -807,3 +807,28 @@
 "quran_last_read_ayah_format" = "Ayah %1$d of %2$d";
 "quran_last_read_continue" = "Resume";
 "quran_last_read_hint" = "Opens the surah where you stopped.";
+
+/* Quran notes */
+"quran_note_reference_format" = "%1$@ · Ayah %2$d";
+"quran_note_add_title" = "Add Note";
+"quran_note_edit_title" = "Edit Note";
+"quran_note_editor_subtitle" = "Write a reflection, a reminder or anything you want to remember about this ayah.";
+"quran_note_editor_section_title" = "Your note";
+"quran_note_editor_placeholder" = "What does this ayah mean to you?";
+"quran_note_save_button" = "Save";
+"quran_note_delete_button" = "Delete Note";
+"quran_note_cancel_button" = "Cancel";
+"quran_note_delete_confirmation_title" = "Delete this note?";
+"quran_note_list_header_title" = "Notes";
+"quran_note_list_saved_title" = "My Notes";
+"quran_note_list_count_one" = "1 note";
+"quran_note_list_count_format" = "%d notes";
+"quran_note_list_search_prompt" = "Search notes, surah or 18:10";
+"quran_note_list_empty_title" = "You have no notes";
+"quran_note_list_empty_subtitle" = "Tap the note icon on an ayah while reading to write one.";
+"surah_detail_add_note_ayah" = "Add note";
+"surah_detail_edit_note_ayah" = "Edit note";
+"surah_detail_note_accessibility" = "Your note: %@";
+"quran_mushaf_add_note" = "Add note to page";
+"quran_mushaf_edit_note" = "Edit page note";
+"search_note_section_title" = "Notes";

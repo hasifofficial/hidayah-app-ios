@@ -13,6 +13,8 @@ struct MushafToolbar: View {
     let detailLabel: String
     let onBack: () -> Void
     let onOpenNavigator: () -> Void
+    var hasNote = false
+    var onOpenNote: (() -> Void)? = nil
     let onOpenSettings: () -> Void
 
     var body: some View {
@@ -49,6 +51,17 @@ struct MushafToolbar: View {
                 label: NSLocalizedString("quran_mushaf_navigator_title", comment: ""),
                 action: onOpenNavigator
             )
+
+            if let onOpenNote {
+                iconButton(
+                    systemName: hasNote ? "note.text" : "note.text.badge.plus",
+                    label: NSLocalizedString(
+                        hasNote ? "quran_mushaf_edit_note" : "quran_mushaf_add_note",
+                        comment: ""
+                    ),
+                    action: onOpenNote
+                )
+            }
 
             iconButton(
                 systemName: "textformat.size",

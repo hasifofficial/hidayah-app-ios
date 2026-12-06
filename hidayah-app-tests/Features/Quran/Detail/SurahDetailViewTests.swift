@@ -92,6 +92,20 @@ final class SurahDetailViewTests: ViewsTestCase {
         XCTAssertFalse(host.contains("Translation 1"))
     }
 
+    func test_surahDetailView_should_showNoteUnderAyah_byDefault() async {
+        // Arrange
+        ViewsFixtures.route()
+        let store = makeInMemoryStore()
+        store.saveQuranNote(surahNumber: 18, numberInSurah: 1, text: "Read on Fridays")
+        let viewModel = makeViewModel(store: store)
+
+        // Act
+        let host = await loadedHost(viewModel)
+
+        // Assert
+        XCTAssertTrue(host.contains("Read on Fridays"))
+    }
+
     func test_surahDetailView_should_showRightToLeftTranslation() async {
         // Arrange
         ViewsFixtures.route(detail: ViewsFixtures.surahDetailJSON(translationDirection: "rtl"))

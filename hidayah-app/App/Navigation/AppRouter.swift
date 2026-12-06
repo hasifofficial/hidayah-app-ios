@@ -184,6 +184,7 @@ enum AppRoute: Hashable {
     case trackerLevels
     case trackerDay(dayKey: String)
     case bookmarkList
+    case noteList
 }
 
 enum SettingsRoute: Hashable {

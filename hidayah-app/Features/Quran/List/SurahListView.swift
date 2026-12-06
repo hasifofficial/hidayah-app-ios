@@ -11,6 +11,7 @@ struct SurahListView: View {
     let viewModel: SurahListViewModel
     var onSelect: ((SurahListResponse) -> Void)? = nil
     var onOpenBookmarks: (() -> Void)? = nil
+    var onOpenNotes: (() -> Void)? = nil
     var onOpenLastRead: ((LastReadSurah) -> Void)? = nil
     var onOpenSettings: (() -> Void)? = nil
 
@@ -92,6 +93,19 @@ struct SurahListView: View {
                 .accessibilityLabel(
                     NSLocalizedString(
                         "bookmark_list_header_title",
+                        comment: ""
+                    )
+                )
+
+                Button {
+                    onOpenNotes?()
+                } label: {
+                    Image(systemName: "note.text")
+                        .foregroundColor(.primary)
+                }
+                .accessibilityLabel(
+                    NSLocalizedString(
+                        "quran_note_list_header_title",
                         comment: ""
                     )
                 )

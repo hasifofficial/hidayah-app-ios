@@ -82,6 +82,7 @@ struct RootView: View {
     @State private var useSplitView = false
     @State private var quranViewModel: SurahListViewModel
     @State private var bookmarkViewModel: BookmarkListViewModel
+    @State private var noteListViewModel = QuranNoteListViewModel()
     @State private var searchViewModel: SearchViewModel
     @State private var mathuratViewModel: MathuratViewModel
     @State private var reflectionModel: HomeReflectionModel
@@ -172,6 +173,16 @@ struct RootView: View {
                     surahNumber: surahNumber,
                     title: item.surah.englishName,
                     bookmarkedAyah: item.bookmark.numberInSurah
+                )
+            )
+        }
+
+        searchViewModel.onSelectNote = { [router] item in
+            router.searchPath.append(
+                .surahDetail(
+                    surahNumber: item.note.surahNumber,
+                    title: item.surahName,
+                    bookmarkedAyah: item.note.numberInSurah
                 )
             )
         }
@@ -534,6 +545,9 @@ struct RootView: View {
             onOpenBookmarks: {
                 router.push(.bookmarkList)
             },
+            onOpenNotes: {
+                router.push(.noteList)
+            },
             onOpenLastRead: { lastRead in
                 guard let surahNumber = lastRead.surah.number else { return }
 
@@ -705,7 +719,27 @@ struct RootView: View {
             )
         case .bookmarkList:
             bookmarkListDestination
+        case .noteList:
+            noteListDestination
         }
+    }
+
+    private var noteListDestination: some View {
+        QuranNoteListView(
+            viewModel: noteListViewModel,
+            onSelect: { item in
+                router.push(
+                    .surahDetail(
+                        surahNumber: item.note.surahNumber,
+                        title: item.surahName,
+                        bookmarkedAyah: item.note.numberInSurah
+                    )
+                )
+            },
+            onOpenSettings: {
+                router.settingsPresented = true
+            }
+        )
     }
 
     private var bookmarkListDestination: some View {

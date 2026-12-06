@@ -725,4 +725,47 @@ final class SurahDetailViewModelTests: XCTestCase {
         // Assert
         XCTAssertEqual(store.quranLastRead()?.numberInSurah, 3)
     }
+
+    // MARK: - Notes
+
+    func test_saveNote_should_attachNoteToAyah() async {
+        // Arrange
+        let vm = await loadedViewModel()
+        let target = vm.ayahs[1]
+
+        // Act
+        vm.saveNote("Straight, without crookedness", for: target)
+
+        // Assert
+        XCTAssertEqual(vm.note(for: target)?.text, "Straight, without crookedness")
+        XCTAssertNil(vm.note(for: vm.ayahs[0]))
+        XCTAssertEqual(store.quranNote(surahNumber: 18, numberInSurah: 2)?.text, "Straight, without crookedness")
+    }
+
+    func test_deleteNote_should_removeAyahNote() async {
+        // Arrange
+        let vm = await loadedViewModel()
+        let target = vm.ayahs[1]
+        vm.saveNote("Note", for: target)
+
+        // Act
+        vm.deleteNote(for: target)
+
+        // Assert
+        XCTAssertNil(vm.note(for: target))
+        XCTAssertTrue(store.quranNotes().isEmpty)
+    }
+
+    func test_loadIfNeeded_should_showOnlyThisSurahNotes() async {
+        // Arrange
+        store.saveQuranNote(surahNumber: 18, numberInSurah: 3, text: "Kahf")
+        store.saveQuranNote(surahNumber: 36, numberInSurah: 3, text: "Yaseen")
+
+        // Act
+        let vm = await loadedViewModel()
+
+        // Assert
+        XCTAssertEqual(vm.notesByAyah.keys.sorted(), [3])
+        XCTAssertEqual(vm.notesByAyah[3]?.text, "Kahf")
+    }
 }

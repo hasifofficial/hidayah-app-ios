@@ -435,4 +435,38 @@ final class MushafViewModelTests: XCTestCase {
         XCTAssertEqual(store.quranLastRead()?.surahNumber, 3)
         XCTAssertEqual(store.quranLastRead()?.numberInSurah, 1)
     }
+
+    // MARK: - Notes
+
+    func test_saveNote_should_writeNoteOnPageFirstAyah() {
+        // Arrange
+        let store = makeInMemoryStore()
+        let viewModel = makeViewModel(surah: 2, store: store)
+        viewModel.loadIfNeeded()
+        let target = viewModel.noteTarget(forPage: 3)!
+
+        // Act
+        viewModel.saveNote("Juz 2 starts here", for: target)
+
+        // Assert
+        XCTAssertEqual(store.quranNote(surahNumber: 2, numberInSurah: 6)?.text, "Juz 2 starts here")
+        XCTAssertTrue(viewModel.hasNote(onPage: 3))
+        XCTAssertFalse(viewModel.hasNote(onPage: 2))
+    }
+
+    func test_deleteNote_should_clearPageNote() {
+        // Arrange
+        let store = makeInMemoryStore()
+        store.saveQuranNote(surahNumber: 2, numberInSurah: 6, text: "Note")
+        let viewModel = makeViewModel(surah: 2, store: store)
+        viewModel.loadIfNeeded()
+        let target = viewModel.noteTarget(forPage: 3)!
+
+        // Act
+        viewModel.deleteNote(for: target)
+
+        // Assert
+        XCTAssertFalse(viewModel.hasNote(onPage: 3))
+        XCTAssertNil(store.quranNote(surahNumber: 2, numberInSurah: 6))
+    }
 }

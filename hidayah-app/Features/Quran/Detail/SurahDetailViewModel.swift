@@ -29,6 +29,8 @@ final class SurahDetailViewModel {
     var translationName: String = "English"
     var ayahs: [SurahDetailAyah] = []
     var bookmarkedAyahs: Set<Int> = []
+    /// Notes in this surah, by ayah number.
+    private(set) var notesByAyah: [Int: QuranNote] = [:]
     /// The ayah at the top of the screen, bound to the list's scroll
     /// position. nil while the surah header is at the top.
     var topVisibleAyah: Int? {
@@ -233,6 +235,7 @@ final class SurahDetailViewModel {
 
         self.ayahs = loadedAyahs
         bookmarkedAyahs = bookmarkedNumbers(for: surahNo)
+        refreshNotes()
         isLoading = false
         hasLoaded = true
 
@@ -382,6 +385,41 @@ final class SurahDetailViewModel {
             bookmarks
                 .filter { $0.surahNumber == selectedSurahNo }
                 .map(\.numberInSurah)
+        )
+    }
+
+    // MARK: Notes
+
+    func note(for ayah: SurahDetailAyah) -> QuranNote? {
+        notesByAyah[ayah.numberInSurah]
+    }
+
+    /// Saves the ayah's note; empty text deletes it.
+    func saveNote(_ text: String, for ayah: SurahDetailAyah) {
+        guard let selectedSurahNo else { return }
+
+        store.saveQuranNote(
+            surahNumber: selectedSurahNo,
+            numberInSurah: ayah.numberInSurah,
+            text: text
+        )
+        refreshNotes()
+    }
+
+    func deleteNote(for ayah: SurahDetailAyah) {
+        guard let note = notesByAyah[ayah.numberInSurah] else { return }
+
+        store.deleteQuranNote(id: note.id)
+        refreshNotes()
+    }
+
+    /// Re-reads notes, which the Notes list may have changed.
+    func refreshNotes() {
+        guard let selectedSurahNo else { return }
+
+        notesByAyah = Dictionary(
+            store.quranNotes(inSurah: selectedSurahNo).map { ($0.numberInSurah, $0) },
+            uniquingKeysWith: { first, _ in first }
         )
     }
 

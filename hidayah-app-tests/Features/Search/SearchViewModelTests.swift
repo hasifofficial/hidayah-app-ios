@@ -371,4 +371,37 @@ final class SearchViewModelTests: XCTestCase {
         // Assert
         XCTAssertTrue(vm.filteredMathurat.isEmpty)
     }
+
+    // MARK: - Notes
+
+    func test_updateKeyword_should_findNotesByText() {
+        // Arrange
+        catalog.store(VMFixtures.surahs)
+        store.saveQuranNote(surahNumber: 18, numberInSurah: 10, text: "Dua of the youths of the cave")
+        store.saveQuranNote(surahNumber: 36, numberInSurah: 1, text: "Heart of the Quran")
+        let vm = makeViewModel()
+        vm.loadIfNeeded()
+
+        // Act
+        vm.updateKeyword("cave")
+
+        // Assert
+        XCTAssertEqual(vm.filteredNotes.map(\.note.reference), ["18:10"])
+        XCTAssertEqual(vm.filteredNotes.map(\.surahName), ["Al-Kahf"])
+    }
+
+    func test_updateKeyword_should_clearNotes_when_keywordIsBlank() {
+        // Arrange
+        catalog.store(VMFixtures.surahs)
+        store.saveQuranNote(surahNumber: 18, numberInSurah: 10, text: "Cave")
+        let vm = makeViewModel()
+        vm.loadIfNeeded()
+        vm.updateKeyword("cave")
+
+        // Act
+        vm.updateKeyword("  ")
+
+        // Assert
+        XCTAssertTrue(vm.filteredNotes.isEmpty)
+    }
 }

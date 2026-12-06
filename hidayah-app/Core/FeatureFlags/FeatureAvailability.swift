@@ -56,7 +56,7 @@ extension AppRoute {
         switch self {
         case .explore:
             return nil
-        case .quranList, .surahDetail, .bookmarkList:
+        case .quranList, .surahDetail, .bookmarkList, .noteList:
             return .quran
         case .mathurat:
             return .mathurat

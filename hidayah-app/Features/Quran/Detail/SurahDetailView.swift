@@ -12,6 +12,7 @@ struct SurahDetailView: View {
 
     @State private var activeSelection: DetailSelection?
     @State private var showingReadingSettings = false
+    @State private var noteTarget: QuranNoteTarget?
 
     @AppStorage(
         Storage.StorageKey.quranArabicFontSize.rawValue,
@@ -71,6 +72,20 @@ struct SurahDetailView: View {
         }
         .onAppear {
             viewModel.loadIfNeeded()
+            viewModel.refreshNotes()
+        }
+        .navigationDestination(item: $noteTarget) { target in
+            QuranNoteEditorView(
+                target: target,
+                onSave: { text in
+                    guard let ayah = ayah(for: target) else { return }
+                    viewModel.saveNote(text, for: ayah)
+                },
+                onDelete: {
+                    guard let ayah = ayah(for: target) else { return }
+                    viewModel.deleteNote(for: ayah)
+                }
+            )
         }
         .sheet(item: $activeSelection) { selection in
             SelectionView(
@@ -224,6 +239,20 @@ struct SurahDetailView: View {
                     viewModel.toggleBookmark(ayah: ayah)
                 }
 
+                ReaderCircleButton(
+                    icon: viewModel.note(for: ayah) == nil
+                        ? "note.text.badge.plus"
+                        : "note.text",
+                    isActive: viewModel.note(for: ayah) != nil,
+                    accessibilityLabel: NSLocalizedString(
+                        viewModel.note(for: ayah) == nil
+                            ? "surah_detail_add_note_ayah"
+                            : "surah_detail_edit_note_ayah",
+                        comment: ""
+                    )
+                ) {
+                    openNote(for: ayah)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -235,9 +264,66 @@ struct SurahDetailView: View {
                 arabicFontSize: arabicFontSize
             )
 
+            if let note = viewModel.note(for: ayah) {
+                noteCard(note, ayah: ayah)
+            }
+
             ReaderRowDivider()
         }
         .padding(.top, 8)
+    }
+
+    /// The reader's note under the ayah it belongs to. Tapping edits it.
+    private func noteCard(_ note: QuranNote, ayah: SurahDetailAyah) -> some View {
+        Button {
+            openNote(for: ayah)
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "note.text")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(.lightGreen)
+                    .padding(.top, 2)
+
+                Text(note.text)
+                    .font(.system(size: 14))
+                    .foregroundColor(.title)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(12)
+            .background {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(Color.lightGreen.opacity(0.10))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .accessibilityLabel(
+            String(
+                format: NSLocalizedString("surah_detail_note_accessibility", comment: ""),
+                note.text
+            )
+        )
+        .accessibilityHint(NSLocalizedString("surah_detail_edit_note_ayah", comment: ""))
+    }
+
+    private func openNote(for ayah: SurahDetailAyah) {
+        guard let surahNumber = viewModel.selectedSurahNo else { return }
+
+        noteTarget = QuranNoteTarget(
+            surahNumber: surahNumber,
+            numberInSurah: ayah.numberInSurah,
+            surahName: viewModel.surahName,
+            arabic: ayah.arabic,
+            existingText: viewModel.note(for: ayah)?.text
+        )
+    }
+
+    private func ayah(for target: QuranNoteTarget) -> SurahDetailAyah? {
+        viewModel.ayahs.first { $0.numberInSurah == target.numberInSurah }
     }
 
     private var placeholder: some View {
