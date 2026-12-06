@@ -265,6 +265,17 @@ Changing a model without a new version makes the on-disk store fail to open.
 - `Resources/Mathurat.bundle/sughra.json` — Al-Mathurat Sughra: Arabic text, Malay translation, title, repeat count, and whether each entry is read in the morning, evening or both. Edit it by hand and run `MathuratLibraryTests`, which guard against accidental edits.
 - `Resources/Mushaf.bundle/` — the 604 Madani Mushaf page images and `pages.json`, which maps surahs, ayahs, juz and quarter hizb to pages. `MushafLayoutTests` and `MushafLibraryTests` check the layout against known pages.
 
+## Illustrations
+
+- **In the app.** The 3D-style feature illustrations are in `Assets.xcassets/Illustrations`: one 360×360 PNG per image set, used at every scale, except the Rakaat how-it-works pictures and the Kaaba, which stay SVG so they're sharp at any size. The widget and Watch catalogues hold copies of the ones they use.
+- **What's New.** The page art is hosted, not bundled: 960×660 PNGs (3× the 320×220 drawing), light and dark, under `https://hidayah.hasifofficial.com/mobile/assets/whatsnew/` (a folder per release from 2.1, such as `2.1/`). Each page in the `iosWhatsNewPagesConfig` flag points at them with `imageUrl` and `imageUrlDark`; `image` names a bundled asset and is only kept for builds before hosted art. Two images stay in `Assets.xcassets/WhatsNew`: `WhatsNewPerformance`, the page shown when the config has no What's New, and `WhatsNewPlaceholder`, shown while a page's image loads or if it fails.
+- **Sources.** The scripts that drew all of these (`gen.py` for the feature illustrations, `gen_whatsnew.py` for What's New, with `render.swift` and `svg2png.swift` to export PNGs) were in `design/illustrations/`, which has been removed. To bring them back, find the commit that removed the folder and restore it from the one before:
+
+  ```bash
+  git log --oneline -1 --diff-filter=D -- design/illustrations/gen.py
+  git checkout <that commit>^ -- design
+  ```
+
 ## Localization
 
 - App UI: `hidayah-app/Resources/en.lproj/Localizable.strings`
