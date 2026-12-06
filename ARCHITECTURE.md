@@ -70,6 +70,7 @@ Core/
 - `TaskManager` is the tracker domain facade. It takes its store, notification scheduler and clock (`now: () -> Date`) through `init`.
 - `QadaFastingManager` is the Qada fasting facade: Ramadan days owed per Hijri year (`QadaLedger`) and the makeup fasts kept against them, each counted against the oldest Ramadan still owed. It takes its store, `RamadanCalendar` (Umm al-Qura) and clock through `init`. Its store methods live in `HidayahStore+Qada.swift`, which is app-only.
 - `HaidManager` is the Haid & Nifas facade: the periods she logs (`HaidPeriod`, haid or nifas), notices from the madhab limits in `HaidRules`, the next-haid estimate from `HaidEstimator`, the ghusl reminder, and offers to add Ramadan days to the Qada ledger through `QadaFastingManager` (only after she confirms; `HaidViewModel` hides the offers while the config turns Qada Fasting off). It takes its store, `QadaFastingManager`, `RamadanCalendar` and clock through `init`; the madhab is kept under `haidMadhab` (Shafi'i by default). Its store methods live in `HidayahStore+Haid.swift`, which is app-only. Nothing about it is logged or sent anywhere.
+- Quran notes (`QuranNote`) are one note per ayah, saved, edited and deleted through `HidayahStore+Quran.swift`, which is app-only; saving blank text deletes the note. A Mushaf page note is written on the page's first ayah (or the ayah it was opened on), like a page bookmark. The same file keeps the last-read ayah (`QuranLastRead`) as JSON under `quranLastRead`: the List reader moves it with the ayah at the top of the screen and the Mushaf with the page on screen.
 - `PrayerTimesManager` is the prayer times facade: settings, the downloaded timetable and what follows from them (see Prayer times).
 - `HidayahStore` owns SwiftData persistence, including the schema version and migration plan (see Persistence).
 - `Storage` owns App Group `UserDefaults` access and the widget snapshot.
@@ -228,7 +229,7 @@ The shared files are listed in **two** exception sets on the `hidayah-app` folde
 ## Persistence
 
 - SwiftData store in App Group container: `group.com.hasifofficial.simple-quran`.
-- The schema is versioned. `HidayahSchemaV1` is frozen as first built (on development and TestFlight installs; no App Store release has used SwiftData); `HidayahSchemaV2` adds `StoredQadaYear` and `StoredQadaFast` through a lightweight stage and is frozen the same way; `HidayahSchemaV3` adds `StoredHaidPeriod`, also lightweight. `HidayahStoreMigrationTests` opens V1 and V2 store files and checks nothing is lost. Freeze V3 the same way before changing any model.
+- The schema is versioned. `HidayahSchemaV1` is frozen as first built (on development and TestFlight installs; no App Store release has used SwiftData); `HidayahSchemaV2` adds `StoredQadaYear` and `StoredQadaFast` through a lightweight stage and is frozen the same way; `HidayahSchemaV3` adds `StoredHaidPeriod`, also lightweight, and is frozen the same way; `HidayahSchemaV4` adds `StoredQuranNote`, also lightweight. `HidayahStoreMigrationTests` opens V1, V2 and V3 store files and checks nothing is lost. Freeze V4 the same way before changing any model.
 - Resetting the tracker leaves the Qada ledger and Haid & Nifas periods alone.
 - App Group `UserDefaults` for small preferences and the widget snapshot.
 - Widget display data comes from the snapshot; widget task toggles use the shared tracker domain.
@@ -241,9 +242,9 @@ The App Store app (Simple Quran 1.0–1.2, same bundle ID) kept everything in Ap
 
 ### Schema versioning
 
-The store opens with the newest schema (`HidayahSchemaV3`) and `HidayahMigrationPlan` (both in `HidayahStore.swift`). Before changing any `@Model`:
+The store opens with the newest schema (`HidayahSchemaV4`) and `HidayahMigrationPlan` (both in `HidayahStore.swift`). Before changing any `@Model`:
 
-1. Freeze the current version by nesting copies of the current models inside it (as `HidayahSchemaV1` and `HidayahSchemaV2` are).
+1. Freeze the current version by nesting copies of the current models inside it (as `HidayahSchemaV1` to `HidayahSchemaV3` are).
 2. Add the next version with the changed models.
 3. Add a migration stage to `HidayahMigrationPlan`.
 
