@@ -210,11 +210,9 @@ enum HidayahSchemaV2: VersionedSchema {
         }
     }}
 
-/// The current store layout: V2 plus Haid & Nifas periods. Before changing
-/// any `@Model` below, freeze this version the way V1 and V2 are frozen
-/// (nested copies of the current models), add `HidayahSchemaV4` with the
-/// new models, and add a stage to `HidayahMigrationPlan`. Changing a model
-/// without a new version makes the on-disk store fail to open.
+/// V2 plus Haid & Nifas periods, frozen: these nested copies must stay
+/// exactly as they shipped so SwiftData can recognise a V3 store on disk
+/// and migrate it. Never edit them.
 enum HidayahSchemaV3: VersionedSchema {
     static let versionIdentifier = Schema.Version(3, 0, 0)
 
@@ -229,15 +227,168 @@ enum HidayahSchemaV3: VersionedSchema {
             StoredHaidPeriod.self
         ]
     }
+
+    @Model
+    final class StoredTask {
+        @Attribute(.unique) var id: UUID
+        var name: String
+        var categoryID: String
+        var isCompleted: Bool
+        var sortOrder: Int
+
+        init(
+            id: UUID,
+            name: String,
+            categoryID: String,
+            isCompleted: Bool,
+            sortOrder: Int
+        ) {
+            self.id = id
+            self.name = name
+            self.categoryID = categoryID
+            self.isCompleted = isCompleted
+            self.sortOrder = sortOrder
+        }
+    }
+
+    @Model
+    final class StoredCategory {
+        @Attribute(.unique) var id: UUID
+        var name: String
+        var icon: String
+        var sortOrder: Int
+
+        init(id: UUID, name: String, icon: String, sortOrder: Int) {
+            self.id = id
+            self.name = name
+            self.icon = icon
+            self.sortOrder = sortOrder
+        }
+    }
+
+    @Model
+    final class StoredDay {
+        @Attribute(.unique) var dayKey: String
+        var payload: Data
+        var updatedAt: Date
+        var completedCount: Int = 0
+        var totalCount: Int = 0
+        var points: Int = 0
+
+        init(dayKey: String, payload: Data) {
+            self.dayKey = dayKey
+            self.payload = payload
+            updatedAt = Date()
+        }
+    }
+
+    @Model
+    final class StoredBookmark {
+        @Attribute(.unique) var key: String
+        var surahNumber: Int
+        var numberInSurah: Int
+        var createdAt: Date
+
+        init(surahNumber: Int, numberInSurah: Int) {
+            key = "\(surahNumber)-\(numberInSurah)"
+            self.surahNumber = surahNumber
+            self.numberInSurah = numberInSurah
+            createdAt = Date()
+        }
+    }
+
+    /// Ramadan days owed for one Hijri year.
+    @Model
+    final class StoredQadaYear {
+        @Attribute(.unique) var hijriYear: Int
+        var owedDays: Int
+        var createdAt: Date
+
+        init(hijriYear: Int, owedDays: Int) {
+            self.hijriYear = hijriYear
+            self.owedDays = owedDays
+            createdAt = Date()
+        }
+    }
+
+    /// One Qada fast that was kept, counted against `hijriYear`.
+    @Model
+    final class StoredQadaFast {
+        @Attribute(.unique) var id: UUID
+        var date: Date
+        var hijriYear: Int
+
+        init(id: UUID, date: Date, hijriYear: Int) {
+            self.id = id
+            self.date = date
+            self.hijriYear = hijriYear
+        }
+    }
+
+    /// One Haid & Nifas period. See `HaidPeriod`.
+    @Model
+    final class StoredHaidPeriod {
+        @Attribute(.unique) var id: UUID
+        var kindRawValue: String
+        var startDate: Date
+        var endDate: Date?
+        var qadaResolvedYears: [Int]
+        var isGhuslAcknowledged: Bool
+        var createdAt: Date
+
+        init(
+            id: UUID,
+            kindRawValue: String,
+            startDate: Date,
+            endDate: Date?,
+            qadaResolvedYears: [Int],
+            isGhuslAcknowledged: Bool
+        ) {
+            self.id = id
+            self.kindRawValue = kindRawValue
+            self.startDate = startDate
+            self.endDate = endDate
+            self.qadaResolvedYears = qadaResolvedYears
+            self.isGhuslAcknowledged = isGhuslAcknowledged
+            createdAt = Date()
+        }
+    }
+}
+
+/// The current store layout: V3 plus Quran notes. Before changing any
+/// `@Model` below, freeze this version the way V1 to V3 are frozen (nested
+/// copies of the current models), add `HidayahSchemaV5` with the new
+/// models, and add a stage to `HidayahMigrationPlan`. Changing a model
+/// without a new version makes the on-disk store fail to open.
+enum HidayahSchemaV4: VersionedSchema {
+    static let versionIdentifier = Schema.Version(4, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        [
+            StoredTask.self,
+            StoredCategory.self,
+            StoredDay.self,
+            StoredBookmark.self,
+            StoredQadaYear.self,
+            StoredQadaFast.self,
+            StoredHaidPeriod.self,
+            StoredQuranNote.self
+        ]
+    }
 }
 
 enum HidayahMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [HidayahSchemaV1.self, HidayahSchemaV2.self, HidayahSchemaV3.self]
+        [
+            HidayahSchemaV1.self,
+            HidayahSchemaV2.self,
+            HidayahSchemaV3.self,
+            HidayahSchemaV4.self
+        ]
     }
 
     static var stages: [MigrationStage] {
-        [migrateV1toV2, migrateV2toV3]
+        [migrateV1toV2, migrateV2toV3, migrateV3toV4]
     }
 
     /// V2 only adds the two Qada models, so existing rows carry over as
@@ -251,6 +402,12 @@ enum HidayahMigrationPlan: SchemaMigrationPlan {
     static let migrateV2toV3 = MigrationStage.lightweight(
         fromVersion: HidayahSchemaV2.self,
         toVersion: HidayahSchemaV3.self
+    )
+
+    /// V4 only adds Quran notes.
+    static let migrateV3toV4 = MigrationStage.lightweight(
+        fromVersion: HidayahSchemaV3.self,
+        toVersion: HidayahSchemaV4.self
     )
 }
 
@@ -380,6 +537,33 @@ final class StoredHaidPeriod {
     }
 }
 
+/// A note the reader wrote on one ayah. See `QuranNote`.
+@Model
+final class StoredQuranNote {
+    @Attribute(.unique) var id: UUID
+    var surahNumber: Int
+    var numberInSurah: Int
+    var text: String
+    var createdAt: Date
+    var updatedAt: Date
+
+    init(
+        id: UUID,
+        surahNumber: Int,
+        numberInSurah: Int,
+        text: String,
+        createdAt: Date,
+        updatedAt: Date
+    ) {
+        self.id = id
+        self.surahNumber = surahNumber
+        self.numberInSurah = numberInSurah
+        self.text = text
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+}
+
 struct TrackerStorageSnapshot {
     let tasks: [TaskDetails]
     let customCategories: [CustomCategory]
@@ -428,7 +612,7 @@ final class HidayahStore {
     )
 
     private static let schema = Schema(
-        versionedSchema: HidayahSchemaV3.self
+        versionedSchema: HidayahSchemaV4.self
     )
 
     init(makeContainer: @escaping @MainActor () throws -> ModelContainer) {

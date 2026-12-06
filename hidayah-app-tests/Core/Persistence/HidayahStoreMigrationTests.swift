@@ -116,7 +116,67 @@ final class HidayahStoreMigrationTests: XCTestCase {
         XCTAssertEqual(reopened.loadHaidPeriods(), [period])
     }
 
+    func test_makeContainer_should_keepV3DataWhenOpeningAV3Store() throws {
+        // Arrange
+        let url = directory.appendingPathComponent("Hidayah.store")
+        let periodID = UUID()
+        try writeV3Store(at: url, periodID: periodID)
+
+        // Act
+        let store = HidayahStore(makeContainer: {
+            try HidayahStore.makeContainer(at: url)
+        })
+
+        // Assert
+        XCTAssertTrue(store.isPersistent, String(describing: store.loadError))
+        XCTAssertEqual(store.bookmarks().map(\.surahNumber), [67])
+        XCTAssertEqual(store.loadHaidPeriods().map(\.id), [periodID])
+        XCTAssertTrue(store.quranNotes().isEmpty)
+    }
+
+    func test_makeContainer_should_storeQuranNotesAfterMigratingAV3Store() throws {
+        // Arrange
+        let url = directory.appendingPathComponent("Hidayah.store")
+        try writeV3Store(at: url, periodID: UUID())
+        let store = HidayahStore(makeContainer: {
+            try HidayahStore.makeContainer(at: url)
+        })
+
+        // Act
+        store.saveQuranNote(surahNumber: 67, numberInSurah: 1, text: "Protection in the grave")
+        let reopened = HidayahStore(makeContainer: {
+            try HidayahStore.makeContainer(at: url)
+        })
+
+        // Assert
+        XCTAssertEqual(reopened.quranNotes().map(\.text), ["Protection in the grave"])
+    }
+
     // MARK: - Helpers
+
+    /// Writes a store with the V3 schema only, as a copy of the app from
+    /// before Quran notes would have.
+    private func writeV3Store(at url: URL, periodID: UUID) throws {
+        let schema = Schema(versionedSchema: HidayahSchemaV3.self)
+        let container = try ModelContainer(
+            for: schema,
+            configurations: [ModelConfiguration(schema: schema, url: url)]
+        )
+        let context = ModelContext(container)
+
+        context.insert(HidayahSchemaV3.StoredBookmark(surahNumber: 67, numberInSurah: 1))
+        context.insert(
+            HidayahSchemaV3.StoredHaidPeriod(
+                id: periodID,
+                kindRawValue: BleedingKind.haid.rawValue,
+                startDate: Date(timeIntervalSince1970: 0),
+                endDate: nil,
+                qadaResolvedYears: [],
+                isGhuslAcknowledged: false
+            )
+        )
+        try context.save()
+    }
 
     /// Writes a store with the shipped V1 schema only, as an installed copy
     /// of the app from before the Qada tracker would have.
