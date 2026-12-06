@@ -720,6 +720,17 @@
 "haid_ghusl_done" = "I've done ghusl";
 "haid_ghusl_reason_haid" = "Your haid has ended";
 "haid_ghusl_reason_nifas" = "Your nifas has ended";
+"haid_ghusl_info_title" = "What is ghusl?";
+"haid_ghusl_info_intro" = "Ghusl is the full bath that purifies you after haid or nifas. Once the bleeding has stopped, do ghusl before your next prayer.";
+"haid_ghusl_info_steps_title" = "How to do it";
+"haid_ghusl_info_step_intention" = "Make the intention to purify yourself from haid or nifas.";
+"haid_ghusl_info_step_hands" = "Say Bismillah and wash your hands.";
+"haid_ghusl_info_step_clean" = "Wash away any traces of blood.";
+"haid_ghusl_info_step_wudu" = "Make wudu, as you would for prayer.";
+"haid_ghusl_info_step_head" = "Pour water over your head three times, making sure it reaches the roots of your hair.";
+"haid_ghusl_info_step_body" = "Wash your whole body, right side first, then left, so no part stays dry.";
+"haid_ghusl_info_madhab_note" = "Which steps are required differs a little between madhabs. If you're unsure, ask a teacher you trust.";
+"haid_ghusl_info_close" = "Close";
 
 "haid_qada_title" = "Add to Qada Fasting?";
 "haid_qada_message_haid" = "Some days of Ramadan %d were during haid. Change the number if your local dates were different.";

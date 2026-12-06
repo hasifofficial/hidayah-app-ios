@@ -120,6 +120,8 @@ struct HaidGhuslCard: View {
     let reason: String?
     let onDone: () -> Void
 
+    @State private var showsInfo = false
+
     private let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
 
     var body: some View {
@@ -150,9 +152,23 @@ struct HaidGhuslCard: View {
                             .padding(.bottom, 2)
                     }
 
-                    Text(NSLocalizedString("haid_ghusl_title", comment: ""))
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
-                        .foregroundColor(.title)
+                    HStack(spacing: 6) {
+                        Text(NSLocalizedString("haid_ghusl_title", comment: ""))
+                            .font(.system(size: 20, weight: .bold, design: .rounded))
+                            .foregroundColor(.title)
+
+                        Button {
+                            showsInfo = true
+                        } label: {
+                            Image(systemName: "info.circle")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(HaidPalette.ghuslGreen)
+                                .frame(width: 30, height: 30)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(NSLocalizedString("haid_ghusl_info_title", comment: ""))
+                    }
 
                     Text(NSLocalizedString("haid_ghusl_message", comment: ""))
                         .font(.system(size: 13))
@@ -196,6 +212,11 @@ struct HaidGhuslCard: View {
             shape.stroke(HaidPalette.ghuslGreen.opacity(0.14), lineWidth: 1)
         }
         .clipShape(shape)
+        .sheet(isPresented: $showsInfo) {
+            HaidGhuslInfoView()
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
     }
 }
 
