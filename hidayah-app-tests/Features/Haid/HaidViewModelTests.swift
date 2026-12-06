@@ -19,7 +19,7 @@ final class HaidViewModelTests: XCTestCase {
         store = makeInMemoryStore()
         clock = TestClock(utcDate(2026, 12, 5))
         manager = makeHaidManager(store: store, clock: clock)
-        sut = HaidViewModel(manager: manager)
+        sut = HaidViewModel(manager: manager, isQadaAvailable: { true })
     }
 
     override func tearDown() async throws {
@@ -268,6 +268,20 @@ final class HaidViewModelTests: XCTestCase {
         // Assert
         XCTAssertEqual(low, 1)
         XCTAssertEqual(high, QadaYear.maxOwedDays)
+    }
+
+    func test_qadaOffers_should_beEmpty_when_qadaFastingIsOff() {
+        // Arrange
+        manager.add(makeHaidPeriod(start: hijriDate(1447, 9, 16), days: 7))
+        let shownWhenOn = HaidViewModel(manager: manager, isQadaAvailable: { true }).qadaOffers
+        sut = HaidViewModel(manager: manager, isQadaAvailable: { false })
+
+        // Act
+        let offers = sut.qadaOffers
+
+        // Assert
+        XCTAssertFalse(shownWhenOn.isEmpty)
+        XCTAssertTrue(offers.isEmpty)
     }
 
     func test_qadaDays_should_defaultToOfferedDays() {

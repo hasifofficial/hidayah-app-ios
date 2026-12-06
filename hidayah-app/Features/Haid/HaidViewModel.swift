@@ -68,13 +68,20 @@ final class HaidViewModel {
     private var qadaDayChoices: [String: Int] = [:]
 
     let manager: HaidManager
+    /// Whether Qada Fasting is shown. The offers are hidden while it isn't,
+    /// so days never go to a screen she can't open.
+    private let isQadaAvailable: @MainActor () -> Bool
 
     private let dateFormatter: DateFormatter
     private let shortDateFormatter: DateFormatter
     private let hijriFormatter: DateFormatter
 
-    init(manager: HaidManager = .shared) {
+    init(
+        manager: HaidManager = .shared,
+        isQadaAvailable: @escaping @MainActor () -> Bool = { FeatureFlags.shared.isEnabled(.qada) }
+    ) {
         self.manager = manager
+        self.isQadaAvailable = isQadaAvailable
 
         let timeZone = manager.calendar.timeZone
         dateFormatter = Self.formatter("EEE d MMM", timeZone: timeZone)
@@ -283,7 +290,7 @@ final class HaidViewModel {
     // MARK: - Qada
 
     var qadaOffers: [HaidQadaOffer] {
-        manager.qadaOffers
+        isQadaAvailable() ? manager.qadaOffers : []
     }
 
     func qadaDays(for offer: HaidQadaOffer) -> Int {
