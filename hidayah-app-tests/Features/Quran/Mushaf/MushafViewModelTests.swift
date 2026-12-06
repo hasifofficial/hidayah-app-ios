@@ -406,4 +406,67 @@ final class MushafViewModelTests: XCTestCase {
         XCTAssertEqual(label, "Page 4")
         XCTAssertEqual(arabic, "")
     }
+
+    // MARK: - Last read
+
+    func test_loadIfNeeded_should_recordOpenedAyahAsLastRead() {
+        // Arrange
+        let store = makeInMemoryStore()
+        let viewModel = makeViewModel(surah: 2, ayah: 7, store: store)
+
+        // Act
+        viewModel.loadIfNeeded()
+
+        // Assert
+        XCTAssertEqual(store.quranLastRead()?.surahNumber, 2)
+        XCTAssertEqual(store.quranLastRead()?.numberInSurah, 7)
+    }
+
+    func test_scrolledPage_should_recordPageFirstAyahAsLastRead() {
+        // Arrange
+        let store = makeInMemoryStore()
+        let viewModel = makeViewModel(surah: 2, store: store)
+        viewModel.loadIfNeeded()
+
+        // Act
+        viewModel.jump(toPage: 4)
+
+        // Assert
+        XCTAssertEqual(store.quranLastRead()?.surahNumber, 3)
+        XCTAssertEqual(store.quranLastRead()?.numberInSurah, 1)
+    }
+
+    // MARK: - Notes
+
+    func test_saveNote_should_writeNoteOnPageFirstAyah() {
+        // Arrange
+        let store = makeInMemoryStore()
+        let viewModel = makeViewModel(surah: 2, store: store)
+        viewModel.loadIfNeeded()
+        let target = viewModel.noteTarget(forPage: 3)!
+
+        // Act
+        viewModel.saveNote("Juz 2 starts here", for: target)
+
+        // Assert
+        XCTAssertEqual(store.quranNote(surahNumber: 2, numberInSurah: 6)?.text, "Juz 2 starts here")
+        XCTAssertTrue(viewModel.hasNote(onPage: 3))
+        XCTAssertFalse(viewModel.hasNote(onPage: 2))
+    }
+
+    func test_deleteNote_should_clearPageNote() {
+        // Arrange
+        let store = makeInMemoryStore()
+        store.saveQuranNote(surahNumber: 2, numberInSurah: 6, text: "Note")
+        let viewModel = makeViewModel(surah: 2, store: store)
+        viewModel.loadIfNeeded()
+        let target = viewModel.noteTarget(forPage: 3)!
+
+        // Act
+        viewModel.deleteNote(for: target)
+
+        // Assert
+        XCTAssertFalse(viewModel.hasNote(onPage: 3))
+        XCTAssertNil(store.quranNote(surahNumber: 2, numberInSurah: 6))
+    }
 }

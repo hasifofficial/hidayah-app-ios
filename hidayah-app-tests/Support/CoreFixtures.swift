@@ -202,6 +202,46 @@ func makeQadaManager(
     )
 }
 
+// MARK: - Haid & Nifas
+
+/// Midday UTC on a Gregorian date.
+func utcDate(_ year: Int, _ month: Int, _ day: Int) -> Date {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "UTC")!
+    return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12))!
+}
+
+/// The start of the UTC day `date` falls on, as `HaidManager` stores it.
+func utcStartOfDay(_ date: Date) -> Date {
+    utcRamadanCalendar.startOfDay(date)
+}
+
+@MainActor
+func makeHaidManager(
+    store: HidayahStore = makeInMemoryStore(),
+    clock: TestClock
+) -> HaidManager {
+    HaidManager(
+        store: store,
+        qada: makeQadaManager(store: store, clock: clock),
+        calendar: utcRamadanCalendar,
+        now: { clock.now }
+    )
+}
+
+/// A finished haid or nifas from `start` lasting `days` days.
+func makeHaidPeriod(
+    _ kind: BleedingKind = .haid,
+    start: Date,
+    days: Int
+) -> HaidPeriod {
+    HaidPeriod(
+        kind: kind,
+        startDate: utcStartOfDay(start),
+        endDate: utcRamadanCalendar.addingDays(days - 1, to: start)
+    )
+}
+
 // MARK: - Feature flags
 
 /// Feature flags with every main feature turned on, kept in a throwaway

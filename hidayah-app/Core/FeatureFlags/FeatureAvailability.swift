@@ -56,7 +56,7 @@ extension AppRoute {
         switch self {
         case .explore:
             return nil
-        case .quranList, .surahDetail, .bookmarkList:
+        case .quranList, .surahDetail, .bookmarkList, .noteList:
             return .quran
         case .mathurat:
             return .mathurat
@@ -68,6 +68,8 @@ extension AppRoute {
             return .rakaat
         case .qadaFasting:
             return .qada
+        case .haid, .haidCalendar:
+            return .haid
         case .prayerTimes:
             return .prayer
         case .trackerCalendar, .trackerAchievements, .trackerLevels, .trackerDay:

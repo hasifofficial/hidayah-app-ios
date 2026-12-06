@@ -480,16 +480,20 @@ out['TaskAdd'] = svg(sd + cd + pd, se + cb + pb)
 # A gold pencil lying across the corner of the clipboard, writing on it.
 sd, se = shadow(58, 110, 34, 5)
 cd, cb = clipboard(('done', 'todo', 'done'))
-pencil_d = lg('pbody', '#FFD36B', '#E79A16', 0, 0, 1, 0) + lg('pwood', '#F6D9B0', '#D9A86A') + lg('pferrule', '#E6EAEF', '#9AA4B1', 0, 0, 1, 0)
-p = '<g transform="rotate(45 86 82)">'
-p += '<rect x="80" y="54" width="13" height="38" rx="2" fill="#B36F0C" transform="translate(1.5 2)"/>'
-p += '<rect x="80" y="54" width="13" height="38" rx="2" fill="url(#pbody)"/>'
-p += '<rect x="80" y="48" width="13" height="8" rx="1.5" fill="url(#pferrule)"/>'
-p += '<rect x="80" y="42" width="13" height="8" rx="4" fill="#F27A8A"/>'
-p += '<path d="M80 92 L93 92 L86.5 106 Z" fill="url(#pwood)"/>'
-p += '<path d="M84 101.5 L89 101.5 L86.5 106 Z" fill="#3A2A28"/>'
-p += '<path d="M84 56 L84 90" stroke="#fff" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>'
-p += '</g>'
+def pencil():
+    d = lg('pbody', '#FFD36B', '#E79A16', 0, 0, 1, 0) + lg('pwood', '#F6D9B0', '#D9A86A') + lg('pferrule', '#E6EAEF', '#9AA4B1', 0, 0, 1, 0)
+    p = '<g transform="rotate(45 86 82)">'
+    p += '<rect x="80" y="54" width="13" height="38" rx="2" fill="#B36F0C" transform="translate(1.5 2)"/>'
+    p += '<rect x="80" y="54" width="13" height="38" rx="2" fill="url(#pbody)"/>'
+    p += '<rect x="80" y="48" width="13" height="8" rx="1.5" fill="url(#pferrule)"/>'
+    p += '<rect x="80" y="42" width="13" height="8" rx="4" fill="#F27A8A"/>'
+    p += '<path d="M80 92 L93 92 L86.5 106 Z" fill="url(#pwood)"/>'
+    p += '<path d="M84 101.5 L89 101.5 L86.5 106 Z" fill="#3A2A28"/>'
+    p += '<path d="M84 56 L84 90" stroke="#fff" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>'
+    p += '</g>'
+    return d, p
+
+pencil_d, p = pencil()
 out['TaskEdit'] = svg(sd + cd + pencil_d, se + cb + p)
 
 # Three of the All tiles and an empty dashed slot with a plus.
@@ -623,6 +627,110 @@ body += '<g clip-path="url(#tile)"><g transform="translate(17 24) scale(0.71)">'
 body += '<path d="M60 52 L60 30 M60 52 L76 43" stroke="#12402C" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="60" cy="52" r="4.4" fill="url(#gold)"/>'
 body += '<path d="M24 44 A40 40 0 0 1 48 20" stroke="#fff" stroke-opacity="0.45" stroke-width="3" fill="none" stroke-linecap="round"/>'
 out['Prayer'] = svg(defs, body)
+
+# Haid & Nifas: soft rose shapes, nothing anatomical, so the screen stays
+# discreet. A drop pointing up, its round part centred on (cx, cy).
+def drop_path(cx, cy, r, h):
+    ty = cy - h
+    return (f'M{cx} {ty} C{cx + r*0.18:.2f} {ty + h*0.32:.2f} {cx + r} {cy - r*0.62:.2f} {cx + r} {cy} '
+            f'A{r} {r} 0 0 1 {cx - r} {cy} '
+            f'C{cx - r} {cy - r*0.62:.2f} {cx - r*0.18:.2f} {ty + h*0.32:.2f} {cx} {ty} Z')
+
+# Haid: a rose drop under a crescent, with a teal ghusl badge
+sd, se = shadow(60, 108, 32, 5)
+defs = sd + lg('moon', '#FFF0B0', '#F2B437', 0, 0, 1, 1) + lg('rose', '#F7A3BA', '#C94672') + lg('gh', '#5FD8BE', '#168A72')
+body = se
+body += f'<path d="{crescent_path((40, 34), 18, (48, 27), 15)}" fill="url(#moon)"/>'
+body += sparkle(94, 24, 5, '#F6C94C') + sparkle(102, 44, 3.2, '#FFE48A') + sparkle(18, 64, 3.2, '#FFF3C4')
+body += f'<path d="{drop_path(62, 70, 28.5, 50)}" fill="#A33760" transform="translate(2.5 3)"/>'
+body += f'<path d="{drop_path(62, 70, 28.5, 50)}" fill="url(#rose)"/>'
+body += '<path d="M43 62 Q41 76 49 85" stroke="#fff" stroke-opacity="0.45" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+body += '<ellipse cx="53" cy="45" rx="2.6" ry="3.8" fill="#fff" fill-opacity="0.4"/>'
+body += '<circle cx="90" cy="88" r="14.5" fill="#fff"/><circle cx="90" cy="88" r="11.8" fill="url(#gh)"/>'
+body += f'<path d="{drop_path(90, 91, 4.8, 10.5)}" fill="#fff"/>'
+out['Haid'] = svg(defs, body)
+
+# Nifas: a pale rose heart, for the weeks after birth. Bold enough to sit
+# inside the nifas progress ring.
+sd, se = shadow(60, 108, 32, 5)
+defs = sd + lg('heart', '#FBC6D4', '#E0789A')
+heart = 'M60 98 C26 78 12 56 22 40 C31 26 51 26 60 42 C69 26 89 26 98 40 C108 56 94 78 60 98 Z'
+body = se
+body += f'<path d="{heart}" fill="#B8506F" transform="translate(3 4)"/><path d="{heart}" fill="url(#heart)"/>'
+body += '<path d="M29 46 Q31 36 41 33" stroke="#fff" stroke-opacity="0.6" stroke-width="4" fill="none" stroke-linecap="round"/>'
+body += sparkle(100, 24, 7, '#F6C94C') + sparkle(108, 46, 4, '#FFE48A') + sparkle(14, 28, 4.5, '#FFF3C4')
+out['Nifas'] = svg(defs, body)
+
+# Ghusl: teal water drops
+sd, se = shadow(58, 108, 30, 5)
+defs = sd + lg('wat', '#8AE9D4', '#13907A')
+body = se
+for cx, cy, r, h in [(56, 72, 26, 46), (92, 50, 8.5, 16), (88, 86, 6.5, 12)]:
+    body += f'<path d="{drop_path(cx, cy, r, h)}" fill="#0D6B5A" transform="translate({r*0.09:.2f} {r*0.11:.2f})"/>'
+    body += f'<path d="{drop_path(cx, cy, r, h)}" fill="url(#wat)"/>'
+body += '<path d="M39 66 Q37 79 45 87" stroke="#fff" stroke-opacity="0.5" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+body += '<ellipse cx="48" cy="48" rx="2.4" ry="3.6" fill="#fff" fill-opacity="0.45"/>'
+body += sparkle(26, 32, 5, '#FFF3C4') + sparkle(100, 24, 4, '#FFE48A')
+out['Ghusl'] = svg(defs, body)
+
+# Haid calendar: the desk calendar in rose, with logged days filled and the
+# expected days dashed
+sd, se = shadow(60, 110, 36, 5)
+defs = sd + lg('calh', '#F08AA8', '#B9436B') + lg('calb', '#FFFFFF', '#EEF0F3') + lg('gold', '#F6D77A', '#C08A1E') + lg('day', '#EE8AA7', '#C5476F')
+body = se
+body += '<rect x="18" y="26" width="84" height="80" rx="13" fill="#C9C2C8"/><rect x="18" y="22" width="84" height="80" rx="13" fill="url(#calb)"/>'
+body += '<path d="M18 35 Q18 22 31 22 L89 22 Q102 22 102 35 L102 44 L18 44 Z" fill="url(#calh)"/>'
+for x in (40, 80):
+    body += f'<rect x="{x-3.5}" y="12" width="7" height="18" rx="3.5" fill="url(#gold)"/>'
+logged, expected = {(0, 2), (0, 3), (1, 0)}, {(2, 1), (2, 2)}
+for r in range(3):
+    for c in range(4):
+        x, y = 32 + c*19, 56 + r*15
+        if (r, c) in logged:
+            body += f'<rect x="{x-7}" y="{y-5}" width="14" height="10" rx="4" fill="url(#day)"/>'
+        elif (r, c) in expected:
+            body += f'<rect x="{x-6.2}" y="{y-4.2}" width="12.4" height="8.4" rx="3.5" fill="none" stroke="#D2557C" stroke-width="1.6" stroke-dasharray="2.4 1.8"/>'
+        else:
+            body += f'<rect x="{x-5}" y="{y-3.5}" width="10" height="7" rx="3" fill="#D8DDE3"/>'
+body += '<path d="M24 32 Q24 27 30 27 L60 27" stroke="#fff" stroke-opacity="0.4" stroke-width="2" fill="none" stroke-linecap="round"/>'
+out['HaidCalendar'] = svg(defs, body)
+
+
+# Quran notes: a green spiral notepad with written lines and a folded
+# corner (Note), with the plus badge for a new note (NoteAdd) and the
+# pencil writing on it for editing (NoteEdit).
+def notepad(lines):
+    """`lines` is how many written lines the page holds (up to 4)."""
+    d = lg('pad', '#4FD08F', '#1D8A58') + lg('sheet', '#FFFFFF', '#EAF7EF') + lg('ring', '#EEF1F5', '#A9B2BF')
+    b = '<rect x="20" y="24" width="68" height="82" rx="13" fill="#13603D"/><rect x="20" y="20" width="68" height="82" rx="13" fill="url(#pad)"/>'
+    # the page, its bottom-right corner folded over
+    b += '<path d="M28 34 Q28 30 32 30 L76 30 Q80 30 80 34 L80 80 L68 94 L32 94 Q28 94 28 90 Z" fill="url(#sheet)"/>'
+    b += '<path d="M80 80 L70 80 Q68 80 68 82 L68 94 Z" fill="#BFE3CC"/>'
+    # spiral rings over the top edge
+    for x in (36, 48, 60, 72):
+        b += f'<rect x="{x-2.5}" y="13" width="5" height="16" rx="2.5" fill="#0F4F32" transform="translate(0.8 1.2)"/>'
+        b += f'<rect x="{x-2.5}" y="13" width="5" height="16" rx="2.5" fill="url(#ring)"/>'
+    widths = (40, 34, 40, 24)
+    for i in range(lines):
+        y = 44 + i*11
+        w = widths[i] if y < 76 else min(widths[i], 28)
+        b += f'<rect x="35" y="{y-2.2}" width="{w}" height="4.4" rx="2.2" fill="#9FD3B3"/>'
+    b += '<path d="M24 34 Q24 24 34 24" stroke="#fff" stroke-opacity="0.35" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    return d, b
+
+sd, se = shadow(58, 110, 34, 5)
+nd, nb = notepad(4)
+out['Note'] = svg(sd + nd, se + nb)
+
+sd, se = shadow(58, 110, 34, 5)
+nd, nb = notepad(2)
+pd, pb = plus_badge(88, 92, 14)
+out['NoteAdd'] = svg(sd + nd + pd, se + nb + pb)
+
+sd, se = shadow(58, 110, 34, 5)
+nd, nb = notepad(3)
+pencil_d, p = pencil()
+out['NoteEdit'] = svg(sd + nd + pencil_d, se + nb + p)
 
 for k, v in out.items():
     open(f'{k}.svg', 'w').write(v)

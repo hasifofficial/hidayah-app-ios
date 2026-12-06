@@ -30,6 +30,7 @@ struct SearchView: View {
                 emptyState
             } else if surahResults.isEmpty
                         && bookmarkResults.isEmpty
+                        && noteResults.isEmpty
                         && mathuratResults.isEmpty {
                 emptyState
             } else {
@@ -60,6 +61,24 @@ struct SearchView: View {
                             }
                         } header: {
                             sectionHeader("search_bookmarked_surah_section_title")
+                        }
+                    }
+
+                    if !noteResults.isEmpty {
+                        Section {
+                            ForEach(noteResults) { item in
+                                Button {
+                                    viewModel.onSelectNote?(item)
+                                } label: {
+                                    QuranNoteRow(item: item)
+                                }
+                                .buttonStyle(.plain)
+                                .listRowInsets(EdgeInsets())
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                            }
+                        } header: {
+                            sectionHeader("search_note_section_title")
                         }
                     }
 
@@ -122,6 +141,10 @@ struct SearchView: View {
 
     private var bookmarkResults: [SearchBookmark] {
         availability.isEnabled(.quran) ? viewModel.filteredBookmarkedSurahs : []
+    }
+
+    private var noteResults: [QuranNoteItem] {
+        availability.isEnabled(.quran) ? viewModel.filteredNotes : []
     }
 
     private var mathuratResults: [MathuratEntry] {

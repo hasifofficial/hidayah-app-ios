@@ -12,13 +12,21 @@ import Observation
 final class MushafViewModel {
     private(set) var layout: MushafLayout?
     private(set) var loadError: MushafLoadError?
-    /// The page on screen, bound to the pager's scroll position.
-    var scrolledPage: Int?
+    /// The page on screen, bound to the pager's scroll position. Turning
+    /// to a page makes it the last-read position.
+    var scrolledPage: Int? {
+        didSet {
+            guard let scrolledPage, scrolledPage != oldValue else { return }
+            recordLastRead(page: scrolledPage)
+        }
+    }
     /// Pages holding at least one bookmarked ayah.
     private(set) var bookmarkedPages: Set<Int> = []
     /// Whether the toolbar and status bar are tucked away so only the page
     /// shows. Tapping the page toggles it.
     var isChromeHidden = false
+    /// Bumped when a note changes so views asking `hasNote(onPage:)` redraw.
+    private(set) var noteRevision = 0
 
     @ObservationIgnored
     private let surahNumber: Int
@@ -137,6 +145,70 @@ final class MushafViewModel {
             AppHaptics.tap()
         }
         refreshBookmarks()
+    }
+
+    // MARK: Last read
+
+    /// The ayah a page stands for: the one the reader opened on when it is
+    /// on this page, otherwise the page's first ayah.
+    func readingPosition(onPage page: Int) -> (surah: Int, ayah: Int)? {
+        guard let layout else { return nil }
+        let page = layout.clampedPage(page)
+        if let ayahNumber, ayahNumber > 0,
+           layout.page(forSurah: surahNumber, ayah: ayahNumber) == page {
+            return (surahNumber, ayahNumber)
+        }
+        let start = layout.pageStarts[page - 1]
+        return (start.surah, start.ayah)
+    }
+
+    private func recordLastRead(page: Int) {
+        guard let position = readingPosition(onPage: page) else { return }
+        store.saveQuranLastRead(
+            surahNumber: position.surah,
+            numberInSurah: position.ayah
+        )
+    }
+
+    // MARK: Notes
+    //
+    // Like a page bookmark, a page note is written on the ayah the page
+    // stands for, so it shows under that ayah in List mode.
+
+    func noteTarget(forPage page: Int) -> QuranNoteTarget? {
+        guard let position = readingPosition(onPage: page) else { return nil }
+        return QuranNoteTarget(
+            surahNumber: position.surah,
+            numberInSurah: position.ayah,
+            surahName: surahName(position.surah),
+            existingText: store.quranNote(
+                surahNumber: position.surah,
+                numberInSurah: position.ayah
+            )?.text
+        )
+    }
+
+    func hasNote(onPage page: Int) -> Bool {
+        _ = noteRevision
+        return noteTarget(forPage: page)?.existingText != nil
+    }
+
+    func saveNote(_ text: String, for target: QuranNoteTarget) {
+        store.saveQuranNote(
+            surahNumber: target.surahNumber,
+            numberInSurah: target.numberInSurah,
+            text: text
+        )
+        noteRevision += 1
+    }
+
+    func deleteNote(for target: QuranNoteTarget) {
+        guard let note = store.quranNote(
+            surahNumber: target.surahNumber,
+            numberInSurah: target.numberInSurah
+        ) else { return }
+        store.deleteQuranNote(id: note.id)
+        noteRevision += 1
     }
 
     func surahs(onPage page: Int) -> [Int] {

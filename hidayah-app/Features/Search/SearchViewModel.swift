@@ -26,6 +26,8 @@ final class SearchViewModel {
     var filteredSurahList: [SurahListResponse] = []
     var bookmarkedSurahs: [SearchBookmark] = []
     var filteredBookmarkedSurahs: [SearchBookmark] = []
+    var notes: [QuranNoteItem] = []
+    var filteredNotes: [QuranNoteItem] = []
     /// Matching entries of the Al-Mathurat session for the current time of
     /// day, the one the Mathurat tab shows.
     var filteredMathurat: [MathuratEntry] = []
@@ -35,6 +37,9 @@ final class SearchViewModel {
 
     @ObservationIgnored
     var onSelectBookmark: ((SearchBookmark) -> Void)?
+
+    @ObservationIgnored
+    var onSelectNote: ((QuranNoteItem) -> Void)?
 
     @ObservationIgnored
     var onSelectMathurat: ((MathuratEntry) -> Void)?
@@ -127,6 +132,8 @@ final class SearchViewModel {
     }
 
     func refreshBookmarks() {
+        notes = QuranNoteItem.make(notes: store.quranNotes(), surahs: surahList)
+
         guard !surahList.isEmpty else {
             bookmarkedSurahs = []
             applyFilter()
@@ -169,6 +176,7 @@ final class SearchViewModel {
         guard !query.isEmpty else {
             filteredSurahList = []
             filteredBookmarkedSurahs = []
+            filteredNotes = []
             filteredMathurat = []
             return
         }
@@ -181,6 +189,7 @@ final class SearchViewModel {
         filteredBookmarkedSurahs = bookmarkedSurahs.filter {
             $0.surah.englishName?.lowercased().contains(lowercasedQuery) ?? false
         }
+        filteredNotes = notes.filter { $0.matches(query) }
         filteredMathurat = currentMathuratEntries().filter {
             $0.title?.localizedStandardContains(query) ?? false
         }

@@ -1,8 +1,9 @@
 # hidayah-app-ios
 
-iOS app for Hidayah: Quran reader and Mushaf, bookmarks, Al-Mathurat, Tasbih,
-Prayer Times, Qibla, Rakaat Counter, Qada Fasting, the Istiqamah Tracker, widgets and an
-Apple Watch app. See [ARCHITECTURE.md](ARCHITECTURE.md) for how it fits together.
+iOS app for Hidayah: Quran reader and Mushaf, bookmarks, notes and continue
+reading, Al-Mathurat, Tasbih, Prayer Times, Qibla, Rakaat Counter, Qada Fasting,
+the Istiqamah Tracker, widgets and an Apple Watch app. See
+[ARCHITECTURE.md](ARCHITECTURE.md) for how it fits together.
 
 ## Dependencies
 

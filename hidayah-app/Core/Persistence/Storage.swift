@@ -47,6 +47,9 @@ class Storage {
         case prayerTimetable
         case prayerSchedule
         case tasbihFreeCountVibrateInterval
+        case haidMadhab
+        case quranLastRead
+        case quranShowNotes
 
         // Written only by Simple Quran 1.0–1.2. Read once by
         // HidayahStore's legacy import, then removed.

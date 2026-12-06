@@ -62,4 +62,21 @@ final class FeatureAvailabilityTests: XCTestCase {
         XCTAssertEqual(AppRoute.qadaFasting.feature, .qada)
         XCTAssertEqual(AppRoute.rakaat.feature, .rakaat)
     }
+
+    func test_exploreFeatures_should_listHaid_unless_flagTurnsItOff() {
+        // Arrange
+        let allOn = FeatureAvailability.all
+        let haidOff = FeatureAvailability(disabled: [.haid])
+
+        // Act & Assert
+        XCTAssertTrue(allOn.exploreFeatures.contains(.haid))
+        XCTAssertFalse(haidOff.exploreFeatures.contains(.haid))
+        XCTAssertFalse(haidOff.allows(.haidCalendar))
+    }
+
+    func test_routeFeature_should_mapHaidScreens() {
+        // Arrange & Act & Assert
+        XCTAssertEqual(AppRoute.haid.feature, .haid)
+        XCTAssertEqual(AppRoute.haidCalendar.feature, .haid)
+    }
 }

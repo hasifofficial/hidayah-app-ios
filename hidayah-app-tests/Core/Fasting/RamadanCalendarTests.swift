@@ -67,4 +67,51 @@ final class RamadanCalendarTests: XCTestCase {
         XCTAssertTrue(same)
         XCTAssertFalse(sut.isSameDay(morning, evening.addingTimeInterval(86_400)))
     }
+
+    // MARK: - Day helpers
+
+    func test_ramadanYear_should_beHijriYear_when_dateIsInRamadan() {
+        // Arrange
+        let date = hijriDate(1447, 9, 20)
+
+        // Act
+        let year = sut.ramadanYear(of: date)
+
+        // Assert
+        XCTAssertEqual(year, 1447)
+    }
+
+    func test_ramadanYear_should_beNil_when_dateIsOutsideRamadan() {
+        // Arrange
+        let date = hijriDate(1447, 10, 1)
+
+        // Act
+        let year = sut.ramadanYear(of: date)
+
+        // Assert
+        XCTAssertNil(year)
+    }
+
+    func test_addingDays_should_returnStartOfTheDayThatManyDaysLater() {
+        // Arrange
+        let date = utcDate(2026, 12, 30)
+
+        // Act
+        let later = sut.addingDays(3, to: date)
+
+        // Assert
+        XCTAssertEqual(later, utcStartOfDay(utcDate(2027, 1, 2)))
+    }
+
+    func test_days_should_countWholeDaysBetweenTheTwoDays() {
+        // Arrange
+        let start = utcDate(2026, 11, 28)
+        let end = utcDate(2026, 12, 5).addingTimeInterval(-6 * 3_600)
+
+        // Act
+        let days = sut.days(from: start, to: end)
+
+        // Assert
+        XCTAssertEqual(days, 7)
+    }
 }

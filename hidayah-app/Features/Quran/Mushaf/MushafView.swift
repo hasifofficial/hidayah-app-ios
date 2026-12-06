@@ -33,6 +33,7 @@ struct MushafView: View {
 
     @State private var showingReadingSettings = false
     @State private var showingNavigator = false
+    @State private var noteTarget: QuranNoteTarget?
 
     @AppStorage(
         Storage.StorageKey.mushafShowsSpread.rawValue,
@@ -79,6 +80,13 @@ struct MushafView: View {
             ReadingSettingsView(showsReadingMode: true)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+        }
+        .navigationDestination(item: $noteTarget) { target in
+            QuranNoteEditorView(
+                target: target,
+                onSave: { viewModel.saveNote($0, for: target) },
+                onDelete: { viewModel.deleteNote(for: target) }
+            )
         }
         .sheet(isPresented: $showingNavigator) {
             MushafNavigatorSheet(viewModel: viewModel)
@@ -246,6 +254,8 @@ struct MushafView: View {
             detailLabel: viewModel.juzAndHizbLabel(forPage: pages.first ?? viewModel.currentPage),
             onBack: { dismiss() },
             onOpenNavigator: { showingNavigator = true },
+            hasNote: viewModel.hasNote(onPage: viewModel.currentPage),
+            onOpenNote: { noteTarget = viewModel.noteTarget(forPage: viewModel.currentPage) },
             onOpenSettings: { showingReadingSettings = true }
         )
     }

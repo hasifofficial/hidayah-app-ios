@@ -34,7 +34,12 @@ final class FeatureServiceTests: XCTestCase {
 
         // Assert
         let request = StubURLProtocol.requests.first
-        XCTAssertEqual(request?.url?.absoluteString, "https://hidayah.hasifofficial.com/experiments/config.json")
+        #if DEBUG
+        let expectedURL = "https://hidayah.hasifofficial.com/experiments/staging/config.json"
+        #else
+        let expectedURL = "https://hidayah.hasifofficial.com/experiments/config.json"
+        #endif
+        XCTAssertEqual(request?.url?.absoluteString, expectedURL)
         XCTAssertEqual(request?.httpMethod, "GET")
         XCTAssertEqual(request?.cachePolicy, .reloadIgnoringLocalCacheData)
         XCTAssertEqual(request?.timeoutInterval, 10)

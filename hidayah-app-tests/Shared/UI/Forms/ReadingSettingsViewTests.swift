@@ -79,6 +79,23 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         XCTAssertFalse(host.contains("Indeed, mankind is in loss."))
     }
 
+    func test_quranReadingSettingsView_should_hidePreviewNote_when_notesToggledOff() {
+        // Arrange
+        let state = SheetState()
+        let host = present(state) { ReadingSettingsView() }
+        let before = host.contains("A reminder to stay patient.")
+
+        // Act
+        host.toggleSwitch(at: 1)
+        host.pump(0.3)
+
+        // Assert
+        XCTAssertTrue(before)
+        XCTAssertTrue(host.contains("Show Notes"))
+        XCTAssertEqual(Storage.load(key: .quranShowNotes) as? Bool, false)
+        XCTAssertFalse(host.contains("A reminder to stay patient."))
+    }
+
     func test_quranReadingSettingsView_should_changeFontSizeWithSlider() {
         // Arrange
         let state = SheetState()
@@ -97,6 +114,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         // Arrange
         Storage.save(.quranArabicFontSize, 30.0)
         Storage.save(.quranShowTranslation, false)
+        Storage.save(.quranShowNotes, false)
         let state = SheetState()
         let host = present(state) { ReadingSettingsView() }
         let before = host.contains("30 pt")
@@ -110,6 +128,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         XCTAssertTrue(host.contains("22 pt"))
         XCTAssertTrue(host.contains("Indeed, mankind is in loss."))
         XCTAssertEqual(Storage.load(key: .quranShowTranslation) as? Bool, true)
+        XCTAssertEqual(Storage.load(key: .quranShowNotes) as? Bool, true)
     }
 
     func test_quranReadingSettingsView_should_hideReadingMode_byDefault() {

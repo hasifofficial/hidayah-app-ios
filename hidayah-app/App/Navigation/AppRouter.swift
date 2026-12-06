@@ -171,6 +171,8 @@ enum AppRoute: Hashable {
     case qibla
     case rakaat
     case qadaFasting
+    case haid
+    case haidCalendar
     case prayerTimes
     case surahDetail(
         surahNumber: Int,
@@ -182,6 +184,7 @@ enum AppRoute: Hashable {
     case trackerLevels
     case trackerDay(dayKey: String)
     case bookmarkList
+    case noteList
 }
 
 enum SettingsRoute: Hashable {

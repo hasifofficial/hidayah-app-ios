@@ -37,6 +37,11 @@ struct ReadingSettingsView: View {
         store: Storage.userDefaults
     ) private var showTranslation = true
 
+    @AppStorage(
+        Storage.StorageKey.quranShowNotes.rawValue,
+        store: Storage.userDefaults
+    ) private var showNotes = true
+
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -80,6 +85,7 @@ struct ReadingSettingsView: View {
                     ) {
                         arabicFontSize = 22
                         showTranslation = true
+                        showNotes = true
                         readingMode = .list
                         showsSpread = true
                         scrollsVertically = false
@@ -175,6 +181,27 @@ struct ReadingSettingsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
+            }
+
+            if showNotes {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "note.text")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(.lightGreen)
+                        .padding(.top, 2)
+
+                    Text(NSLocalizedString("quran_reading_preview_note", comment: ""))
+                        .font(.system(size: 14))
+                        .foregroundColor(.title)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(12)
+                .background {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.lightGreen.opacity(0.10))
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
             }
         }
         .padding(.bottom, 16)
@@ -333,6 +360,30 @@ struct ReadingSettingsView: View {
                 Spacer()
 
                 Toggle("", isOn: $showTranslation)
+                    .labelsHidden()
+                    .tint(.lightGreen)
+            }
+            .padding(16)
+
+            Divider()
+                .overlay(Color.textGray.opacity(0.08))
+                .padding(.horizontal, 16)
+
+            // Hides the note cards under each ayah. The note button stays,
+            // so notes can still be opened and written.
+            HStack(spacing: 8) {
+                Image(systemName: "note.text")
+                    .font(.system(size: 17))
+                    .foregroundColor(.primary)
+                    .frame(width: 28)
+
+                Text(NSLocalizedString("quran_reading_show_notes", comment: ""))
+                    .font(.system(size: 14))
+                    .foregroundColor(.title)
+
+                Spacer()
+
+                Toggle("", isOn: $showNotes)
                     .labelsHidden()
                     .tint(.lightGreen)
             }

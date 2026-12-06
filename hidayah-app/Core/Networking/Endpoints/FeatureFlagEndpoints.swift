@@ -14,10 +14,16 @@ extension FeatureFlagEndpoints: Endpoint {
         return "hidayah.hasifofficial.com"
     }
 
+    /// Debug builds read the staging file, so flags can be tried there
+    /// first; Release builds (TestFlight and the App Store) read the live one.
     var path: String {
         switch self {
         case .getFeatureFlags:
+            #if DEBUG
+            return "/experiments/staging/config.json"
+            #else
             return "/experiments/config.json"
+            #endif
         }
     }
 

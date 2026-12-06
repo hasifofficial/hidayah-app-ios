@@ -82,6 +82,7 @@ struct RootView: View {
     @State private var useSplitView = false
     @State private var quranViewModel: SurahListViewModel
     @State private var bookmarkViewModel: BookmarkListViewModel
+    @State private var noteListViewModel = QuranNoteListViewModel()
     @State private var searchViewModel: SearchViewModel
     @State private var mathuratViewModel: MathuratViewModel
     @State private var reflectionModel: HomeReflectionModel
@@ -92,6 +93,7 @@ struct RootView: View {
     @State private var rakaatViewModel: RakaatViewModel
     @State private var qiblaViewModel: QiblaViewModel
     @State private var qadaViewModel: QadaFastingViewModel
+    @State private var haidViewModel: HaidViewModel
     @State private var prayerViewModel: PrayerTimesViewModel
 
     /// The release whose What's New screen shows on launch until seen;
@@ -107,6 +109,7 @@ struct RootView: View {
         whatsNewRelease: WhatsNewRelease? = .current,
         qiblaSensor: QiblaSensing? = nil,
         qadaManager: QadaFastingManager = .shared,
+        haidManager: HaidManager = .shared,
         featureFlags: FeatureFlags = .shared,
         prayerManager: PrayerTimesManager = .shared
     ) {
@@ -121,6 +124,7 @@ struct RootView: View {
         )
         _prayerViewModel = State(initialValue: PrayerTimesViewModel(manager: prayerManager))
         _qadaViewModel = State(initialValue: QadaFastingViewModel(manager: qadaManager))
+        _haidViewModel = State(initialValue: HaidViewModel(manager: haidManager))
         _qiblaViewModel = State(
             initialValue: QiblaViewModel(sensor: qiblaSensor ?? CoreLocationQiblaSensor())
         )
@@ -169,6 +173,16 @@ struct RootView: View {
                     surahNumber: surahNumber,
                     title: item.surah.englishName,
                     bookmarkedAyah: item.bookmark.numberInSurah
+                )
+            )
+        }
+
+        searchViewModel.onSelectNote = { [router] item in
+            router.searchPath.append(
+                .surahDetail(
+                    surahNumber: item.note.surahNumber,
+                    title: item.surahName,
+                    bookmarkedAyah: item.note.numberInSurah
                 )
             )
         }
@@ -531,6 +545,20 @@ struct RootView: View {
             onOpenBookmarks: {
                 router.push(.bookmarkList)
             },
+            onOpenNotes: {
+                router.push(.noteList)
+            },
+            onOpenLastRead: { lastRead in
+                guard let surahNumber = lastRead.surah.number else { return }
+
+                router.push(
+                    .surahDetail(
+                        surahNumber: surahNumber,
+                        title: lastRead.surah.englishName,
+                        bookmarkedAyah: lastRead.position.numberInSurah
+                    )
+                )
+            },
             onOpenSettings: {
                 router.settingsPresented = true
             }
@@ -648,6 +676,14 @@ struct RootView: View {
                 viewModel: qadaViewModel,
                 onOpenSettings: { router.settingsPresented = true }
             )
+        case .haid:
+            HaidView(
+                viewModel: haidViewModel,
+                onOpenCalendar: { router.push(.haidCalendar) },
+                onOpenSettings: { router.settingsPresented = true }
+            )
+        case .haidCalendar:
+            HaidCalendarView(viewModel: HaidCalendarViewModel(haid: haidViewModel))
         case .prayerTimes:
             PrayerTimesView(
                 viewModel: prayerViewModel,
@@ -683,7 +719,27 @@ struct RootView: View {
             )
         case .bookmarkList:
             bookmarkListDestination
+        case .noteList:
+            noteListDestination
         }
+    }
+
+    private var noteListDestination: some View {
+        QuranNoteListView(
+            viewModel: noteListViewModel,
+            onSelect: { item in
+                router.push(
+                    .surahDetail(
+                        surahNumber: item.note.surahNumber,
+                        title: item.surahName,
+                        bookmarkedAyah: item.note.numberInSurah
+                    )
+                )
+            },
+            onOpenSettings: {
+                router.settingsPresented = true
+            }
+        )
     }
 
     private var bookmarkListDestination: some View {
