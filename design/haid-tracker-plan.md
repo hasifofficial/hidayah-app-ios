@@ -204,8 +204,9 @@ handling.
 ### 6. Remote flag
 
 `isHaidTrackerEnabled` in `FeatureFlagKey` / `AppFeature`, so it can be switched
-off remotely without losing data, like the other features. It defaults to on
-when the config doesn't set it, like Quran, Al-Mathurat and the Tracker.
+off remotely without losing data, like the other features. It defaults to off
+when the config doesn't set it, so the feature only shows once the config sets
+`isHaidTrackerEnabled` to true.
 
 ## Phases
 
