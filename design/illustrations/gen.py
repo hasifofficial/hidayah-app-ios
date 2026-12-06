@@ -480,16 +480,20 @@ out['TaskAdd'] = svg(sd + cd + pd, se + cb + pb)
 # A gold pencil lying across the corner of the clipboard, writing on it.
 sd, se = shadow(58, 110, 34, 5)
 cd, cb = clipboard(('done', 'todo', 'done'))
-pencil_d = lg('pbody', '#FFD36B', '#E79A16', 0, 0, 1, 0) + lg('pwood', '#F6D9B0', '#D9A86A') + lg('pferrule', '#E6EAEF', '#9AA4B1', 0, 0, 1, 0)
-p = '<g transform="rotate(45 86 82)">'
-p += '<rect x="80" y="54" width="13" height="38" rx="2" fill="#B36F0C" transform="translate(1.5 2)"/>'
-p += '<rect x="80" y="54" width="13" height="38" rx="2" fill="url(#pbody)"/>'
-p += '<rect x="80" y="48" width="13" height="8" rx="1.5" fill="url(#pferrule)"/>'
-p += '<rect x="80" y="42" width="13" height="8" rx="4" fill="#F27A8A"/>'
-p += '<path d="M80 92 L93 92 L86.5 106 Z" fill="url(#pwood)"/>'
-p += '<path d="M84 101.5 L89 101.5 L86.5 106 Z" fill="#3A2A28"/>'
-p += '<path d="M84 56 L84 90" stroke="#fff" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>'
-p += '</g>'
+def pencil():
+    d = lg('pbody', '#FFD36B', '#E79A16', 0, 0, 1, 0) + lg('pwood', '#F6D9B0', '#D9A86A') + lg('pferrule', '#E6EAEF', '#9AA4B1', 0, 0, 1, 0)
+    p = '<g transform="rotate(45 86 82)">'
+    p += '<rect x="80" y="54" width="13" height="38" rx="2" fill="#B36F0C" transform="translate(1.5 2)"/>'
+    p += '<rect x="80" y="54" width="13" height="38" rx="2" fill="url(#pbody)"/>'
+    p += '<rect x="80" y="48" width="13" height="8" rx="1.5" fill="url(#pferrule)"/>'
+    p += '<rect x="80" y="42" width="13" height="8" rx="4" fill="#F27A8A"/>'
+    p += '<path d="M80 92 L93 92 L86.5 106 Z" fill="url(#pwood)"/>'
+    p += '<path d="M84 101.5 L89 101.5 L86.5 106 Z" fill="#3A2A28"/>'
+    p += '<path d="M84 56 L84 90" stroke="#fff" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>'
+    p += '</g>'
+    return d, p
+
+pencil_d, p = pencil()
 out['TaskEdit'] = svg(sd + cd + pencil_d, se + cb + p)
 
 # Three of the All tiles and an empty dashed slot with a plus.
@@ -690,6 +694,43 @@ for r in range(3):
             body += f'<rect x="{x-5}" y="{y-3.5}" width="10" height="7" rx="3" fill="#D8DDE3"/>'
 body += '<path d="M24 32 Q24 27 30 27 L60 27" stroke="#fff" stroke-opacity="0.4" stroke-width="2" fill="none" stroke-linecap="round"/>'
 out['HaidCalendar'] = svg(defs, body)
+
+
+# Quran notes: a green spiral notepad with written lines and a folded
+# corner (Note), with the plus badge for a new note (NoteAdd) and the
+# pencil writing on it for editing (NoteEdit).
+def notepad(lines):
+    """`lines` is how many written lines the page holds (up to 4)."""
+    d = lg('pad', '#4FD08F', '#1D8A58') + lg('sheet', '#FFFFFF', '#EAF7EF') + lg('ring', '#EEF1F5', '#A9B2BF')
+    b = '<rect x="20" y="24" width="68" height="82" rx="13" fill="#13603D"/><rect x="20" y="20" width="68" height="82" rx="13" fill="url(#pad)"/>'
+    # the page, its bottom-right corner folded over
+    b += '<path d="M28 34 Q28 30 32 30 L76 30 Q80 30 80 34 L80 80 L68 94 L32 94 Q28 94 28 90 Z" fill="url(#sheet)"/>'
+    b += '<path d="M80 80 L70 80 Q68 80 68 82 L68 94 Z" fill="#BFE3CC"/>'
+    # spiral rings over the top edge
+    for x in (36, 48, 60, 72):
+        b += f'<rect x="{x-2.5}" y="13" width="5" height="16" rx="2.5" fill="#0F4F32" transform="translate(0.8 1.2)"/>'
+        b += f'<rect x="{x-2.5}" y="13" width="5" height="16" rx="2.5" fill="url(#ring)"/>'
+    widths = (40, 34, 40, 24)
+    for i in range(lines):
+        y = 44 + i*11
+        w = widths[i] if y < 76 else min(widths[i], 28)
+        b += f'<rect x="35" y="{y-2.2}" width="{w}" height="4.4" rx="2.2" fill="#9FD3B3"/>'
+    b += '<path d="M24 34 Q24 24 34 24" stroke="#fff" stroke-opacity="0.35" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    return d, b
+
+sd, se = shadow(58, 110, 34, 5)
+nd, nb = notepad(4)
+out['Note'] = svg(sd + nd, se + nb)
+
+sd, se = shadow(58, 110, 34, 5)
+nd, nb = notepad(2)
+pd, pb = plus_badge(88, 92, 14)
+out['NoteAdd'] = svg(sd + nd + pd, se + nb + pb)
+
+sd, se = shadow(58, 110, 34, 5)
+nd, nb = notepad(3)
+pencil_d, p = pencil()
+out['NoteEdit'] = svg(sd + nd + pencil_d, se + nb + p)
 
 for k, v in out.items():
     open(f'{k}.svg', 'w').write(v)

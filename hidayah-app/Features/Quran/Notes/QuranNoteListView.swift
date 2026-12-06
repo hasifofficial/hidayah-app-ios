@@ -123,15 +123,7 @@ struct QuranNoteListView: View {
 
     private var summary: some View {
         HStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(Color.lightGreen.opacity(0.14))
-
-                Image(systemName: "note.text")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundColor(.lightGreen)
-            }
-            .frame(width: 48, height: 48)
+            IllustrationImage(name: Illustration.note, size: 48)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(NSLocalizedString("quran_note_list_saved_title", comment: ""))
@@ -175,9 +167,7 @@ struct QuranNoteListView: View {
             Label {
                 Text(NSLocalizedString("quran_note_list_empty_title", comment: ""))
             } icon: {
-                Image(systemName: "note.text")
-                    .font(.system(size: 48))
-                    .foregroundColor(.lightGreen)
+                IllustrationImage(name: Illustration.note, size: Illustration.emptyStateSize)
             }
         } description: {
             Text(NSLocalizedString("quran_note_list_empty_subtitle", comment: ""))

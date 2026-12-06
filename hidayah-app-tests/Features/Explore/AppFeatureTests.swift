@@ -70,7 +70,10 @@ final class AppFeatureTests: XCTestCase {
                 Illustration.rakaatFocus,
                 Illustration.nifas,
                 Illustration.ghusl,
-                Illustration.haidCalendar
+                Illustration.haidCalendar,
+                Illustration.note,
+                Illustration.noteAdd,
+                Illustration.noteEdit
             ]
 
         // Act

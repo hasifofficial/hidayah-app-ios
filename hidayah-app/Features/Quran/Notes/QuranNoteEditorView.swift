@@ -70,7 +70,8 @@ struct QuranNoteEditorView: View {
                 AppFormHeader(
                     icon: isEditing ? "note.text" : "note.text.badge.plus",
                     title: target.title,
-                    subtitle: NSLocalizedString("quran_note_editor_subtitle", comment: "")
+                    subtitle: NSLocalizedString("quran_note_editor_subtitle", comment: ""),
+                    illustration: isEditing ? Illustration.noteEdit : Illustration.noteAdd
                 )
 
                 if let arabic = target.arabic, !arabic.isEmpty {
