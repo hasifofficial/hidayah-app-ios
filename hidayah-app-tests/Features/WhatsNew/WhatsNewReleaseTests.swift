@@ -72,6 +72,12 @@ final class WhatsNewReleaseTests: XCTestCase {
         try JSONDecoder().decode(JSONValue.self, from: Data(json.utf8))
     }
 
+    /// The What's New page art is hosted now, so these tests stand in a
+    /// catalog that still has a few of the old names.
+    private func release(from value: JSONValue) -> WhatsNewRelease? {
+        WhatsNewRelease(config: value, hasImage: { ["WhatsNewQada", "WhatsNewMushaf", "WhatsNewQibla"].contains($0) })
+    }
+
     func test_current_should_beOnePerformancePage_forThisAppVersion() {
         // Arrange & Act
         let release = WhatsNewRelease.current
@@ -95,7 +101,7 @@ final class WhatsNewReleaseTests: XCTestCase {
             """)
 
         // Act
-        let release = WhatsNewRelease(config: value)
+        let release = release(from: value)
 
         // Assert
         XCTAssertNil(release)
@@ -112,7 +118,7 @@ final class WhatsNewReleaseTests: XCTestCase {
             """)
 
         // Act
-        let release = try XCTUnwrap(WhatsNewRelease(config: value))
+        let release = try XCTUnwrap(release(from: value))
 
         // Assert
         XCTAssertEqual(release.version, "2.1")
@@ -135,7 +141,7 @@ final class WhatsNewReleaseTests: XCTestCase {
             """)
 
         // Act
-        let release = try XCTUnwrap(WhatsNewRelease(config: value))
+        let release = try XCTUnwrap(release(from: value))
 
         // Assert
         XCTAssertEqual(release.features.map(\.titleKey), ["Kept"])
@@ -161,5 +167,116 @@ final class WhatsNewReleaseTests: XCTestCase {
         // Assert
         XCTAssertFalse(first.isUnseen)
         XCTAssertTrue(next.isUnseen)
+    }
+
+    // MARK: Hosted images
+
+    func test_initConfig_should_readImageUrls_when_given() throws {
+        // Arrange
+        let value = try config("""
+            { "version": "2.1", "pages": [
+              { "image": "WhatsNewQada",
+                "imageUrl": "https://cdn.example.com/whatsnew_qada_light.png",
+                "imageUrlDark": "https://cdn.example.com/whatsnew_qada_dark.png",
+                "title": "Qada", "description": "x" }
+            ] }
+            """)
+
+        // Act
+        let feature = try XCTUnwrap(release(from: value)?.features.first)
+
+        // Assert
+        XCTAssertEqual(feature.illustration, "WhatsNewQada")
+        XCTAssertEqual(feature.imageURL(for: .light)?.absoluteString, "https://cdn.example.com/whatsnew_qada_light.png")
+        XCTAssertEqual(feature.imageURL(for: .dark)?.absoluteString, "https://cdn.example.com/whatsnew_qada_dark.png")
+    }
+
+    func test_imageURL_should_useLightUrlInDarkMode_when_noDarkUrl() throws {
+        // Arrange
+        let value = try config("""
+            { "version": "2.1", "pages": [
+              { "image": "WhatsNewQada", "imageUrl": "https://cdn.example.com/qada.png",
+                "title": "Qada", "description": "x" }
+            ] }
+            """)
+
+        // Act
+        let feature = try XCTUnwrap(release(from: value)?.features.first)
+
+        // Assert
+        XCTAssertEqual(feature.imageURL(for: .dark)?.absoluteString, "https://cdn.example.com/qada.png")
+    }
+
+    func test_initConfig_should_keepPage_when_imageIsNotBundledButHasImageUrl() throws {
+        // Arrange
+        let value = try config("""
+            { "version": "2.1", "pages": [
+              { "image": "WhatsNewFromAFutureVersion", "imageUrl": "https://cdn.example.com/future.png",
+                "title": "Future", "description": "x" },
+              { "imageUrl": "https://cdn.example.com/only-url.png", "title": "Only URL", "description": "x" }
+            ] }
+            """)
+
+        // Act
+        let release = try XCTUnwrap(release(from: value))
+
+        // Assert
+        XCTAssertEqual(release.features.map(\.titleKey), ["Future", "Only URL"])
+        XCTAssertEqual(release.features.map(\.illustration), ["", ""])
+        XCTAssertNotEqual(release.features[0].id, release.features[1].id)
+    }
+
+    func test_initConfig_should_ignoreImageUrl_when_notHttps() throws {
+        // Arrange
+        let value = try config("""
+            { "version": "2.1", "pages": [
+              { "imageUrl": "http://cdn.example.com/insecure.png", "title": "Insecure", "description": "x" },
+              { "imageUrl": "not a url", "title": "Garbage", "description": "x" },
+              { "imageUrl": 42, "title": "Number", "description": "x" },
+              { "image": "WhatsNewQada", "imageUrl": "ftp://cdn.example.com/qada.png",
+                "imageUrlDark": "https://cdn.example.com/dark.png", "title": "Kept", "description": "x" }
+            ] }
+            """)
+
+        // Act
+        let release = try XCTUnwrap(release(from: value))
+
+        // Assert
+        XCTAssertEqual(release.features.map(\.titleKey), ["Kept"])
+        XCTAssertNil(release.features[0].imageURL)
+        XCTAssertNil(release.features[0].darkImageURL)
+    }
+
+    func test_initConfig_should_useImageUrl_when_imageIsNoLongerBundled() throws {
+        // Arrange: the live config still names the old asset, which this
+        // build no longer ships.
+        let value = try config("""
+            { "version": "2.0", "pages": [
+              { "image": "WhatsNewQada",
+                "imageUrl": "https://hidayah.hasifofficial.com/mobile/assets/whatsnew/whatsnew_qada_light.png",
+                "title": "Qada", "description": "x" },
+              { "image": "WhatsNewMushaf", "title": "No URL", "description": "x" }
+            ] }
+            """)
+
+        // Act
+        let release = try XCTUnwrap(WhatsNewRelease(config: value))
+
+        // Assert
+        XCTAssertNil(UIImage(named: "WhatsNewQada"))
+        XCTAssertEqual(release.features.map(\.titleKey), ["Qada"])
+        XCTAssertEqual(release.features[0].illustration, "")
+        XCTAssertNotNil(release.features[0].imageURL)
+    }
+
+    func test_placeholder_should_beBundled_forPagesWithHostedArt() {
+        // Arrange
+        let name = WhatsNewIllustration.placeholder
+
+        // Act
+        let image = UIImage(named: name)
+
+        // Assert
+        XCTAssertNotNil(image)
     }
 }

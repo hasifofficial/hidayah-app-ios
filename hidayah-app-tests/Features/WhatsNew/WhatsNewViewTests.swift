@@ -15,12 +15,13 @@ private final class WhatsNewSheetState: ObservableObject {
 }
 
 /// Three pages, so paging can be tested; the app's own fallback has one.
+/// They share the one bundled illustration, so no test touches the network.
 private let testRelease = WhatsNewRelease(
     version: "test-1.0",
     features: [
-        WhatsNewFeature(illustration: "WhatsNewRefresh", titleKey: "A Fresh New Look", bodyKey: "First page"),
-        WhatsNewFeature(illustration: "WhatsNewQibla", titleKey: "Find the Qibla", bodyKey: "Second page"),
-        WhatsNewFeature(illustration: "WhatsNewQada", titleKey: "Make Up Missed Fasts", bodyKey: "Third page")
+        WhatsNewFeature(illustration: "WhatsNewPerformance", titleKey: "A Fresh New Look", bodyKey: "First page"),
+        WhatsNewFeature(illustration: "WhatsNewPerformance", titleKey: "Find the Qibla", bodyKey: "Second page"),
+        WhatsNewFeature(illustration: "WhatsNewPerformance", titleKey: "Make Up Missed Fasts", bodyKey: "Third page")
     ]
 )
 
