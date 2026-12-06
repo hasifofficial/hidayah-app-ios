@@ -29,7 +29,7 @@ struct HaidStartView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                AppFormCard(title: NSLocalizedString("haid_kind_section", comment: "")) {
+                HaidFormSection(title: NSLocalizedString("haid_kind_section", comment: "")) {
                     HaidKindPicker(kind: $kind)
 
                     if kind == .nifas {
@@ -40,7 +40,7 @@ struct HaidStartView: View {
                     }
                 }
 
-                AppFormCard(
+                HaidFormSection(
                     title: NSLocalizedString(
                         kind == .nifas ? "haid_start_birth_section" : "haid_start_date_section",
                         comment: ""
@@ -107,7 +107,7 @@ struct HaidDatePickerView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                AppFormCard(title: sectionTitle) {
+                HaidFormSection(title: sectionTitle) {
                     DatePicker("", selection: $date, in: range, displayedComponents: .date)
                         .datePickerStyle(.graphical)
                         .tint(HaidPalette.rose)
@@ -187,11 +187,11 @@ struct HaidPeriodEditorView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                AppFormCard(title: NSLocalizedString("haid_kind_section", comment: "")) {
+                HaidFormSection(title: NSLocalizedString("haid_kind_section", comment: "")) {
                     HaidKindPicker(kind: $kind)
                 }
 
-                AppFormCard(title: NSLocalizedString("haid_editor_dates_section", comment: "")) {
+                HaidFormSection(title: NSLocalizedString("haid_editor_dates_section", comment: "")) {
                     DatePicker(
                         NSLocalizedString("haid_editor_start", comment: ""),
                         selection: $startDate,
@@ -314,6 +314,39 @@ struct HaidFormError: View {
                 .font(.system(size: 13, weight: .medium))
                 .foregroundColor(.orange)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// A form section with its title above the card, styled like the section
+/// titles on Qada Fasting and the Istiqamah Tracker.
+struct HaidFormSection<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    init(title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.system(size: 16, weight: .bold))
+                .foregroundColor(.title)
+                .padding(.horizontal, 4)
+
+            VStack(alignment: .leading, spacing: 14) {
+                content
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.backgroundGray)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .stroke(Color.textGray.opacity(0.06), lineWidth: 1)
+            }
         }
     }
 }

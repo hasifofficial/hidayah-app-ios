@@ -142,34 +142,39 @@ struct HaidCalendarView: View {
     private var monthList: some View {
         let periods = viewModel.monthPeriods
 
-        VStack(alignment: .leading, spacing: 8) {
+        // Title above the card, like History and Qada Fasting's sections.
+        VStack(alignment: .leading, spacing: 10) {
             Text(NSLocalizedString("haid_calendar_this_month", comment: ""))
                 .font(.system(size: 16, weight: .bold))
                 .foregroundColor(.title)
+                .padding(.horizontal, 4)
+                .padding(.top, 4)
 
-            if periods.isEmpty {
-                Text(NSLocalizedString("haid_calendar_month_empty", comment: ""))
-                    .font(.system(size: 13))
-                    .foregroundColor(.textGray)
-            }
+            VStack(alignment: .leading, spacing: 8) {
+                if periods.isEmpty {
+                    Text(NSLocalizedString("haid_calendar_month_empty", comment: ""))
+                        .font(.system(size: 13))
+                        .foregroundColor(.textGray)
+                }
 
-            ForEach(periods) { period in
-                HaidHistoryRowView(
-                    row: HaidViewModel.HistoryRow(
-                        id: period.id,
-                        kind: period.kind,
-                        title: period.title,
-                        detail: period.detail,
-                        hasNotice: false
-                    )
-                ) {
-                    destination = .edit(period.id)
+                ForEach(periods) { period in
+                    HaidHistoryRowView(
+                        row: HaidViewModel.HistoryRow(
+                            id: period.id,
+                            kind: period.kind,
+                            title: period.title,
+                            detail: period.detail,
+                            hasNotice: false
+                        )
+                    ) {
+                        destination = .edit(period.id)
+                    }
                 }
             }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.backgroundGray, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.backgroundGray, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func daySheet(_ day: HaidCalendarViewModel.Day) -> some View {

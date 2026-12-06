@@ -34,7 +34,7 @@ struct HaidSetupView: View {
                         .foregroundColor(.title)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    AppFormCard(title: NSLocalizedString("haid_setup_madhab_section", comment: "")) {
+                    HaidFormSection(title: NSLocalizedString("haid_setup_madhab_section", comment: "")) {
                         VStack(spacing: 0) {
                             ForEach(Madhab.allCases, id: \.self) { option in
                                 Button {

@@ -122,23 +122,28 @@ struct HaidView: View {
         let rows = viewModel.history
 
         if !rows.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
+            // Title above the card, like Qada Fasting's section titles.
+            VStack(alignment: .leading, spacing: 10) {
                 Text(NSLocalizedString("haid_history_section", comment: ""))
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(.title)
-                    .padding(.bottom, 4)
+                    .padding(.horizontal, 4)
+                    .padding(.top, 4)
 
-                ForEach(rows) { row in
-                    HaidHistoryRowView(row: row) {
-                        viewModel.destination = .edit(row.id)
-                    }
-                    if row.id != rows.last?.id {
-                        Divider()
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(rows) { row in
+                        HaidHistoryRowView(row: row) {
+                            viewModel.destination = .edit(row.id)
+                        }
+                        if row.id != rows.last?.id {
+                            Divider()
+                        }
                     }
                 }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.backgroundGray, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             }
-            .padding(16)
-            .background(Color.backgroundGray, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
     }
 }
