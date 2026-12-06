@@ -230,7 +230,8 @@ final class FeatureFlagsTests: XCTestCase {
         let service = StubFeatureService(file("""
             { "key": "iosWhatsNewPagesConfig", "type": "json", "value": {
               "version": "2.1",
-              "pages": [ { "image": "WhatsNewQada", "title": "Qada", "description": "Track fasts", "position": 1 } ]
+              "pages": [ { "image": "WhatsNewQada", "imageUrl": "https://example.com/qada.png",
+                           "title": "Qada", "description": "Track fasts", "position": 1 } ]
             } }
             """))
         let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")
@@ -249,7 +250,7 @@ final class FeatureFlagsTests: XCTestCase {
         let service = StubFeatureService(file("""
             { "key": "androidWhatsNewPagesConfig", "type": "json", "value": {
               "version": "3.0",
-              "pages": [ { "image": "WhatsNewQada", "title": "Android", "description": "x" } ]
+              "pages": [ { "image": "WhatsNewQada", "imageUrl": "https://example.com/qada.png", "title": "Android", "description": "x" } ]
             } }
             """))
         let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")

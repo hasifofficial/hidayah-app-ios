@@ -12,6 +12,7 @@ struct WhatsNewView: View {
     var release: WhatsNewRelease = .current
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @State private var index = 0
 
     private var isLastPage: Bool {
@@ -56,6 +57,17 @@ struct WhatsNewView: View {
         .onAppear {
             release.markSeen()
         }
+        .task(id: colorScheme) {
+            Self.preload(release.features.compactMap { $0.imageURL(for: colorScheme) })
+        }
+    }
+
+    /// Starts every page's hosted illustration downloading, so pages after
+    /// the first come from the URL cache when swiped to.
+    private static func preload(_ urls: [URL]) {
+        for url in Set(urls) {
+            URLSession.shared.dataTask(with: url).resume()
+        }
     }
 
     private var header: some View {
@@ -94,9 +106,7 @@ struct WhatsNewView: View {
     private func pageContent(for feature: WhatsNewFeature) -> some View {
         Group {
             VStack(spacing: 20) {
-                Image(feature.illustration)
-                    .resizable()
-                    .scaledToFit()
+                WhatsNewIllustration(feature: feature)
                     .frame(maxWidth: 380)
                     .padding(.horizontal, 8)
                     .accessibilityHidden(true)
@@ -139,6 +149,42 @@ struct WhatsNewView: View {
                 release.features.count
             )
         )
+    }
+}
+
+/// A page's illustration: the hosted image from the config once it has
+/// loaded. Until then, or if it fails, the page's own bundled illustration
+/// (only the fallback release has one) or else the placeholder, which has
+/// the same shape so nothing moves when the real art arrives.
+struct WhatsNewIllustration: View {
+    let feature: WhatsNewFeature
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// Bundled for pages whose art is hosted: a phone with skeleton content.
+    static let placeholder = "WhatsNewPlaceholder"
+
+    var body: some View {
+        if let url = feature.imageURL(for: colorScheme) {
+            AsyncImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.25))) { phase in
+                if case .success(let image) = phase {
+                    image
+                        .resizable()
+                        .scaledToFit()
+                        .transition(.opacity)
+                } else {
+                    bundled
+                }
+            }
+        } else {
+            bundled
+        }
+    }
+
+    private var bundled: some View {
+        Image(feature.illustration.isEmpty ? Self.placeholder : feature.illustration)
+            .resizable()
+            .scaledToFit()
     }
 }
 

@@ -1,11 +1,11 @@
 {
   "images": [
     {
-      "filename": "whatsnew_mushaf_light.svg",
+      "filename": "whatsnew_placeholder_light.svg",
       "idiom": "universal"
     },
     {
-      "filename": "whatsnew_mushaf_dark.svg",
+      "filename": "whatsnew_placeholder_dark.svg",
       "idiom": "universal",
       "appearances": [
         {

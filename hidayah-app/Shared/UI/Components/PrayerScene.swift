@@ -5,8 +5,8 @@
 
 import SwiftUI
 
-// One mosque through the day, drawn in code from the same shapes as
-// `design/illustrations/gen.py`. Each time of day is a set of values (where
+// One mosque through the day, drawn in code from the same shapes as the
+// prayer illustrations in `Assets.xcassets/Illustrations`. Each time of day is a set of values (where
 // the sun and moon are, the sky's colours, how many stars) rather than a
 // picture, so moving between two times can move the sun across the sky
 // instead of swapping images.

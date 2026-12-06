@@ -7,8 +7,7 @@ import SwiftUI
 
 /// Names of the 3D-style illustrations in `Assets.xcassets/Illustrations`
 /// that are not tied to one feature. Feature illustrations come from
-/// `AppFeature.illustration`; the drawing sources are in
-/// `design/illustrations`.
+/// `AppFeature.illustration`. See "Illustrations" in ARCHITECTURE.md.
 enum Illustration {
     /// A closed mushaf, small enough for the surah cards.
     static let quranClosed = "IllustrationQuranClosed"
