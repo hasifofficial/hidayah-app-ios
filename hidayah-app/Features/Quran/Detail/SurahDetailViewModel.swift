@@ -29,6 +29,14 @@ final class SurahDetailViewModel {
     var translationName: String = "English"
     var ayahs: [SurahDetailAyah] = []
     var bookmarkedAyahs: Set<Int> = []
+    /// The ayah at the top of the screen, bound to the list's scroll
+    /// position. nil while the surah header is at the top.
+    var topVisibleAyah: Int? {
+        didSet {
+            guard let topVisibleAyah, topVisibleAyah != oldValue else { return }
+            recordLastRead(ayah: topVisibleAyah)
+        }
+    }
     var isLoading = false
     var errorMessage: String?
     var playingAyahID: Int?
@@ -228,6 +236,16 @@ final class SurahDetailViewModel {
         isLoading = false
         hasLoaded = true
 
+        // Opening a surah counts as reading it, from the ayah it opens on.
+        // Scrolling then moves the position along.
+        let openingAyah = scrollToSpecificAyah ? bookmarkedAyah : nil
+        if let openingAyah,
+           loadedAyahs.contains(where: { $0.numberInSurah == openingAyah }) {
+            recordLastRead(ayah: openingAyah)
+        } else if let first = loadedAyahs.first {
+            recordLastRead(ayah: first.numberInSurah)
+        }
+
         if scrollToSpecificAyah, let bookmarkedAyah {
             guard bookmarkedAyah > 0 else {
                 showError(
@@ -364,6 +382,15 @@ final class SurahDetailViewModel {
             bookmarks
                 .filter { $0.surahNumber == selectedSurahNo }
                 .map(\.numberInSurah)
+        )
+    }
+
+    private func recordLastRead(ayah: Int) {
+        guard let selectedSurahNo, hasLoaded else { return }
+
+        store.saveQuranLastRead(
+            surahNumber: selectedSurahNo,
+            numberInSurah: ayah
         )
     }
 

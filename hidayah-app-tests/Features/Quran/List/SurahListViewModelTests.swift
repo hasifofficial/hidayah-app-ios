@@ -169,6 +169,50 @@ final class SurahListViewModelTests: XCTestCase {
         // Assert
         XCTAssertEqual(selected, 36)
     }
+
+    // MARK: - Last read
+
+    func test_loadIfNeeded_should_exposeLastReadSurah() {
+        // Arrange
+        let catalog = SurahCatalog(cacheURL: nil)
+        catalog.store(VMFixtures.surahs)
+        let store = makeInMemoryStore()
+        store.saveQuranLastRead(surahNumber: 18, numberInSurah: 10)
+        let vm = SurahListViewModel(
+            surahService: makeStubbedSurahService(),
+            catalog: catalog,
+            store: store
+        )
+
+        // Act
+        vm.loadIfNeeded()
+
+        // Assert
+        XCTAssertEqual(vm.lastRead?.surah.englishName, "Al-Kahf")
+        XCTAssertEqual(vm.lastRead?.position.numberInSurah, 10)
+    }
+
+    func test_refreshLastRead_should_followReaderPosition() {
+        // Arrange
+        let catalog = SurahCatalog(cacheURL: nil)
+        catalog.store(VMFixtures.surahs)
+        let store = makeInMemoryStore()
+        let vm = SurahListViewModel(
+            surahService: makeStubbedSurahService(),
+            catalog: catalog,
+            store: store
+        )
+        vm.loadIfNeeded()
+        XCTAssertNil(vm.lastRead)
+        store.saveQuranLastRead(surahNumber: 36, numberInSurah: 4)
+
+        // Act
+        vm.refreshLastRead()
+
+        // Assert
+        XCTAssertEqual(vm.lastRead?.surah.englishName, "Yaseen")
+        XCTAssertEqual(vm.lastRead?.position.numberInSurah, 4)
+    }
 }
 
 extension RequestError {

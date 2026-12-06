@@ -11,6 +11,7 @@ struct SurahListView: View {
     let viewModel: SurahListViewModel
     var onSelect: ((SurahListResponse) -> Void)? = nil
     var onOpenBookmarks: (() -> Void)? = nil
+    var onOpenLastRead: ((LastReadSurah) -> Void)? = nil
     var onOpenSettings: (() -> Void)? = nil
 
     @Environment(\.quickAccessSurahNumbers) private var quickAccessSurahNumbers
@@ -24,6 +25,14 @@ struct SurahListView: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
+                        if let lastRead = viewModel.lastRead {
+                            ContinueReadingCard(lastRead: lastRead) {
+                                onOpenLastRead?(lastRead)
+                            }
+                            .loadAnimation()
+                            .padding(.bottom, 12)
+                        }
+
                         if !quickSurahs.isEmpty {
                             quickAccess
                                 .loadAnimation()
@@ -97,6 +106,9 @@ struct SurahListView: View {
         }
         .task {
             viewModel.loadIfNeeded()
+        }
+        .onAppear {
+            viewModel.refreshLastRead()
         }
     }
 

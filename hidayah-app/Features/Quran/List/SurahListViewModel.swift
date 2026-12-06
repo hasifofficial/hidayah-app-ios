@@ -8,11 +8,19 @@
 import Foundation
 import Observation
 
+/// The last-read position with the surah it is in.
+struct LastReadSurah {
+    let surah: SurahListResponse
+    let position: QuranLastRead
+}
+
 @MainActor
 @Observable
 final class SurahListViewModel {
     private(set) var surahs: [SurahListResponse] = []
     private(set) var isLoading = true
+    /// Where the reader last stopped, once the surah list is known.
+    private(set) var lastRead: LastReadSurah?
 
     @ObservationIgnored
     var onSelect: ((SurahListResponse) -> Void)?
@@ -27,14 +35,29 @@ final class SurahListViewModel {
     private let catalog: SurahCatalog
 
     @ObservationIgnored
+    private let store: HidayahStore
+
+    @ObservationIgnored
     private var hasLoaded = false
 
     init(
         surahService: SurahService,
-        catalog: SurahCatalog = .shared
+        catalog: SurahCatalog = .shared,
+        store: HidayahStore = .shared
     ) {
         self.surahService = surahService
         self.catalog = catalog
+        self.store = store
+    }
+
+    /// Re-reads the last-read position, which the reader moves along.
+    func refreshLastRead() {
+        guard let position = store.quranLastRead(),
+              let surah = surahs.first(where: { $0.number == position.surahNumber }) else {
+            lastRead = nil
+            return
+        }
+        lastRead = LastReadSurah(surah: surah, position: position)
     }
 
     func loadIfNeeded() {
@@ -46,6 +69,7 @@ final class SurahListViewModel {
            !catalog.surahs.isEmpty {
             surahs = catalog.surahs
             isLoading = false
+            refreshLastRead()
             return
         }
 
@@ -65,6 +89,7 @@ final class SurahListViewModel {
             let surahs = list.data ?? []
             self.surahs = surahs
             catalog.store(surahs)
+            refreshLastRead()
         } catch {
             isLoading = false
 
@@ -73,6 +98,7 @@ final class SurahListViewModel {
             } else {
                 surahs = []
             }
+            refreshLastRead()
             onError?(
                 (error as? RequestError)?.message
                     ?? error.localizedDescription

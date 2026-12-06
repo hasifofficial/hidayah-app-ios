@@ -406,4 +406,33 @@ final class MushafViewModelTests: XCTestCase {
         XCTAssertEqual(label, "Page 4")
         XCTAssertEqual(arabic, "")
     }
+
+    // MARK: - Last read
+
+    func test_loadIfNeeded_should_recordOpenedAyahAsLastRead() {
+        // Arrange
+        let store = makeInMemoryStore()
+        let viewModel = makeViewModel(surah: 2, ayah: 7, store: store)
+
+        // Act
+        viewModel.loadIfNeeded()
+
+        // Assert
+        XCTAssertEqual(store.quranLastRead()?.surahNumber, 2)
+        XCTAssertEqual(store.quranLastRead()?.numberInSurah, 7)
+    }
+
+    func test_scrolledPage_should_recordPageFirstAyahAsLastRead() {
+        // Arrange
+        let store = makeInMemoryStore()
+        let viewModel = makeViewModel(surah: 2, store: store)
+        viewModel.loadIfNeeded()
+
+        // Act
+        viewModel.jump(toPage: 4)
+
+        // Assert
+        XCTAssertEqual(store.quranLastRead()?.surahNumber, 3)
+        XCTAssertEqual(store.quranLastRead()?.numberInSurah, 1)
+    }
 }

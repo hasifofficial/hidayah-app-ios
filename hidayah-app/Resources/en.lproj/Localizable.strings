@@ -801,3 +801,9 @@
 "haid_setup_privacy" = "Everything stays on this iPhone. Hidayah never sends it anywhere.";
 "haid_setup_continue" = "Continue";
 "haid_privacy_footer" = "Stays on this iPhone · %@";
+
+/* Quran last read */
+"quran_last_read_title" = "Continue reading";
+"quran_last_read_ayah_format" = "Ayah %1$d of %2$d";
+"quran_last_read_continue" = "Resume";
+"quran_last_read_hint" = "Opens the surah where you stopped.";

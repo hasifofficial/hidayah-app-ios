@@ -49,7 +49,15 @@ struct SurahDetailView: View {
                         }
                     }
                 }
+                .scrollTargetLayout()
             }
+            .scrollPosition(
+                id: Binding(
+                    get: { viewModel.topVisibleAyah },
+                    set: { viewModel.topVisibleAyah = $0 }
+                ),
+                anchor: .top
+            )
             .background(.appBackground)
             .onChange(of: viewModel.scrollToAyah) { _, ayah in
                 guard let ayah else { return }
@@ -215,6 +223,7 @@ struct SurahDetailView: View {
                 ) {
                     viewModel.toggleBookmark(ayah: ayah)
                 }
+
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)

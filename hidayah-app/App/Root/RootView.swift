@@ -534,6 +534,17 @@ struct RootView: View {
             onOpenBookmarks: {
                 router.push(.bookmarkList)
             },
+            onOpenLastRead: { lastRead in
+                guard let surahNumber = lastRead.surah.number else { return }
+
+                router.push(
+                    .surahDetail(
+                        surahNumber: surahNumber,
+                        title: lastRead.surah.englishName,
+                        bookmarkedAyah: lastRead.position.numberInSurah
+                    )
+                )
+            },
             onOpenSettings: {
                 router.settingsPresented = true
             }
