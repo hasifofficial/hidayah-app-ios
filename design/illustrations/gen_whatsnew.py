@@ -394,6 +394,105 @@ def performance(t):
     return doc(t, defs, body)
 scenes['performance'] = performance
 
+# --- 2.1 ---
+
+def vibration(x, y, h, side, c='#E6B54A'):
+    """Two short zigzags beside something that buzzes; side is -1 (left) or 1 (right)."""
+    out = ''
+    for i, off in enumerate((6, 13)):
+        px = x + side * off
+        pts = ' '.join(f'{px + side * (2.2 if k % 2 else -2.2):.1f} {y - h/2 + k * h/4:.1f}' for k in range(5))
+        out += f'<polyline points="{pts}" stroke="{c}" stroke-opacity="{0.95 - i*0.35}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+    return out
+
+# Haid & Nifas: the rose tracker art, its calendar, and the teal ghusl drops.
+def haid(t):
+    body = art('HaidCalendar', 188, 18, 96) + art('Haid', 46, 18, 168) + art('Ghusl', 206, 112, 74)
+    body += sparkles([(48, 52, 7), (296, 112, 5), (166, 186, 4, '#E6B54A', 0.8)])
+    return doc(t, '', body)
+scenes['haid'] = haid
+
+# Quran notes: the open mushaf, with the green spiral notepad and its pencil in front.
+def notes(t):
+    body = art('Quran', 22, 22, 160) + art('NoteAdd', 168, 52, 124)
+    body += sparkles([(44, 52, 7), (286, 46, 5), (150, 186, 4, '#E6B54A', 0.8)])
+    return doc(t, '', body)
+scenes['notes'] = notes
+
+# Continue reading: a closed mushaf with its ribbon, and a phone showing the
+# "continue where you stopped" card with a resume arrow and progress.
+def continue_reading(t):
+    pd, pb, (sx, sy, sw, sh) = phone(t, 186, 22, 90, 174, 'cr')
+    defs = pd + lg('crcard', '#45C98A', '#167049', 0, 0, 1, 1)
+    body = art('QuranClosed', 28, 40, 132) + art('Bookmark', 120, 36, 46) + pb
+    # The resume card.
+    cx, cy, cw, ch = sx + 5, sy + 18, sw - 10, 62
+    body += f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="10" fill="url(#crcard)"/>'
+    body += art('QuranClosed', cx + 2, cy + 4, 34)
+    body += f'<rect x="{cx+38}" y="{cy+11}" width="16" height="4" rx="2" fill="#fff" fill-opacity="0.65"/>'
+    body += f'<rect x="{cx+38}" y="{cy+19}" width="22" height="5" rx="2.5" fill="#fff"/>'
+    # Progress through the surah, about two thirds.
+    body += f'<rect x="{cx+8}" y="{cy+44}" width="{cw-36}" height="5" rx="2.5" fill="#fff" fill-opacity="0.3"/>'
+    body += f'<rect x="{cx+8}" y="{cy+44}" width="{(cw-36)*0.66:.1f}" height="5" rx="2.5" fill="#FFE18A"/>'
+    # Resume button.
+    bx, by = cx + cw - 14, cy + 46
+    body += f'<circle cx="{bx}" cy="{by}" r="9" fill="#fff"/>'
+    body += f'<path d="M{bx-3.5} {by} L{bx+3.5} {by} M{bx+0.5} {by-3} L{bx+3.5} {by} L{bx+0.5} {by+3}" stroke="#167049" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+    # Ayah rows below, the last one read marked.
+    for i in range(4):
+        ry = cy + ch + 14 + i * 20
+        body += f'<circle cx="{sx+14}" cy="{ry}" r="5" fill="none" stroke="{t["line"]}" stroke-width="1.5"/>'
+        body += lines(t, sx + 24, ry - 4, (sw - 36 - (i % 2) * 10, sw - 48), 7, 3.5)
+    body += f'<rect x="{sx+4}" y="{cy+ch+14+2*20-9}" width="3" height="18" rx="1.5" fill="#E6B54A"/>'
+    body += sparkles([(44, 48, 7), (296, 70, 5), (150, 188, 4, '#E6B54A', 0.8)])
+    return doc(t, defs, body)
+scenes['continue'] = continue_reading
+
+# Watch complications: a watch face with the next prayer's scene and countdown
+# in the middle and the day's five prayers along the bottom, the mosque clock beside it.
+def complications(t):
+    defs = lg('cstrap', '#3B4541', '#1C2220') + lg('ccase', '#6A7470', '#232A27', 0, 0, 1, 1)
+    cx, cy, w, h = 196, 108, 104, 120
+    x, y = cx - w / 2, cy - h / 2
+    body = art('Prayer', 22, 50, 112)
+    body += (f'<rect x="{cx-38}" y="{y-40}" width="76" height="{h+80}" rx="20" fill="url(#cstrap)"/>'
+             f'<rect x="{x+w-2}" y="{cy-24}" width="9" height="24" rx="4" fill="#A4ACA8"/>'
+             f'<rect x="{x+w-2}" y="{cy+8}" width="6" height="20" rx="3" fill="#7E8682"/>'
+             f'<rect x="{x+3}" y="{y+7}" width="{w}" height="{h}" rx="32" fill="#000" fill-opacity="0.22"/>'
+             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="32" fill="url(#ccase)"/>'
+             f'<rect x="{x+7}" y="{y+7}" width="{w-14}" height="{h-14}" rx="26" fill="#05080A"/>')
+    # Time across the top.
+    body += f'<rect x="{cx-16}" y="{y+18}" width="32" height="7" rx="3.5" fill="#fff" fill-opacity="0.9"/>'
+    # Next prayer: Maghrib's scene inside a countdown ring.
+    rd, rb = ring(cx - 18, cy - 4, 17, 0.7, 'c', 4)
+    defs += rd
+    body += rb + art('PrayerMaghrib', cx - 32, cy - 18, 28)
+    body += f'<rect x="{cx+6}" y="{cy-10}" width="26" height="5" rx="2.5" fill="#fff" fill-opacity="0.9"/>'
+    body += f'<rect x="{cx+6}" y="{cy-1}" width="20" height="4" rx="2" fill="#5ADB98" fill-opacity="0.85"/>'
+    body += f'<rect x="{cx+6}" y="{cy+7}" width="14" height="4" rx="2" fill="#fff" fill-opacity="0.4"/>'
+    # The day's five prayers.
+    for i, name in enumerate(('PrayerFajr', 'PrayerDhuhr', 'PrayerAsr', 'PrayerMaghrib', 'PrayerIsha')):
+        px = cx - 38 + i * 16
+        if i == 3:
+            body += f'<rect x="{px-1.5}" y="{cy+22}" width="16" height="22" rx="5" fill="#2FB872" fill-opacity="0.35"/>'
+        body += art(name, px, cy + 24, 13)
+        body += f'<rect x="{px+2}" y="{cy+38}" width="9" height="3" rx="1.5" fill="#fff" fill-opacity="{0.9 if i == 3 else 0.4}"/>'
+    body += sparkles([(48, 44, 7), (296, 150, 5), (120, 186, 4, '#E6B54A', 0.8)])
+    return doc(t, defs, body)
+scenes['complications'] = complications
+
+# Tasbih vibrate: the beads, and a counter card at its full ring with a tick,
+# buzzing at the chosen count.
+def vibrate(t):
+    cd, cb = card(t, 202, 82, 74, 74, 'v', 18)
+    rd, rb = ring(239, 119, 22, 0.999, 'v', 8)
+    kd, kb = check_badge(239, 119, 9, 'v')
+    body = art('Tasbih', 40, 10, 176) + cb + rb + kb
+    body += vibration(202, 119, 34, -1) + vibration(276, 119, 34, 1)
+    body += sparkles([(52, 54, 7), (292, 56, 5), (232, 186, 4, '#E6B54A', 0.8)])
+    return doc(t, cd + rd + kd, body)
+scenes['vibrate'] = vibrate
+
 def placeholder(t):
     """Shown while a page's hosted illustration loads: the same backdrop and phone as the
     pages, with skeleton content, so the swap to the real art is calm. Nothing feature-specific."""
