@@ -228,6 +228,8 @@
 "quran_reading_preview_title" = "Preview";
 "quran_reading_arabic_size" = "Arabic Text Size";
 "quran_reading_show_translation" = "Show Translation";
+"quran_reading_show_notes" = "Show Notes";
+"quran_reading_preview_note" = "A reminder to stay patient.";
 "quran_reading_reset" = "Reset";
 "quran_reading_done" = "Done";
 "quran_reading_mode_title" = "Reading Mode";

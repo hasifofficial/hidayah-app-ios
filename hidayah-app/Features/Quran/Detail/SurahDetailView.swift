@@ -24,6 +24,11 @@ struct SurahDetailView: View {
         store: Storage.userDefaults
     ) private var showTranslation = true
 
+    @AppStorage(
+        Storage.StorageKey.quranShowNotes.rawValue,
+        store: Storage.userDefaults
+    ) private var showNotes = true
+
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -264,7 +269,7 @@ struct SurahDetailView: View {
                 arabicFontSize: arabicFontSize
             )
 
-            if let note = viewModel.note(for: ayah) {
+            if showNotes, let note = viewModel.note(for: ayah) {
                 noteCard(note, ayah: ayah)
             }
 
