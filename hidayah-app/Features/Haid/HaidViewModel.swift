@@ -266,6 +266,16 @@ final class HaidViewModel {
         manager.ghuslReminderPeriod != nil
     }
 
+    /// The line above the ghusl reminder: which period has just ended.
+    var ghuslReason: String? {
+        manager.ghuslReminderPeriod.map {
+            NSLocalizedString(
+                $0.kind == .nifas ? "haid_ghusl_reason_nifas" : "haid_ghusl_reason_haid",
+                comment: ""
+            )
+        }
+    }
+
     func acknowledgeGhusl() {
         manager.acknowledgeGhusl()
     }

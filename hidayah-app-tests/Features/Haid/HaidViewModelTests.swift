@@ -240,6 +240,19 @@ final class HaidViewModelTests: XCTestCase {
         XCTAssertFalse(sut.showsGhuslReminder)
     }
 
+    func test_ghuslReason_should_nameThePeriodThatEnded() {
+        // Arrange
+        _ = sut.start(.nifas, on: utcDate(2026, 12, 1))
+        let whileOngoing = sut.ghuslReason
+
+        // Act
+        _ = sut.end(on: clock.now)
+
+        // Assert
+        XCTAssertNil(whileOngoing)
+        XCTAssertEqual(sut.ghuslReason, NSLocalizedString("haid_ghusl_reason_nifas", comment: ""))
+    }
+
     // MARK: - Qada
 
     func test_setQadaDays_should_clampToOwedRange() {

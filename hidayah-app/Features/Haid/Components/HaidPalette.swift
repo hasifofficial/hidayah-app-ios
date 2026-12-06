@@ -22,10 +22,9 @@ enum HaidPalette {
         dark: UIColor(red: 0.98, green: 0.85, blue: 0.89, alpha: 1)
     )
     static let cardFill = rose.opacity(0.12)
-    static let ghuslTeal = dynamic(
-        light: UIColor(red: 0.06, green: 0.43, blue: 0.34, alpha: 1),
-        dark: UIColor(red: 0.62, green: 0.88, blue: 0.80, alpha: 1)
-    )
+    /// Ghusl uses the app's theme green, so it reads as purity rather than
+    /// as part of the rose haid tones.
+    static let ghuslGreen = Color.lightGreen
 
     static func color(for kind: BleedingKind) -> Color {
         kind == .nifas ? nifas : rose

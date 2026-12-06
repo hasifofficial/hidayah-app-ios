@@ -114,32 +114,88 @@ struct HaidNoteCard: View {
     }
 }
 
+/// Reminds her to do ghusl once a period ends, until she taps done.
 struct HaidGhuslCard: View {
+    /// Which period has just ended, shown above the title.
+    let reason: String?
     let onDone: () -> Void
 
+    private let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            IllustrationImage(name: Illustration.ghusl, size: 46)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(HaidPalette.ghuslGreen.opacity(0.22))
+                        .frame(width: 84, height: 84)
+                        .blur(radius: 16)
+                    Circle()
+                        .fill(Color.white.opacity(0.55))
+                        .frame(width: 62, height: 62)
+                        .blur(radius: 4)
+                    IllustrationImage(name: Illustration.ghusl, size: 58)
+                }
+                .frame(width: 70, height: 70)
+                .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(NSLocalizedString("haid_ghusl_title", comment: ""))
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(.title)
-                Text(NSLocalizedString("haid_ghusl_message", comment: ""))
-                    .font(.system(size: 13))
-                    .foregroundColor(.textGray)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 3) {
+                    if let reason {
+                        Text(reason)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(HaidPalette.ghuslGreen)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(HaidPalette.ghuslGreen.opacity(0.12), in: Capsule())
+                            .padding(.bottom, 2)
+                    }
 
-                Button(NSLocalizedString("haid_ghusl_done", comment: ""), action: onDone)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(HaidPalette.ghuslTeal)
-                    .padding(.top, 4)
+                    Text(NSLocalizedString("haid_ghusl_title", comment: ""))
+                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .foregroundColor(.title)
+
+                    Text(NSLocalizedString("haid_ghusl_message", comment: ""))
+                        .font(.system(size: 13))
+                        .foregroundColor(.textGray)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 0)
             }
 
-            Spacer(minLength: 0)
+            Button(action: onDone) {
+                Label(NSLocalizedString("haid_ghusl_done", comment: ""), systemImage: "checkmark")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(HaidPalette.ghuslGreen, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(.plain)
         }
-        .padding(16)
-        .background(HaidPalette.ghuslTeal.opacity(0.10), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(18)
+        .background {
+            shape.fill(
+                LinearGradient(
+                    colors: [HaidPalette.ghuslGreen.opacity(0.16), HaidPalette.ghuslGreen.opacity(0.05)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+        }
+        .overlay(alignment: .topTrailing) {
+            // A faint drop in the corner, so the card doesn't feel flat.
+            Image(systemName: "drop.fill")
+                .font(.system(size: 76))
+                .foregroundColor(HaidPalette.ghuslGreen.opacity(0.07))
+                .rotationEffect(.degrees(18))
+                .offset(x: 10, y: -8)
+                .accessibilityHidden(true)
+        }
+        .overlay {
+            shape.stroke(HaidPalette.ghuslGreen.opacity(0.14), lineWidth: 1)
+        }
+        .clipShape(shape)
     }
 }
 

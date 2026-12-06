@@ -717,7 +717,9 @@
 
 "haid_ghusl_title" = "Ghusl";
 "haid_ghusl_message" = "Remember to do ghusl before your next prayer.";
-"haid_ghusl_done" = "Done";
+"haid_ghusl_done" = "I've done ghusl";
+"haid_ghusl_reason_haid" = "Your haid has ended";
+"haid_ghusl_reason_nifas" = "Your nifas has ended";
 
 "haid_qada_title" = "Add to Qada Fasting?";
 "haid_qada_message_haid" = "Some days of Ramadan %d were during haid. Change the number if your local dates were different.";

@@ -34,7 +34,7 @@ struct HaidView: View {
                 }
 
                 if viewModel.showsGhuslReminder {
-                    HaidGhuslCard(onDone: viewModel.acknowledgeGhusl)
+                    HaidGhuslCard(reason: viewModel.ghuslReason, onDone: viewModel.acknowledgeGhusl)
                 }
 
                 ForEach(viewModel.qadaOffers) { offer in
