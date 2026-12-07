@@ -8,6 +8,7 @@
 #if os(watchOS)
 import WatchKit
 #else
+import AudioToolbox
 import UIKit
 #endif
 
@@ -35,6 +36,12 @@ enum AppHaptics {
     static func success() {
         play(.success)
     }
+
+    /// The Watch has no plain vibration, so this plays its strongest
+    /// built-in pattern.
+    static func vibrate() {
+        play(.notification)
+    }
     #else
     private static let impact = UIImpactFeedbackGenerator(style: .light)
     private static let notification = UINotificationFeedbackGenerator()
@@ -60,6 +67,12 @@ enum AppHaptics {
     static func success() {
         notification.prepare()
         notification.notificationOccurred(.success)
+    }
+
+    /// A full system vibration, longer and stronger than any haptic.
+    /// Follows the iPhone's own vibration setting.
+    static func vibrate() {
+        AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
     }
     #endif
 }
