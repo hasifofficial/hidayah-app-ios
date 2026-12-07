@@ -769,12 +769,23 @@
 "haid_estimate_in_days" = "In about %d days";
 "haid_estimate_tomorrow" = "From tomorrow";
 "haid_estimate_now" = "Around now";
-"haid_estimate_passed" = "The expected window has passed";
-"haid_estimate_basis" = "Based on your last %1$d periods · usually %2$d days apart, lasting about %3$d days";
+"haid_estimate_late_one" = "1 day past your usual window";
+"haid_estimate_late" = "%d days past your usual window";
+"haid_estimate_late_note" = "Cycles often shift with stress, travel or illness. Log it when it starts. If it is often late or you are unsure, a doctor can help.";
 "haid_estimate_needs_one" = "Log %d more period to see an estimate.";
 "haid_estimate_needs_more" = "Log %d periods to see an estimate.";
 "haid_estimate_paused_nifas" = "Your estimate will come back after 2 periods.";
 "haid_estimate_ramadan" = "This may fall in Ramadan";
+"haid_stats_title" = "Your cycle";
+"haid_stats_cycle_length" = "Average cycle";
+"haid_stats_period_length" = "Average haid";
+"haid_stats_range" = "Cycle range";
+"haid_stats_range_value" = "%1$d–%2$d days";
+"haid_stats_regularity" = "Regularity";
+"haid_stats_regular" = "Regular";
+"haid_stats_irregular" = "Varies";
+"haid_stats_footnote_one" = "From your last cycle. Starts afresh after nifas.";
+"haid_stats_footnote" = "From your last %d cycles. Starts afresh after nifas.";
 "haid_estimate_disclaimer" = "An estimate only. Rulings follow when bleeding actually starts.";
 
 "haid_calendar_open" = "Calendar";

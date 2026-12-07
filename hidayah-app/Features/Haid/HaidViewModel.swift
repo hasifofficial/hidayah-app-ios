@@ -48,8 +48,24 @@ final class HaidViewModel {
         /// The window, or a message when there's no estimate yet.
         let headline: String?
         let countdown: String?
-        let detail: String
+        /// Why there is no estimate yet. Nil once there is one: the stats
+        /// card shows what it comes from.
+        let detail: String?
         let mayFallInRamadan: Bool
+        /// Whether the window has passed with no haid logged.
+        var isLate = false
+    }
+
+    /// Her cycle in numbers.
+    struct StatsCard: Equatable {
+        struct Tile: Equatable, Identifiable {
+            let label: String
+            let value: String
+            var id: String { label }
+        }
+
+        let tiles: [Tile]
+        let footnote: String
     }
 
     struct HistoryRow: Identifiable, Equatable {
@@ -363,21 +379,76 @@ final class HaidViewModel {
                 title: title,
                 headline: "\(shortDateFormatter.string(from: estimate.windowStart)) – \(shortDateFormatter.string(from: estimate.windowEnd))",
                 countdown: countdownText(to: estimate),
-                detail: String(
-                    format: NSLocalizedString("haid_estimate_basis", comment: ""),
-                    estimate.cyclesUsed + 1,
-                    estimate.cycleLength,
-                    estimate.periodLength
-                ),
-                mayFallInRamadan: windowTouchesRamadan(estimate)
+                detail: nil,
+                mayFallInRamadan: windowTouchesRamadan(estimate),
+                isLate: estimate.daysLate > 0
             )
         }
     }
 
+    /// Averages and range of her cycles. Hidden until a full cycle is logged.
+    var statsCard: StatsCard? {
+        guard let stats = manager.cycleStats else { return nil }
+
+        var tiles = [
+            StatsCard.Tile(
+                label: NSLocalizedString("haid_stats_cycle_length", comment: ""),
+                value: Self.daysText(stats.cycleLength)
+            ),
+            StatsCard.Tile(
+                label: NSLocalizedString("haid_stats_period_length", comment: ""),
+                value: Self.daysText(stats.periodLength)
+            )
+        ]
+
+        // A range and regularity need at least two cycles to compare.
+        if stats.cyclesUsed >= 2 {
+            tiles.append(
+                StatsCard.Tile(
+                    label: NSLocalizedString("haid_stats_range", comment: ""),
+                    value: String(
+                        format: NSLocalizedString("haid_stats_range_value", comment: ""),
+                        stats.shortestCycle,
+                        stats.longestCycle
+                    )
+                )
+            )
+            tiles.append(
+                StatsCard.Tile(
+                    label: NSLocalizedString("haid_stats_regularity", comment: ""),
+                    value: NSLocalizedString(
+                        stats.isIrregular ? "haid_stats_irregular" : "haid_stats_regular",
+                        comment: ""
+                    )
+                )
+            )
+        }
+
+        return StatsCard(
+            tiles: tiles,
+            footnote: String(
+                format: NSLocalizedString(
+                    stats.cyclesUsed == 1 ? "haid_stats_footnote_one" : "haid_stats_footnote",
+                    comment: ""
+                ),
+                stats.cyclesUsed
+            )
+        )
+    }
+
     private func countdownText(to estimate: HaidEstimate) -> String {
+        if estimate.daysLate > 0 {
+            return String(
+                format: NSLocalizedString(
+                    estimate.daysLate == 1 ? "haid_estimate_late_one" : "haid_estimate_late",
+                    comment: ""
+                ),
+                estimate.daysLate
+            )
+        }
+
         let calendar = manager.calendar
         let toStart = calendar.days(from: today, to: estimate.windowStart)
-        let toEnd = calendar.days(from: today, to: estimate.windowEnd)
 
         if toStart > 1 {
             return String(format: NSLocalizedString("haid_estimate_in_days", comment: ""), toStart)
@@ -385,10 +456,7 @@ final class HaidViewModel {
         if toStart == 1 {
             return NSLocalizedString("haid_estimate_tomorrow", comment: "")
         }
-        if toEnd >= 0 {
-            return NSLocalizedString("haid_estimate_now", comment: "")
-        }
-        return NSLocalizedString("haid_estimate_passed", comment: "")
+        return NSLocalizedString("haid_estimate_now", comment: "")
     }
 
     private func windowTouchesRamadan(_ estimate: HaidEstimate) -> Bool {
