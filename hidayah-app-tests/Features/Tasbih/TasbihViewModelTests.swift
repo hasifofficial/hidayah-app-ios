@@ -293,7 +293,7 @@ final class TasbihViewModelTests: XCTestCase {
         // Arrange
         var vibrations: [Int] = []
         var vm: TasbihViewModel!
-        vm = TasbihViewModel(onReachInterval: { vibrations.append(vm.freeCount) })
+        vm = TasbihViewModel(onReachTarget: { vibrations.append(vm.freeCount) })
         vm.setVibrateInterval(10)
         vm.toggleFreeCount()
 
@@ -307,7 +307,7 @@ final class TasbihViewModelTests: XCTestCase {
     func test_increment_should_notVibrateWhenIntervalIsOff() {
         // Arrange
         var vibrations = 0
-        let vm = TasbihViewModel(onReachInterval: { vibrations += 1 })
+        let vm = TasbihViewModel(onReachTarget: { vibrations += 1 })
         vm.toggleFreeCount()
 
         // Act
@@ -320,7 +320,7 @@ final class TasbihViewModelTests: XCTestCase {
     func test_increment_should_notVibrateOnIntervalInTargetMode() {
         // Arrange
         var vibrations = 0
-        let vm = TasbihViewModel(onReachInterval: { vibrations += 1 })
+        let vm = TasbihViewModel(onReachTarget: { vibrations += 1 })
         vm.setVibrateInterval(5)
 
         // Act
@@ -330,10 +330,23 @@ final class TasbihViewModelTests: XCTestCase {
         XCTAssertEqual(vibrations, 0)
     }
 
+    func test_increment_should_vibrateWhenRoundReachesTarget() {
+        // Arrange
+        var vibrations: [Int] = []
+        var vm: TasbihViewModel!
+        vm = TasbihViewModel(onReachTarget: { vibrations.append(vm.count) })
+
+        // Act
+        increment(vm, times: vm.target)
+
+        // Assert
+        XCTAssertEqual(vibrations, [vm.target])
+    }
+
     func test_increment_should_vibrateAgainAfterDecrementAndRecount() {
         // Arrange
         var vibrations = 0
-        let vm = TasbihViewModel(onReachInterval: { vibrations += 1 })
+        let vm = TasbihViewModel(onReachTarget: { vibrations += 1 })
         vm.setVibrateInterval(3)
         vm.toggleFreeCount()
         increment(vm, times: 3)

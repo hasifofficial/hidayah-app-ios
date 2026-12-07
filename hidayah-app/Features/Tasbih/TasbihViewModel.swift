@@ -65,7 +65,9 @@ final class TasbihViewModel {
     }
 
     @ObservationIgnored private let store: UserDefaults?
-    @ObservationIgnored private let onReachInterval: () -> Void
+    /// Vibrates when a round reaches 33, or free count reaches a multiple
+    /// of `vibrateInterval`.
+    @ObservationIgnored private let onReachTarget: () -> Void
 
     /// Matches `Storage.StorageKey.tasbihFreeCountVibrateInterval`; spelled
     /// out because the Watch target does not build `Storage`.
@@ -79,10 +81,10 @@ final class TasbihViewModel {
 
     init(
         store: UserDefaults? = TasbihViewModel.defaultStore,
-        onReachInterval: @escaping () -> Void = { AppHaptics.success() }
+        onReachTarget: @escaping () -> Void = { AppHaptics.vibrate() }
     ) {
         self.store = store
-        self.onReachInterval = onReachInterval
+        self.onReachTarget = onReachTarget
 
         let saved = store?.integer(forKey: Self.vibrateIntervalKey) ?? 0
         self.vibrateInterval = saved > 0 ? saved : nil
@@ -125,7 +127,7 @@ final class TasbihViewModel {
             freeCount += 1
 
             if let vibrateInterval, freeCount % vibrateInterval == 0 {
-                onReachInterval()
+                onReachTarget()
             } else {
                 AppHaptics.tap()
             }
@@ -190,7 +192,7 @@ final class TasbihViewModel {
 
     private func completeRound() {
         isCompleting = true
-        AppHaptics.success()
+        onReachTarget()
 
         if phraseIndex == phrases.count - 1 {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
