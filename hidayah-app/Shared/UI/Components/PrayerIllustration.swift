@@ -66,7 +66,7 @@ struct PrayerSceneTimeline<Content: View>: View {
 }
 
 /// Redraws its content for every in-between phase of an animation.
-private struct PhaseAnimated<Content: View>: View, Animatable {
+struct PhaseAnimated<Content: View>: View, Animatable {
     var phase: Double
     let content: (Double) -> Content
 

@@ -162,8 +162,12 @@ final class PrayerHarness {
         return manager
     }
 
-    /// The manager with Kuala Lumpur's times loaded.
-    func makeReadyManager() async -> PrayerTimesManager {
+    /// The manager with Kuala Lumpur's times loaded, and the setup done
+    /// unless `completesSetup` is false (as for someone updating from 2.0).
+    func makeReadyManager(completesSetup: Bool = true) async -> PrayerTimesManager {
+        if completesSetup {
+            manager.update { $0.hasCompletedSetup = true }
+        }
         await manager.usePlace(PrayerFixtures.place)
         await scheduler.syncTask?.value
         return manager

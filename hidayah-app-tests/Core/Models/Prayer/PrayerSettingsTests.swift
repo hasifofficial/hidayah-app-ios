@@ -97,6 +97,29 @@ final class PrayerSettingsTests: XCTestCase {
         XCTAssertEqual(sut, expected)
     }
 
+    func test_decode_should_needSetup_when_savedWithAPlaceBeforeTheSetupExisted() throws {
+        // Arrange
+        let json = #"{"placeMode":"manual","place":{"name":"Kuala Lumpur","latitude":3.14,"longitude":101.69,"timeZoneID":"Asia/Kuala_Lumpur"}}"#
+
+        // Act
+        let sut = try JSONDecoder().decode(PrayerSettings.self, from: Data(json.utf8))
+
+        // Assert
+        XCTAssertNotNil(sut.place)
+        XCTAssertFalse(sut.hasCompletedSetup)
+    }
+
+    func test_decode_should_needSetup_when_savedWithoutAPlace() throws {
+        // Arrange
+        let json = #"{"azanSound":"silent"}"#
+
+        // Act
+        let sut = try JSONDecoder().decode(PrayerSettings.self, from: Data(json.utf8))
+
+        // Assert
+        XCTAssertFalse(sut.hasCompletedSetup)
+    }
+
     func test_encode_should_roundTrip() throws {
         // Arrange
         var settings = PrayerSettings()

@@ -26,6 +26,37 @@ final class PrayerTimesViewModelTests: XCTestCase {
         PrayerTimesViewModel(manager: harness.manager, now: { self.harness.clock.now })
     }
 
+    func test_needsSetup_should_beTrue_when_setupIsNotDone() {
+        // Arrange & Act
+        let sut = makeSUT()
+
+        // Assert
+        XCTAssertTrue(sut.needsSetup)
+    }
+
+    func test_needsSetup_should_beTrue_when_placeWasSetBeforeTheSetupExisted() async {
+        // Arrange
+        _ = await harness.makeReadyManager(completesSetup: false)
+
+        // Act
+        let sut = makeSUT()
+
+        // Assert
+        XCTAssertTrue(sut.needsSetup)
+        XCTAssertEqual(sut.content, harness.manager.schedule.map(PrayerTimesViewModel.Content.times))
+    }
+
+    func test_needsSetup_should_beFalse_when_setupIsDone() {
+        // Arrange
+        harness.manager.update { $0.hasCompletedSetup = true }
+
+        // Act
+        let sut = makeSUT()
+
+        // Assert
+        XCTAssertFalse(sut.needsSetup)
+    }
+
     func test_content_should_askForSetUp_when_noPlaceIsSet() {
         // Arrange & Act
         let sut = makeSUT()
@@ -48,6 +79,7 @@ final class PrayerTimesViewModelTests: XCTestCase {
     func test_content_should_beUnavailable_when_firstDownloadFails() async {
         // Arrange
         harness.service.result = .failure(RequestError.noResponse)
+        harness.manager.update { $0.hasCompletedSetup = true }
         await harness.manager.usePlace(PrayerFixtures.place)
 
         // Act
