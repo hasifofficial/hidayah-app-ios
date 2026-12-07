@@ -96,6 +96,12 @@ struct PrayerSettings: Codable, Equatable, Sendable {
     var azanSound: AzanSound = .system
     var messageTone: PrayerMessageTone = .simple
 
+    /// Whether the user has been through the prayer times setup
+    /// (notifications, azan, wording and which sunnah times show). Settings
+    /// saved before the setup existed (2.0) don't have it, so people who
+    /// update see the setup once too, with their choices already picked.
+    var hasCompletedSetup = false
+
     static let adjustmentRange = -30...30
     static let reminderChoices = [0, 5, 10, 15, 30]
 
@@ -161,6 +167,7 @@ extension PrayerSettings {
     private enum CodingKeys: String, CodingKey {
         case placeMode, place, methodID, jakimZone, asrMethod, highLatitudeRule, adjustments
         case hiddenTimes, notificationsEnabled, mutedPrayers, notifyingSunnah, reminderMinutes, azanSound, messageTone
+        case hasCompletedSetup
     }
 
     /// Anything missing or unknown falls back to its default, so settings
@@ -186,5 +193,6 @@ extension PrayerSettings {
         reminderMinutes = value(.reminderMinutes) ?? 0
         azanSound = value(.azanSound) ?? .system
         messageTone = value(.messageTone) ?? .simple
+        hasCompletedSetup = value(.hasCompletedSetup) ?? false
     }
 }

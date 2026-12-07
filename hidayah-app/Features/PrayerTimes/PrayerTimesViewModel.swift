@@ -39,6 +39,11 @@ final class PrayerTimesViewModel {
         return manager.isRefreshing ? .loading : .unavailable
     }
 
+    /// Whether the setup (notifications, azan, wording and sunnah times)
+    /// is shown over the screen: until it is done, and once to people who
+    /// set up a place in 2.0.
+    var needsSetup: Bool { !manager.settings.hasCompletedSetup }
+
     var problemText: String? {
         manager.problem.map(PrayerTimesFormatter.problem)
     }

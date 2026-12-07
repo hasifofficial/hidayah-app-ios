@@ -125,42 +125,14 @@ struct PrayerNotificationSettingsView: View {
         )
     }
 
-    /// The next notification in the chosen tone, drawn like one.
+    /// The next notification in the chosen tone.
     private var messagePreview: some View {
         let preview = viewModel.messagePreview()
 
-        return HStack(alignment: .top, spacing: 12) {
-            Image("hidayah_logo")
-                .resizable()
-                .scaledToFit()
-                .padding(4)
-                .frame(width: 38, height: 38)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(preview.title)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.title)
-
-                Text(preview.body)
-                    .font(.system(size: 13))
-                    .foregroundColor(.title.opacity(0.85))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(14)
-        .background(Color.backgroundGray, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Color.lightGreen.opacity(0.14), lineWidth: 1)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .settingsListRow()
-        .accessibilityElement(children: .combine)
+        return PrayerMessagePreview(title: preview.title, message: preview.body)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 6)
+            .settingsListRow()
     }
 
     private func azanRow(_ sound: AzanSound) -> some View {
@@ -202,13 +174,20 @@ struct PrayerNotificationSettingsView: View {
     }
 
     private func icon(for sound: AzanSound) -> String {
-        switch sound {
+        sound.icon(isPlaying: viewModel.previewingSound == sound)
+    }
+}
+
+extension AzanSound {
+    /// The row icon; a recording shows a fuller speaker while it previews.
+    func icon(isPlaying: Bool) -> String {
+        switch self {
         case .system:
             return "iphone.radiowaves.left.and.right"
         case .silent:
             return "speaker.slash"
         default:
-            return viewModel.previewingSound == sound ? "speaker.wave.2.fill" : "speaker.wave.2"
+            return isPlaying ? "speaker.wave.2.fill" : "speaker.wave.2"
         }
     }
 }

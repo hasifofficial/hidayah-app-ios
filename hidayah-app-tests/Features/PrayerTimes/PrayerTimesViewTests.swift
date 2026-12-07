@@ -90,15 +90,63 @@ final class PrayerTimesViewTests: ViewsTestCase {
         XCTAssertTrue(opened)
     }
 
+    private func setupViewModel(for viewModel: PrayerTimesViewModel) -> PrayerSetupViewModel {
+        PrayerSetupViewModel(
+            settings: PrayerSettingsViewModel(manager: viewModel.manager, notificationsAllowed: { true }),
+            requestNotifications: { true }
+        )
+    }
+
+    func test_setup_should_askAboutNotificationsFirst() {
+        // Arrange
+        let harness = PrayerHarness()
+        let setup = setupViewModel(for: PrayerTimesViewModel(manager: harness.manager))
+
+        // Act
+        let host = sceneHost(PrayerSetupView(viewModel: setup), size: phone)
+        host.pump(0.4)
+
+        // Assert
+        XCTAssertTrue(host.contains("Get Notified for Each Prayer?"), "\(host.labels())")
+        XCTAssertTrue(host.contains("Turn On Notifications"))
+        XCTAssertTrue(host.contains("Not Now"))
+    }
+
+    func test_setup_should_askAboutIsrakAndDhuha() {
+        // Arrange
+        let harness = PrayerHarness()
+        let setup = PrayerSetupViewModel(
+            settings: PrayerSettingsViewModel(manager: harness.manager),
+            requestNotifications: { true }
+        )
+        setup.skipNotifications()
+
+        // Act
+        let host = sceneHost(PrayerSetupView(viewModel: setup), size: phone)
+        host.pump(0.4)
+
+        // Assert
+        XCTAssertTrue(host.contains("Show Israk and Dhuha?"), "\(host.labels())")
+        XCTAssertTrue(host.contains("Show Israk"))
+        XCTAssertTrue(host.contains("Show Dhuha"))
+        XCTAssertTrue(host.contains("Choose My Location"))
+    }
+
     func test_screen_should_offerLocationAndCity_when_noPlaceIsSet() {
         // Arrange
         let harness = PrayerHarness()
+        harness.manager.update { $0.hasCompletedSetup = true }
         let viewModel = PrayerTimesViewModel(manager: harness.manager)
 
         // Act
         let host = sceneHost(
             NavigationStack {
-                PrayerTimesView(viewModel: viewModel, onChoosePlace: {}, onOpenSettings: {})
+                PrayerTimesView(
+                    viewModel: viewModel,
+                    setupViewModel: setupViewModel(for: viewModel),
+                    onChoosePlace: {},
+                    onOpenSettings: {}
+                )
             },
             size: phone
         )
@@ -118,7 +166,12 @@ final class PrayerTimesViewTests: ViewsTestCase {
         // Act
         let host = sceneHost(
             NavigationStack {
-                PrayerTimesView(viewModel: viewModel, onChoosePlace: {}, onOpenSettings: {})
+                PrayerTimesView(
+                    viewModel: viewModel,
+                    setupViewModel: setupViewModel(for: viewModel),
+                    onChoosePlace: {},
+                    onOpenSettings: {}
+                )
             },
             size: phone
         )
@@ -143,7 +196,12 @@ final class PrayerTimesViewTests: ViewsTestCase {
         // Act
         let host = sceneHost(
             NavigationStack {
-                PrayerTimesView(viewModel: viewModel, onChoosePlace: {}, onOpenSettings: {})
+                PrayerTimesView(
+                    viewModel: viewModel,
+                    setupViewModel: setupViewModel(for: viewModel),
+                    onChoosePlace: {},
+                    onOpenSettings: {}
+                )
             },
             size: phone
         )

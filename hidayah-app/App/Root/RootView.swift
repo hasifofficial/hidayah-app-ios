@@ -95,6 +95,7 @@ struct RootView: View {
     @State private var qadaViewModel: QadaFastingViewModel
     @State private var haidViewModel: HaidViewModel
     @State private var prayerViewModel: PrayerTimesViewModel
+    @State private var prayerSetupViewModel: PrayerSetupViewModel
 
     /// The release whose What's New screen shows on launch until seen;
     /// nil never shows it. The feature flags can hide it or some pages.
@@ -123,6 +124,9 @@ struct RootView: View {
             )
         )
         _prayerViewModel = State(initialValue: PrayerTimesViewModel(manager: prayerManager))
+        _prayerSetupViewModel = State(
+            initialValue: PrayerSetupViewModel(settings: PrayerSettingsViewModel(manager: prayerManager))
+        )
         _qadaViewModel = State(initialValue: QadaFastingViewModel(manager: qadaManager))
         _haidViewModel = State(initialValue: HaidViewModel(manager: haidManager))
         _qiblaViewModel = State(
@@ -687,6 +691,7 @@ struct RootView: View {
         case .prayerTimes:
             PrayerTimesView(
                 viewModel: prayerViewModel,
+                setupViewModel: prayerSetupViewModel,
                 onChoosePlace: { router.openSettings(at: .prayerPlace) },
                 onOpenSettings: { router.openSettings(at: .prayerSettings) }
             )

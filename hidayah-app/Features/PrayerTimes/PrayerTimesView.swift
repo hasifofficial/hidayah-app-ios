@@ -10,6 +10,7 @@ import UIKit
 /// time of the day with its azan switch.
 struct PrayerTimesView: View {
     let viewModel: PrayerTimesViewModel
+    let setupViewModel: PrayerSetupViewModel
     let onChoosePlace: () -> Void
     let onOpenSettings: () -> Void
 
@@ -55,6 +56,11 @@ struct PrayerTimesView: View {
         .task {
             viewModel.goToToday()
             await viewModel.refresh()
+        }
+        // Closes by itself once the last step is passed.
+        .sheet(isPresented: Binding(get: { viewModel.needsSetup }, set: { _ in })) {
+            PrayerSetupView(viewModel: setupViewModel)
+                .interactiveDismissDisabled()
         }
     }
 
