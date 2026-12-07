@@ -464,7 +464,7 @@
 "rakaat_count_format" = "%d rakaat";
 "rakaat_count_of_format" = "of %d";
 "rakaat_how_picture_place" = "Place it between your hands";
-"rakaat_how_picture_sujood" = "Forehead over the top edge";
+"rakaat_how_picture_sujood" = "Your face over the top edge";
 "rakaat_start" = "Start Praying";
 "rakaat_current_format" = "Rakaat %d";
 "rakaat_tashahhud_prompt" = "Sit for tashahhud";
@@ -497,8 +497,14 @@
 "rakaat_guide_skip" = "Skip";
 "rakaat_guide_next" = "Next";
 "rakaat_guide_page_format" = "Page %1$d of %2$d";
-"rakaat_guide_place_detail" = "Screen up, top edge at your forehead spot";
-"rakaat_guide_sujood_detail" = "Two sujood count as one rakaat";
+"rakaat_guide_place_detail" = "Screen up, top edge just below where your forehead goes. Don’t put your forehead on the phone.";
+"rakaat_guide_sujood_detail" = "In sujood the sensor sees your face above it. Two sujood count as one rakaat.";
+"rakaat_guide_test_title" = "Try it now";
+"rakaat_guide_test_detail" = "Put your phone down between your hands and make one sujood. The screen goes dark while the sensor sees you.";
+"rakaat_guide_test_waiting" = "Waiting for a sujood";
+"rakaat_guide_test_seen_format" = "Sujood seen: %d";
+"rakaat_guide_test_too_short" = "Too quick. Stay down a moment longer.";
+"rakaat_guide_test_tip" = "Not seen? Move the phone a little closer to where your forehead goes, but not under it.";
 "rakaat_tashahhud_info_body" = "The sitting in prayer where you recite at-tahiyyat. In prayers of three or four rakaat you sit for it after the second rakaat and again at the end; in Fajr, only at the end. The counter shows \"Sit for tashahhud\" when it's time, and your Apple Watch taps twice.";
 "rakaat_guide_watch_title" = "Follow it on your wrist";
 "rakaat_guide_watch_detail" = "Your Apple Watch shows the count, taps after each rakaat and taps twice for tashahhud";
