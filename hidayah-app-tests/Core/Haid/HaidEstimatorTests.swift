@@ -308,4 +308,106 @@ final class HaidEstimatorTests: XCTestCase {
         // Assert
         XCTAssertEqual(end, utcStartOfDay(utcDate(2026, 12, 10)))
     }
+
+    // MARK: - Days late
+
+    func test_estimate_should_countDaysLate_when_windowHasPassed() {
+        // Arrange
+        let today = utcDate(2027, 1, 5)
+
+        // Act
+        let state = sut.estimate(periods: regularPeriods, rules: shafii, today: today)
+
+        // Assert
+        guard case .available(let estimate) = state else {
+            return XCTFail("Expected an estimate, got \(state)")
+        }
+        XCTAssertEqual(estimate.daysLate, 3)
+    }
+
+    func test_estimate_should_notBeLate_onLastDayOfWindow() {
+        // Arrange
+        let today = utcDate(2027, 1, 2)
+
+        // Act
+        let state = sut.estimate(periods: regularPeriods, rules: shafii, today: today)
+
+        // Assert
+        guard case .available(let estimate) = state else {
+            return XCTFail("Expected an estimate, got \(state)")
+        }
+        XCTAssertEqual(estimate.daysLate, 0)
+    }
+
+    // MARK: - Cycle stats
+
+    func test_cycleStats_should_averageAndRangeCycles() {
+        // Act
+        let stats = sut.cycleStats(periods: regularPeriods)
+
+        // Assert
+        XCTAssertEqual(
+            stats,
+            HaidCycleStats(cycleLength: 29, periodLength: 7, shortestCycle: 28, longestCycle: 29, cyclesUsed: 3)
+        )
+        XCTAssertEqual(stats?.isIrregular, false)
+    }
+
+    func test_cycleStats_should_beNil_when_noFullCycleLogged() {
+        // Arrange
+        let one = [makeHaidPeriod(start: utcDate(2026, 12, 2), days: 7)]
+
+        // Act
+        let stats = sut.cycleStats(periods: one)
+
+        // Assert
+        XCTAssertNil(stats)
+    }
+
+    func test_cycleStats_should_countOngoingHaidAsACycleStart() {
+        // Arrange
+        let periods = [
+            makeHaidPeriod(start: utcDate(2026, 11, 4), days: 6),
+            ongoing(from: utcDate(2026, 12, 4))
+        ]
+
+        // Act
+        let stats = sut.cycleStats(periods: periods)
+
+        // Assert
+        XCTAssertEqual(stats?.cycleLength, 30)
+        XCTAssertEqual(stats?.periodLength, 6)
+        XCTAssertEqual(stats?.cyclesUsed, 1)
+    }
+
+    func test_cycleStats_should_startAfresh_after_nifas() {
+        // Arrange
+        let periods = regularPeriods + [
+            makeHaidPeriod(.nifas, start: utcDate(2027, 1, 10), days: 40),
+            makeHaidPeriod(start: utcDate(2027, 4, 1), days: 6)
+        ]
+
+        // Act
+        let stats = sut.cycleStats(periods: periods)
+
+        // Assert
+        XCTAssertNil(stats)
+    }
+
+    func test_cycleStats_should_beIrregular_when_cyclesVaryByMoreThanAWeek() {
+        // Arrange
+        let periods = [
+            makeHaidPeriod(start: utcDate(2026, 8, 1), days: 6),
+            makeHaidPeriod(start: utcDate(2026, 8, 25), days: 6),
+            makeHaidPeriod(start: utcDate(2026, 9, 29), days: 6)
+        ]
+
+        // Act
+        let stats = sut.cycleStats(periods: periods)
+
+        // Assert
+        XCTAssertEqual(stats?.shortestCycle, 24)
+        XCTAssertEqual(stats?.longestCycle, 35)
+        XCTAssertEqual(stats?.isIrregular, true)
+    }
 }

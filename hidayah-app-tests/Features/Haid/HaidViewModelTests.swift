@@ -355,6 +355,64 @@ final class HaidViewModelTests: XCTestCase {
         XCTAssertEqual(card?.mayFallInRamadan, true)
     }
 
+    func test_estimateCard_should_showDaysLate_when_windowHasPassed() {
+        // Arrange
+        manager.add(makeHaidPeriod(start: utcDate(2026, 10, 7), days: 7))
+        manager.add(makeHaidPeriod(start: utcDate(2026, 11, 4), days: 7))
+        // Window is 30 Nov – 4 Dec; today is 5 Dec.
+
+        // Act
+        let card = sut.estimateCard
+
+        // Assert
+        XCTAssertEqual(card?.isLate, true)
+        XCTAssertEqual(card?.countdown, NSLocalizedString("haid_estimate_late_one", comment: ""))
+        XCTAssertNil(card?.detail)
+    }
+
+    // MARK: - Stats
+
+    func test_statsCard_should_beHidden_when_noFullCycleLogged() {
+        // Arrange
+        manager.add(makeHaidPeriod(start: utcDate(2026, 11, 4), days: 7))
+
+        // Act
+        let card = sut.statsCard
+
+        // Assert
+        XCTAssertNil(card)
+    }
+
+    func test_statsCard_should_showOnlyAverages_when_oneCycleLogged() {
+        // Arrange
+        manager.add(makeHaidPeriod(start: utcDate(2026, 11, 4), days: 7))
+        manager.add(makeHaidPeriod(start: utcDate(2026, 12, 2), days: 3))
+
+        // Act
+        let card = sut.statsCard
+
+        // Assert
+        XCTAssertEqual(card?.tiles.map(\.value), [HaidViewModel.daysText(28), HaidViewModel.daysText(5)])
+    }
+
+    func test_statsCard_should_showRangeAndRegularity_when_twoOrMoreCyclesLogged() {
+        // Arrange
+        manager.add(makeHaidPeriod(start: utcDate(2026, 10, 6), days: 7))
+        manager.add(makeHaidPeriod(start: utcDate(2026, 11, 4), days: 7))
+        manager.add(makeHaidPeriod(start: utcDate(2026, 12, 2), days: 3))
+
+        // Act
+        let card = sut.statsCard
+
+        // Assert
+        XCTAssertEqual(card?.tiles.count, 4)
+        XCTAssertEqual(
+            card?.tiles[2].value,
+            String(format: NSLocalizedString("haid_stats_range_value", comment: ""), 28, 29)
+        )
+        XCTAssertEqual(card?.tiles[3].value, NSLocalizedString("haid_stats_regular", comment: ""))
+    }
+
     // MARK: - History
 
     func test_history_should_listNewestFirst() {

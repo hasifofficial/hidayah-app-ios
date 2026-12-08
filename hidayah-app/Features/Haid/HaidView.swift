@@ -54,6 +54,10 @@ struct HaidView: View {
                     HaidEstimateCardView(card: card)
                 }
 
+                if let stats = viewModel.statsCard {
+                    HaidStatsCardView(card: stats)
+                }
+
                 calendarButton
 
                 historySection

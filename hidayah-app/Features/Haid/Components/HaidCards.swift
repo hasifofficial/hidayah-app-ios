@@ -303,15 +303,30 @@ struct HaidEstimateCardView: View {
             }
 
             if let countdown = card.countdown {
-                Text(countdown)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(HaidPalette.roseText)
+                if card.isLate {
+                    Label(countdown, systemImage: "clock.badge.exclamationmark")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.orange)
+                } else {
+                    Text(countdown)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(HaidPalette.roseText)
+                }
             }
 
-            Text(card.detail)
-                .font(.system(size: 12))
-                .foregroundColor(HaidPalette.rose)
-                .fixedSize(horizontal: false, vertical: true)
+            if let detail = card.detail {
+                Text(detail)
+                    .font(.system(size: 12))
+                    .foregroundColor(HaidPalette.rose)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if card.isLate {
+                Text(NSLocalizedString("haid_estimate_late_note", comment: ""))
+                    .font(.system(size: 12))
+                    .foregroundColor(.title)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             if card.mayFallInRamadan {
                 Label(NSLocalizedString("haid_estimate_ramadan", comment: ""), systemImage: "moon.stars")
@@ -328,6 +343,52 @@ struct HaidEstimateCardView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Her cycle in numbers: average lengths, range and regularity.
+struct HaidStatsCardView: View {
+    let card: HaidViewModel.StatsCard
+
+    private let columns = [
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10)
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(NSLocalizedString("haid_stats_title", comment: ""))
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(HaidPalette.rose)
+
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
+                ForEach(card.tiles) { tile in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tile.value)
+                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .foregroundColor(HaidPalette.roseText)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        Text(tile.label)
+                            .font(.system(size: 12))
+                            .foregroundColor(.textGray)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(HaidPalette.rose.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .accessibilityElement(children: .combine)
+                }
+            }
+
+            Text(card.footnote)
+                .font(.system(size: 11))
+                .foregroundColor(.textGray)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.backgroundGray, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 

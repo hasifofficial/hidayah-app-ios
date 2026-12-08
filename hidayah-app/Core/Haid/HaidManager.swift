@@ -127,6 +127,11 @@ final class HaidManager {
         )
     }
 
+    /// Her cycle in numbers, or nil until a full cycle is logged.
+    var cycleStats: HaidCycleStats? {
+        HaidEstimator(calendar: calendar).cycleStats(periods: periods)
+    }
+
     var estimate: HaidEstimateState {
         HaidEstimator(calendar: calendar).estimate(
             periods: periods,
