@@ -39,6 +39,11 @@ final class CoreLocationQiblaSensor: NSObject, QiblaSensing {
     var onEvent: ((QiblaSensorEvent) -> Void)?
 
     private let manager: CLLocationManager
+    /// Whether a screen has asked for updates. Core Location reports the
+    /// authorization status as soon as the delegate is set, which happens
+    /// at app launch; without this the sensor would start then, and its
+    /// first fix would be lost before anyone listens.
+    private var wantsUpdates = false
 
     init(manager: CLLocationManager = CLLocationManager()) {
         self.manager = manager
@@ -64,7 +69,13 @@ final class CoreLocationQiblaSensor: NSObject, QiblaSensing {
     }
 
     func start() {
+        wantsUpdates = true
         guard authorization == .authorized else { return }
+        // Core Location may not send a fresh fix for a while if the device
+        // is still, so hand over the last known one straight away.
+        if let coordinate = manager.location?.coordinate {
+            send(.location(latitude: coordinate.latitude, longitude: coordinate.longitude))
+        }
         manager.startUpdatingLocation()
         if isHeadingAvailable {
             manager.startUpdatingHeading()
@@ -72,6 +83,7 @@ final class CoreLocationQiblaSensor: NSObject, QiblaSensing {
     }
 
     func stop() {
+        wantsUpdates = false
         manager.stopUpdatingLocation()
         manager.stopUpdatingHeading()
     }
@@ -101,7 +113,7 @@ extension CoreLocationQiblaSensor: CLLocationManagerDelegate {
         MainActor.assumeIsolated {
             let authorization = Self.map(status)
             send(.authorization(authorization))
-            if authorization == .authorized {
+            if authorization == .authorized && wantsUpdates {
                 start()
             }
         }
