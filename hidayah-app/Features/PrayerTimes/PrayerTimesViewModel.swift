@@ -55,6 +55,10 @@ final class PrayerTimesViewModel {
         switch day.source ?? .aladhan {
         case .eSolat:
             name = NSLocalizedString("prayer_source_esolat", comment: "")
+        case .muis:
+            name = NSLocalizedString("prayer_source_muis", comment: "")
+        case .kemenag:
+            name = NSLocalizedString("prayer_source_kemenag", comment: "")
         case .aladhan:
             name = NSLocalizedString("prayer_source_aladhan", comment: "")
         }

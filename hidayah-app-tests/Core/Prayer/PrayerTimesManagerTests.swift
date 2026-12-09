@@ -213,6 +213,69 @@ final class PrayerTimesManagerTests: XCTestCase {
         XCTAssertEqual(harness.manager.schedule?.locationName, "London")
     }
 
+    // MARK: - MUIS and Kemenag
+
+    func test_usePlace_should_showMUISsTimes_when_inSingapore() async {
+        // Arrange
+        harness.hosted.isOnline = true
+        let sut = harness.manager
+
+        // Act
+        await sut.usePlace(PrayerFixtures.singapore)
+
+        // Assert
+        XCTAssertEqual(harness.hosted.requests.first?.timetable, .singapore)
+        XCTAssertEqual(sut.source, .muis)
+        XCTAssertNil(sut.kemenagCity)
+        XCTAssertEqual(sut.schedule?.locationName, "Singapore")
+        XCTAssertEqual(sut.schedule?.day("2026-12-02")?.maghrib, PrayerFixtures.date(2, 19, 10))
+    }
+
+    func test_usePlace_should_showTheNearestKemenagCitysTimes_when_inIndonesia() async {
+        // Arrange
+        harness.hosted.isOnline = true
+        let sut = harness.manager
+
+        // Act
+        await sut.usePlace(PrayerFixtures.jakarta)
+
+        // Assert
+        XCTAssertEqual(sut.kemenagCity?.id, "dki-jakarta/kota-jakarta")
+        XCTAssertEqual(harness.hosted.requests.first?.timetable, .indonesia(city: "dki-jakarta/kota-jakarta"))
+        XCTAssertEqual(sut.source, .kemenag)
+        XCTAssertEqual(sut.schedule?.locationName, "Kota Jakarta")
+        // Notifications keep the short name.
+        XCTAssertEqual(sut.schedule?.placeName, "Jakarta")
+    }
+
+    func test_update_should_downloadTheChosenKemenagCity() async {
+        // Arrange
+        harness.hosted.isOnline = true
+        let sut = harness.manager
+        await sut.usePlace(PrayerFixtures.jakarta)
+
+        // Act
+        sut.update { $0.kemenagCity = "jawa-barat/kota-bandung" }
+        await waitUntil { sut.schedule?.locationName == "Kota Bandung" }
+
+        // Assert
+        XCTAssertEqual(harness.hosted.requests.last?.timetable, .indonesia(city: "jawa-barat/kota-bandung"))
+        XCTAssertEqual(sut.kemenagCity?.id, "jawa-barat/kota-bandung")
+    }
+
+    func test_usePlace_should_goBackToTheAutomaticKemenagCity() async {
+        // Arrange
+        let sut = harness.manager
+        sut.update { $0.kemenagCity = "jawa-barat/kota-bandung" }
+
+        // Act
+        await sut.usePlace(PrayerFixtures.jakarta)
+
+        // Assert
+        XCTAssertNil(sut.settings.kemenagCity)
+        XCTAssertEqual(sut.kemenagCity?.id, "dki-jakarta/kota-jakarta")
+    }
+
     func test_update_should_useAladhan_when_anotherMethodIsChosen() async {
         // Arrange
         harness.eSolat.isOnline = true

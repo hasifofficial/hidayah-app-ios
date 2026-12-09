@@ -24,15 +24,22 @@ struct PrayerTimesQuery: Equatable, Sendable {
         /// JAKIM's zone for the place, for official times; nil outside
         /// Malaysia.
         var jakimZone: String? = nil
+        /// The `KemenagCity` for the place, for official times; nil outside
+        /// Indonesia.
+        var kemenagCity: String? = nil
         /// Goes up when the same choices are asked for differently, so times
         /// saved before are downloaded again.
-        var revision: Int? = 4
+        var revision: Int? = 5
+
+        /// The authority whose times these are: the one chosen, or with
+        /// Automatic, the country's.
+        var authority: PrayerAuthority? {
+            if let methodID { return PrayerAuthority(methodID: methodID) }
+            return PrayerAuthority(timeZoneID: timeZoneID)
+        }
 
         /// Whether these are JAKIM's times, chosen or automatic in Malaysia.
-        var usesJAKIM: Bool {
-            methodID == PrayerCalculationMethod.jakimID
-                || (methodID == nil && JakimZone.covers(timeZoneID: timeZoneID))
-        }
+        var usesJAKIM: Bool { authority == .jakim }
     }
 
     init(basis: Basis, from: Date, days: Int) {
@@ -59,7 +66,9 @@ struct PrayerTimesQuery: Equatable, Sendable {
             // method still has 20°, about eight minutes too early.
             items.append(URLQueryItem(name: "method", value: "99"))
             items.append(URLQueryItem(name: "methodSettings", value: "18,null,18"))
-        } else if let methodID = basis.methodID {
+        } else if let methodID = basis.methodID ?? basis.authority?.methodID {
+            // Automatic in Singapore and Indonesia asks for their authority
+            // by name, so Aladhan stands in with the same method.
             items.append(URLQueryItem(name: "method", value: "\(methodID)"))
         }
         return items

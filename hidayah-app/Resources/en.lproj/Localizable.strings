@@ -582,6 +582,8 @@
 "prayer_source_format" = "Prayer data based on %@";
 "prayer_source_esolat" = "JAKIM e-Solat";
 "prayer_source_aladhan" = "Aladhan";
+"prayer_source_muis" = "MUIS";
+"prayer_source_kemenag" = "Kemenag RI";
 "prayer_bell_accessibility" = "%@ notification";
 "prayer_setup_title" = "Find Your Prayer Times";
 "prayer_setup_message" = "Use your location or choose a city to see prayer times and get a notification for each prayer.";

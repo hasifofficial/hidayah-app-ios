@@ -120,6 +120,19 @@ final class PrayerTimesViewModelTests: XCTestCase {
         XCTAssertEqual(sut.sourceText, "Prayer data based on JAKIM e-Solat")
     }
 
+    func test_sourceText_should_nameMUIS_when_officialInSingapore() async {
+        // Arrange
+        harness.hosted.isOnline = true
+        harness.manager.update { $0.hasCompletedSetup = true }
+        await harness.manager.usePlace(PrayerFixtures.singapore)
+
+        // Act
+        let sut = makeSUT()
+
+        // Assert
+        XCTAssertEqual(sut.sourceText, "Prayer data based on MUIS")
+    }
+
     func test_sourceText_should_followTheShownDay() async {
         // Arrange: e-Solat has no 2027 yet, so Aladhan's days fill in.
         harness.eSolat.isOnline = true

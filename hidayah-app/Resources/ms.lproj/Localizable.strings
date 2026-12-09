@@ -582,6 +582,8 @@
 "prayer_source_format" = "Data waktu solat berdasarkan %@";
 "prayer_source_esolat" = "JAKIM e-Solat";
 "prayer_source_aladhan" = "Aladhan";
+"prayer_source_muis" = "MUIS";
+"prayer_source_kemenag" = "Kemenag RI";
 "prayer_bell_accessibility" = "Pemberitahuan %@";
 "prayer_setup_title" = "Cari Waktu Solat Anda";
 "prayer_setup_message" = "Gunakan lokasi anda atau pilih bandar untuk melihat waktu solat dan menerima pemberitahuan bagi setiap solat.";

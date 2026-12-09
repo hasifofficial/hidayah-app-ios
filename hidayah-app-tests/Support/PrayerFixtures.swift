@@ -21,6 +21,19 @@ enum PrayerFixtures {
         longitude: -0.1278,
         timeZoneID: "Europe/London"
     )
+    /// Same clock as Kuala Lumpur, so `date` reads its times too.
+    static let singapore = PrayerPlace(
+        name: "Singapore",
+        latitude: 1.3521,
+        longitude: 103.8198,
+        timeZoneID: "Asia/Singapore"
+    )
+    static let jakarta = PrayerPlace(
+        name: "Jakarta",
+        latitude: -6.2,
+        longitude: 106.82,
+        timeZoneID: "Asia/Jakarta"
+    )
 
     static func date(_ day: Int, _ hour: Int, _ minute: Int = 0, month: Int = 12) -> Date {
         PrayerSchedule.calendar(in: timeZone).date(
@@ -116,6 +129,46 @@ final class FakeESolatService: ESolatServiceable, @unchecked Sendable {
     }
 }
 
+/// The app's server with canned times for the years in `years`; fails
+/// unless online, and answers like a 404 for any other year.
+final class FakeHostedTimetableService: HostedTimetableServiceable, @unchecked Sendable {
+    var isOnline = false
+    var years: Set<Int> = [2026]
+    private(set) var requests: [(timetable: HostedTimetable, year: Int)] = []
+
+    func getTimetable(_ timetable: HostedTimetable, year: Int) async throws -> HostedTimetableResponse {
+        requests.append((timetable, year))
+        guard isOnline, years.contains(year) else { throw RequestError.unexpectedStatusCode }
+        let timeZone: String
+        switch timetable {
+        case .singapore: timeZone = "Asia/Singapore"
+        case .indonesia: timeZone = "Asia/Jakarta"
+        }
+        return Self.response(year: year, timeZone: timeZone)
+    }
+
+    /// Every day of January and December, the same times each day.
+    static func response(year: Int = 2026, timeZone: String = "Asia/Singapore") -> HostedTimetableResponse {
+        HostedTimetableResponse(
+            format: 1,
+            year: year,
+            place: .init(timeZone: timeZone),
+            days: [1, 12].flatMap { month in (1...31).map { (month, $0) } }.map { month, day in
+                .init(
+                    date: String(format: "%04d-%02d-%02d", year, month, day),
+                    fajr: "05:44",
+                    sunrise: "07:08",
+                    dhuha: timeZone == "Asia/Jakarta" ? "06:07" : nil,
+                    dhuhr: "13:10",
+                    asr: "16:34",
+                    maghrib: "19:10",
+                    isha: "20:25"
+                )
+            }
+        )
+    }
+}
+
 @MainActor
 final class FakePrayerLocator: PrayerLocating {
     var place: Result<PrayerPlace, Error> = .success(PrayerFixtures.place)
@@ -137,6 +190,7 @@ final class FakePrayerLocator: PrayerLocating {
 final class PrayerHarness {
     let service = FakePrayerTimesService()
     let eSolat = FakeESolatService()
+    let hosted = FakeHostedTimetableService()
     let locator = FakePrayerLocator()
     let center = FakeNotificationCenter()
     let clock = TestClock(PrayerFixtures.date(2, 10))
@@ -152,6 +206,7 @@ final class PrayerHarness {
         let manager = PrayerTimesManager(
             service: service,
             eSolat: eSolat,
+            hosted: hosted,
             locator: locator,
             scheduler: scheduler,
             store: Storage.userDefaults,
