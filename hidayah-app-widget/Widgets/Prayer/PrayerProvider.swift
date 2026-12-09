@@ -12,7 +12,11 @@ struct PrayerEntry: TimelineEntry {
     /// is off.
     let schedule: PrayerSchedule?
 
+    /// The next of the five prayers, for the Home Screen widgets.
     var next: PrayerMoment? { schedule?.next(after: date) }
+    /// The next time to count down to on the Lock Screen: like the Watch,
+    /// Israk and Dhuha too unless they're hidden in the app.
+    var nextCountdown: PrayerMoment? { schedule?.nextCountdown(after: date) }
     var day: PrayerDay? { schedule?.day(at: date) }
 }
 

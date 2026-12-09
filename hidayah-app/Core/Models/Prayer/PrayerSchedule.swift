@@ -145,6 +145,18 @@ struct PrayerSchedule: Codable, Equatable, Sendable {
         moments.first { $0.date > date && $0.prayer.isObligatory }
     }
 
+    /// Whether the countdowns on the Watch and the Lock Screen count down to
+    /// `prayer`: the five prayers always, Israk and Dhuha when the app shows
+    /// them, sunrise never.
+    func countsDown(to prayer: Prayer) -> Bool {
+        prayer.isObligatory || (prayer.isSunnah && hidden?.contains(prayer) != true)
+    }
+
+    /// The next time a countdown counts down to after `date`.
+    func nextCountdown(after date: Date) -> PrayerMoment? {
+        moments.first { $0.date > date && countsDown(to: $0.prayer) }
+    }
+
     /// The schedule cut down to `count` days starting the day before `date`,
     /// so the time before Fajr still knows last night's Isha.
     func window(from date: Date, days count: Int) -> PrayerSchedule {
