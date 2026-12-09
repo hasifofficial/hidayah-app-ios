@@ -158,4 +158,20 @@ final class PrayerScheduleTests: XCTestCase {
         XCTAssertNotNil(sample.day(at: now))
         XCTAssertNotNil(sample.next(after: now))
     }
+
+    func test_website_should_pointAtEachAuthority() {
+        // Arrange
+        let sources: [PrayerTimesSource] = [.aladhan, .eSolat, .muis, .kemenag]
+
+        // Act
+        let hosts = sources.map { $0.website.host }
+
+        // Assert
+        XCTAssertEqual(hosts, [
+            "aladhan.com",
+            "www.e-solat.gov.my",
+            "www.muis.gov.sg",
+            "bimasislam.kemenag.go.id",
+        ])
+    }
 }

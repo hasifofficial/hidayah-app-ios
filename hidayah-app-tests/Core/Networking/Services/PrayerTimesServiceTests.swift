@@ -105,6 +105,42 @@ final class PrayerTimesServiceTests: XCTestCase {
         XCTAssertEqual(method, "3")
     }
 
+    func test_queryItems_should_askForTheCountrysAuthority_when_automaticInSingaporeOrIndonesia() {
+        // Arrange
+        let singapore = makeQuery(methodID: nil, timeZoneID: "Asia/Singapore")
+        let indonesia = makeQuery(methodID: nil, timeZoneID: "Asia/Makassar")
+
+        // Act
+        let methods = [singapore, indonesia].map { query in
+            query.queryItems.first { $0.name == "method" }?.value
+        }
+
+        // Assert
+        XCTAssertEqual(methods, ["11", "20"])
+    }
+
+    func test_authority_should_followTheCountry_when_automatic() {
+        // Arrange
+        let zones = ["Asia/Kuching", "Asia/Singapore", "Asia/Jayapura", "Europe/London"]
+
+        // Act
+        let authorities = zones.map { makeQuery(methodID: nil, timeZoneID: $0).basis.authority }
+
+        // Assert
+        XCTAssertEqual(authorities, [.jakim, .muis, .kemenag, nil])
+    }
+
+    func test_authority_should_followTheChosenMethod_anywhere() {
+        // Arrange
+        let methods = [17, 11, 20, 3]
+
+        // Act
+        let authorities = methods.map { makeQuery(methodID: $0, timeZoneID: "Asia/Singapore").basis.authority }
+
+        // Assert
+        XCTAssertEqual(authorities, [.jakim, .muis, .kemenag, nil])
+    }
+
     func test_getCalendar_should_throw_when_serverFails() async {
         // Arrange
         StubURLProtocol.respond(status: 503, json: "{}")

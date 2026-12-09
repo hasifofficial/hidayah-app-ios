@@ -23,7 +23,10 @@ final class PrayerTimesManager {
             : PrayerTimesService(apiClientService: APIClientService()),
         eSolat: AppEnvironment.isRunningUnitTests
             ? OfflineESolatService()
-            : ESolatService(apiClientService: APIClientService())
+            : ESolatService(apiClientService: APIClientService()),
+        hosted: AppEnvironment.isRunningUnitTests
+            ? OfflineHostedTimetableService()
+            : HostedTimetableService(apiClientService: APIClientService())
     )
 
     enum Problem: Equatable {
@@ -67,6 +70,7 @@ final class PrayerTimesManager {
     init(
         service: PrayerTimesServiceable,
         eSolat: ESolatServiceable = OfflineESolatService(),
+        hosted: HostedTimetableServiceable = OfflineHostedTimetableService(),
         locator: PrayerLocating? = nil,
         scheduler: PrayerNotificationScheduler = .shared,
         store: UserDefaults? = Storage.userDefaults,
@@ -75,7 +79,7 @@ final class PrayerTimesManager {
         },
         now: @escaping () -> Date = Date.init
     ) {
-        loader = PrayerTimetableLoader(aladhan: service, eSolat: eSolat)
+        loader = PrayerTimetableLoader(aladhan: service, eSolat: eSolat, hosted: hosted)
         self.locator = locator ?? CoreLocationPrayerLocator()
         self.scheduler = scheduler
         self.store = store
@@ -101,6 +105,13 @@ final class PrayerTimesManager {
     var jakimZone: JakimZone? {
         guard let basis, basis.usesJAKIM else { return nil }
         return basis.jakimZone.flatMap(JakimZone.zone)
+    }
+
+    /// The Kemenag city the settings lead to; nil when Kemenag's times
+    /// don't apply.
+    var kemenagCity: KemenagCity? {
+        guard let basis, basis.authority == .kemenag else { return nil }
+        return basis.kemenagCity.flatMap(KemenagCity.city)
     }
 
     /// The latest of the five prayers to have begun at `date`; nil while the
@@ -151,6 +162,7 @@ final class PrayerTimesManager {
                 $0.placeMode = .automatic
                 $0.place = place
                 $0.jakimZone = nil
+                $0.kemenagCity = nil
             }
             await refresh(locating: false)
         } catch {
@@ -164,6 +176,7 @@ final class PrayerTimesManager {
             $0.placeMode = .manual
             $0.place = place
             $0.jakimZone = nil
+            $0.kemenagCity = nil
         }
         await refresh(locating: false)
     }
@@ -285,7 +298,8 @@ final class PrayerTimesManager {
             methodID: settings.methodID,
             asrMethod: settings.asrMethod,
             highLatitudeRule: settings.highLatitudeRule,
-            jakimZone: zoneID(for: place)
+            jakimZone: zoneID(for: place),
+            kemenagCity: cityID(for: place)
         )
     }
 
@@ -293,6 +307,12 @@ final class PrayerTimesManager {
         guard JakimZone.covers(timeZoneID: place.timeZoneID) else { return nil }
         return settings.jakimZone
             ?? JakimZone.nearest(latitude: place.latitude, longitude: place.longitude)?.id
+    }
+
+    private func cityID(for place: PrayerPlace) -> String? {
+        guard KemenagCity.covers(timeZoneID: place.timeZoneID) else { return nil }
+        return settings.kemenagCity.flatMap(KemenagCity.city)?.id
+            ?? KemenagCity.nearest(latitude: place.latitude, longitude: place.longitude)?.id
     }
 
     private static func problem(for error: Error) -> Problem {
@@ -352,14 +372,23 @@ struct PrayerTimetable: Codable, Equatable, Sendable {
     func schedule(for settings: PrayerSettings) -> PrayerSchedule {
         let minutes = settings.adjustmentsByPrayer
         let hidden = Prayer.optional.filter(settings.isHidden)
-        let zone = source == .eSolat ? basis.jakimZone.flatMap(JakimZone.zone) : nil
         return PrayerSchedule(
             placeName: placeName,
             timeZoneID: basis.timeZoneID,
             days: days.map { $0.adjusted(by: minutes) },
             hidden: hidden.isEmpty ? nil : hidden,
-            zoneName: zone?.name
+            zoneName: zoneName
         )
+    }
+
+    /// The official area the times are for, when it isn't just the place:
+    /// the JAKIM zone's districts or the Kemenag city.
+    private var zoneName: String? {
+        switch source {
+        case .eSolat: return basis.jakimZone.flatMap(JakimZone.zone)?.name
+        case .kemenag: return basis.kemenagCity.flatMap(KemenagCity.city)?.name
+        case .muis, .aladhan, nil: return nil
+        }
     }
 
     /// Whether these times answer `basis` for long enough to skip a

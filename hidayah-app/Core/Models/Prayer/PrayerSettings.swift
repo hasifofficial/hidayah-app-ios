@@ -78,6 +78,8 @@ struct PrayerSettings: Codable, Equatable, Sendable {
     var methodID: Int?
     /// The JAKIM zone the user chose; nil finds it from the place.
     var jakimZone: String?
+    /// The Kemenag city the user chose; nil finds it from the place.
+    var kemenagCity: String?
     var asrMethod: AsrMethod = .standard
     var highLatitudeRule: HighLatitudeRule = .angleBased
     /// Minutes added to a time, by `Prayer` raw value. Zeroes are left out.
@@ -165,7 +167,7 @@ struct PrayerSettings: Codable, Equatable, Sendable {
 
 extension PrayerSettings {
     private enum CodingKeys: String, CodingKey {
-        case placeMode, place, methodID, jakimZone, asrMethod, highLatitudeRule, adjustments
+        case placeMode, place, methodID, jakimZone, kemenagCity, asrMethod, highLatitudeRule, adjustments
         case hiddenTimes, notificationsEnabled, mutedPrayers, notifyingSunnah, reminderMinutes, azanSound, messageTone
         case hasCompletedSetup
     }
@@ -183,6 +185,7 @@ extension PrayerSettings {
         place = value(.place)
         methodID = value(.methodID)
         jakimZone = value(.jakimZone)
+        kemenagCity = value(.kemenagCity)
         asrMethod = value(.asrMethod) ?? .standard
         highLatitudeRule = value(.highLatitudeRule) ?? .angleBased
         adjustments = value(.adjustments) ?? [:]

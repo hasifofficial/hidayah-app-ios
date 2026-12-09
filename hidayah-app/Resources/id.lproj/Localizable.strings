@@ -582,6 +582,8 @@
 "prayer_source_format" = "Data jadwal salat berdasarkan %@";
 "prayer_source_esolat" = "JAKIM e-Solat";
 "prayer_source_aladhan" = "Aladhan";
+"prayer_source_muis" = "MUIS";
+"prayer_source_kemenag" = "Kemenag RI";
 "prayer_bell_accessibility" = "Notifikasi %@";
 "prayer_setup_title" = "Temukan Jadwal Salat Anda";
 "prayer_setup_message" = "Gunakan lokasi Anda atau pilih kota untuk melihat jadwal salat dan menerima notifikasi untuk setiap salat.";
@@ -643,8 +645,11 @@
 "prayer_setting_calculation_section" = "Perhitungan";
 "prayer_setting_method_title" = "Metode";
 "prayer_setting_zone_title" = "Zona JAKIM";
+"prayer_setting_city_title" = "Kota/Kabupaten Kemenag";
 "prayer_zone_automatic_format" = "Otomatis (%@)";
 "prayer_zone_automatic_choice" = "Otomatis (zona terdekat)";
+"prayer_city_automatic_choice" = "Otomatis (kota terdekat)";
+"prayer_city_search" = "Cari kota atau kabupaten";
 "prayer_setting_asr_title" = "Waktu Asar";
 "prayer_setting_highLatitude_title" = "Aturan Lintang Tinggi";
 "prayer_setting_adjust_title" = "Sesuaikan Waktu";

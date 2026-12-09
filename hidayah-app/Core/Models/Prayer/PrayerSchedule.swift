@@ -10,6 +10,21 @@ enum PrayerTimesSource: String, Codable, Sendable {
     case aladhan
     /// JAKIM's official times.
     case eSolat
+    /// MUIS's official times for Singapore, from the app's own server.
+    case muis
+    /// Kemenag's official times for an Indonesian city, from the app's own
+    /// server.
+    case kemenag
+
+    /// The authority's page for its prayer times.
+    var website: URL {
+        switch self {
+        case .aladhan: URL(string: "https://aladhan.com")!
+        case .eSolat: URL(string: "https://www.e-solat.gov.my")!
+        case .muis: URL(string: "https://www.muis.gov.sg/resources/islamic-calendar/")!
+        case .kemenag: URL(string: "https://bimasislam.kemenag.go.id/jadwal-sholat")!
+        }
+    }
 }
 
 /// One day's times at one place.
@@ -22,12 +37,12 @@ struct PrayerDay: Codable, Equatable, Sendable {
     var asr: Date
     var maghrib: Date
     var isha: Date
-    /// Set once adjusted, or when the source gives them (e-Solat has Dhuha);
-    /// otherwise they follow from sunrise.
+    /// Set once adjusted, or when the source gives them (e-Solat and Kemenag
+    /// have Dhuha); otherwise they follow from sunrise.
     var israk: Date? = nil
     var dhuha: Date? = nil
-    /// Nil is Aladhan. Kept per day, since Aladhan fills days e-Solat is
-    /// missing.
+    /// Nil is Aladhan. Kept per day, since Aladhan fills days an official
+    /// source is missing.
     var source: PrayerTimesSource? = nil
 
     /// Minutes after sunrise, for a source without them. They follow the
@@ -96,7 +111,7 @@ struct PrayerSchedule: Codable, Equatable, Sendable {
     /// Times the user hides. They still count when finding the time of day.
     var hidden: [Prayer]? = nil
     /// The districts in the JAKIM zone, when the times are JAKIM's:
-    /// "Gombak, Petaling, Sepang".
+    /// "Gombak, Petaling, Sepang"; or the Kemenag city: "Kota Bandung".
     var zoneName: String? = nil
 
     /// Where the times are for: the zone when they are for all of it, else

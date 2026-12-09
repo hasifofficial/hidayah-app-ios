@@ -582,6 +582,8 @@
 "prayer_source_format" = "Prayer data based on %@";
 "prayer_source_esolat" = "JAKIM e-Solat";
 "prayer_source_aladhan" = "Aladhan";
+"prayer_source_muis" = "MUIS";
+"prayer_source_kemenag" = "Kemenag RI";
 "prayer_bell_accessibility" = "%@ notification";
 "prayer_setup_title" = "Find Your Prayer Times";
 "prayer_setup_message" = "Use your location or choose a city to see prayer times and get a notification for each prayer.";
@@ -643,8 +645,11 @@
 "prayer_setting_calculation_section" = "Calculation";
 "prayer_setting_method_title" = "Method";
 "prayer_setting_zone_title" = "JAKIM Zone";
+"prayer_setting_city_title" = "Kemenag City";
 "prayer_zone_automatic_format" = "Automatic (%@)";
 "prayer_zone_automatic_choice" = "Automatic (nearest zone)";
+"prayer_city_automatic_choice" = "Automatic (nearest city)";
+"prayer_city_search" = "Search city or regency";
 "prayer_setting_asr_title" = "Asr Time";
 "prayer_setting_highLatitude_title" = "High Latitude Rule";
 "prayer_setting_adjust_title" = "Adjust Times";

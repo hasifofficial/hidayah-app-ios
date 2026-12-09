@@ -69,6 +69,16 @@ struct PrayerSettingsView: View {
                 }
             }
 
+            if let city = viewModel.cityValue {
+                SettingsActionRow(
+                    icon: "map",
+                    title: NSLocalizedString("prayer_setting_city_title", comment: ""),
+                    value: city
+                ) {
+                    activeSelection = .city
+                }
+            }
+
             SettingsActionRow(
                 icon: "sun.max",
                 title: NSLocalizedString("prayer_setting_asr_title", comment: ""),
@@ -117,6 +127,7 @@ struct PrayerSelectionSheet: View {
             title: selection.title,
             items: viewModel.items(for: selection),
             selectedValue: viewModel.selectedValue(for: selection),
+            searchPrompt: selection.searchPrompt,
             onSelect: { viewModel.select($0, for: selection) }
         )
     }

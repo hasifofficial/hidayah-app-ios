@@ -120,6 +120,68 @@ final class PrayerTimesViewModelTests: XCTestCase {
         XCTAssertEqual(sut.sourceText, "Prayer data based on JAKIM e-Solat")
     }
 
+    func test_sourceText_should_nameMUIS_when_officialInSingapore() async {
+        // Arrange
+        harness.hosted.isOnline = true
+        harness.manager.update { $0.hasCompletedSetup = true }
+        await harness.manager.usePlace(PrayerFixtures.singapore)
+
+        // Act
+        let sut = makeSUT()
+
+        // Assert
+        XCTAssertEqual(sut.sourceText, "Prayer data based on MUIS")
+    }
+
+    func test_sourceName_should_appearInSourceText() async {
+        // Arrange
+        harness.eSolat.isOnline = true
+        _ = await harness.makeReadyManager()
+
+        // Act
+        let sut = makeSUT()
+
+        // Assert
+        XCTAssertEqual(sut.sourceName, "JAKIM e-Solat")
+        XCTAssertTrue(sut.sourceText?.hasSuffix("JAKIM e-Solat") == true)
+    }
+
+    func test_sourceURL_should_openESolat_when_official() async {
+        // Arrange
+        harness.eSolat.isOnline = true
+        _ = await harness.makeReadyManager()
+
+        // Act
+        let sut = makeSUT()
+
+        // Assert
+        XCTAssertEqual(sut.sourceURL, URL(string: "https://www.e-solat.gov.my"))
+    }
+
+    func test_sourceURL_should_openMUIS_when_officialInSingapore() async {
+        // Arrange
+        harness.hosted.isOnline = true
+        harness.manager.update { $0.hasCompletedSetup = true }
+        await harness.manager.usePlace(PrayerFixtures.singapore)
+
+        // Act
+        let sut = makeSUT()
+
+        // Assert
+        XCTAssertEqual(sut.sourceURL, URL(string: "https://www.muis.gov.sg/resources/islamic-calendar/"))
+    }
+
+    func test_sourceURL_should_beNil_when_noTimesYet() {
+        // Arrange
+        let sut = makeSUT()
+
+        // Act
+        let url = sut.sourceURL
+
+        // Assert
+        XCTAssertNil(url)
+    }
+
     func test_sourceText_should_followTheShownDay() async {
         // Arrange: e-Solat has no 2027 yet, so Aladhan's days fill in.
         harness.eSolat.isOnline = true

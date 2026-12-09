@@ -50,15 +50,30 @@ final class PrayerTimesViewModel {
 
     /// Where the shown day's times come from.
     var sourceText: String? {
+        sourceName.map { String(format: NSLocalizedString("prayer_source_format", comment: ""), $0) }
+    }
+
+    /// The name of the shown day's source, as it reads in `sourceText`.
+    var sourceName: String? {
         guard let day = shownDay else { return nil }
         let name: String
         switch day.source ?? .aladhan {
         case .eSolat:
             name = NSLocalizedString("prayer_source_esolat", comment: "")
+        case .muis:
+            name = NSLocalizedString("prayer_source_muis", comment: "")
+        case .kemenag:
+            name = NSLocalizedString("prayer_source_kemenag", comment: "")
         case .aladhan:
             name = NSLocalizedString("prayer_source_aladhan", comment: "")
         }
-        return String(format: NSLocalizedString("prayer_source_format", comment: ""), name)
+        return name
+    }
+
+    /// The website of the shown day's source.
+    var sourceURL: URL? {
+        guard let day = shownDay else { return nil }
+        return (day.source ?? .aladhan).website
     }
 
     // MARK: - Days

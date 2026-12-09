@@ -13,11 +13,13 @@ struct PrayerCalculationMethod: Equatable, Identifiable, Sendable {
     let name: String
 
     static let jakimID = 17
+    static let muisID = 11
+    static let kemenagID = 20
 
     static let all: [PrayerCalculationMethod] = [
         .init(id: jakimID, name: "Jabatan Kemajuan Islam Malaysia (JAKIM)"),
-        .init(id: 11, name: "Majlis Ugama Islam Singapura"),
-        .init(id: 20, name: "Kementerian Agama Republik Indonesia"),
+        .init(id: muisID, name: "Majlis Ugama Islam Singapura"),
+        .init(id: kemenagID, name: "Kementerian Agama Republik Indonesia"),
         .init(id: 3, name: "Muslim World League"),
         .init(id: 4, name: "Umm Al-Qura University, Makkah"),
         .init(id: 5, name: "Egyptian General Authority of Survey"),
