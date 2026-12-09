@@ -15,6 +15,7 @@ struct PrayerTimesView: View {
     let onOpenSettings: () -> Void
 
     @Environment(\.openURL) private var openURL
+    @State private var sourceURL: URL?
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -62,6 +63,15 @@ struct PrayerTimesView: View {
             PrayerSetupView(viewModel: setupViewModel)
                 .interactiveDismissDisabled()
         }
+        .sheet(isPresented: Binding(
+            get: { sourceURL != nil },
+            set: { if !$0 { sourceURL = nil } }
+        )) {
+            if let sourceURL {
+                SafariView(url: sourceURL)
+                    .ignoresSafeArea()
+            }
+        }
     }
 
     // MARK: - Times
@@ -96,12 +106,30 @@ struct PrayerTimesView: View {
         }
 
         if let source = viewModel.sourceText {
-            Text(source)
-                .font(.system(size: 12))
-                .foregroundColor(.textGray)
-                .multilineTextAlignment(.center)
-                .padding(.top, 4)
+            Button {
+                sourceURL = viewModel.sourceURL
+            } label: {
+                Text(sourceLabel(source, name: viewModel.sourceName))
+                    .font(.system(size: 12))
+                    .foregroundColor(.textGray)
+                    .multilineTextAlignment(.center)
+                    .padding(.vertical, 8)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isLink)
+            .padding(.top, -4)
         }
+    }
+
+    /// The footer with the source's name green and underlined, as a link.
+    private func sourceLabel(_ text: String, name: String?) -> AttributedString {
+        var label = AttributedString(text)
+        if let name, let range = label.range(of: name, options: .backwards) {
+            label[range].foregroundColor = .lightGreen
+            label[range].underlineStyle = .single
+        }
+        return label
     }
 
     private var dayPicker: some View {

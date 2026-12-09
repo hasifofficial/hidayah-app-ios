@@ -15,6 +15,16 @@ enum PrayerTimesSource: String, Codable, Sendable {
     /// Kemenag's official times for an Indonesian city, from the app's own
     /// server.
     case kemenag
+
+    /// The authority's page for its prayer times.
+    var website: URL {
+        switch self {
+        case .aladhan: URL(string: "https://aladhan.com")!
+        case .eSolat: URL(string: "https://www.e-solat.gov.my")!
+        case .muis: URL(string: "https://www.muis.gov.sg/resources/islamic-calendar/")!
+        case .kemenag: URL(string: "https://bimasislam.kemenag.go.id/jadwal-sholat")!
+        }
+    }
 }
 
 /// One day's times at one place.
