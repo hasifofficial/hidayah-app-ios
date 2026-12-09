@@ -101,6 +101,17 @@ Examples:
 - State that must survive tab switches (for example `MathuratViewModel`) is held in `@State` by `RootView`.
 - One view model can serve several places through `RootView`. `QadaFastingViewModel` backs the Qada screen, and Home's Qada card reads its `QadaFastingManager`, so logging a fast updates both. Settings' Rakaat focus mode toggle is bound to `RakaatViewModel.usesFocusScreen` itself, so a counter open behind the Settings sheet changes at once.
 
+### Qibla AR
+
+The AR button in the Qibla navigation bar (shown once the compass is `.ready`) opens `QiblaARView` as a full-screen cover, handing it the Qibla bearing and distance from `QiblaViewModel`. Everything lives in `Features/Qibla/AR`:
+
+- `QiblaARScene` wraps a RealityKit `ARView`. The session runs `ARWorldTrackingConfiguration` with `.gravityAndHeading`, so world `-z` is true north and the scene is placed straight from the bearing; ARKit reads the compass only when the session starts, which is why the screen has a Recalibrate button that restarts tracking. When the first horizontal plane below the camera is found, the mat is laid 0.9 m ahead along the bearing, with chevrons and a Kaaba marker beyond it; tapping the floor moves the group without turning it. Camera heading reaches SwiftUI only when the rounded degree changes, not every frame.
+- `QiblaARGeometry` holds the pure maths (bearing to direction and rotation, heading from the camera transform, alignment hysteresis shared with the compass tolerances) and is unit tested.
+- `PrayerMatTexture` draws the mat at runtime with Core Graphics: a colour image plus normal, roughness and metallic maps derived from a height pass of the same drawing, so gold thread shines and the pile stays matte. The head of the image is the mihrab end; the mat mesh is built by hand so that end faces `-z`. The mat also has thickness, a fringe mesh and a soft shadow plane.
+- In the simulator, which has no camera, the scene renders with `.nonAR` and a fixed camera so the layout can still be checked.
+
+The AR files are iPhone only and stay out of the Watch target. The camera is used only for the AR view; frames never leave the device, and `NSCameraUsageDescription` is localized in each `InfoPlist.strings`.
+
 ## Shared
 
 ```
@@ -284,7 +295,7 @@ The app ships in English (`en`, the development language), Bahasa Melayu (`ms`) 
 
 - App UI: `hidayah-app/Resources/<lang>.lproj/Localizable.strings`
 - Widget UI: `hidayah-app-widget/Resources/<lang>.lproj/Localizable.strings`
-- Watch UI: `hidayah-app-watch/Resources/<lang>.lproj/Localizable.strings`. It repeats the keys the shared view models and default category names use (`tasbih_`, `qibla_`, `default_category_`); keep their text the same as the app's, except where the Watch deliberately uses shorter wording (`tasbih_vibrate_every_format`, `rakaat_header_title`, `rakaat_tashahhud_prompt`).
+- Watch UI: `hidayah-app-watch/Resources/<lang>.lproj/Localizable.strings`. It repeats the keys the shared view models and default category names use (`tasbih_`, `qibla_`, `default_category_`; the iPhone-only `qibla_ar_` keys are not repeated); keep their text the same as the app's, except where the Watch deliberately uses shorter wording (`tasbih_vibrate_every_format`, `rakaat_header_title`, `rakaat_tashahhud_prompt`).
 - Watch widget UI: `hidayah-app-watch-widget/Resources/<lang>.lproj/Localizable.strings`
 - Permission prompts: `InfoPlist.strings` in `hidayah-app/Resources/<lang>.lproj` (from `Info.plist`) and `hidayah-app-watch/Resources/<lang>.lproj` (the Watch sets its prompt in build settings).
 - Every key added to an `en.lproj` file must also be added to the matching `ms.lproj` and `id.lproj` file, with the same format specifiers (positional `%1$d` where the order changes). Keep Malay to Malaysian usage (Subuh, Zohor, Isyak, solat, Kiblat) and Indonesian to Indonesian usage (Zuhur, Magrib, Isya, salat, Kakbah).
