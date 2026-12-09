@@ -93,10 +93,41 @@ final class PrayerSettingsViewModelTests: XCTestCase {
         XCTAssertEqual(sut.items(for: .zone).count, JakimZone.all.count + 1)
     }
 
+    func test_city_should_onlyShowInIndonesiaAndBeSelectable() async {
+        // Arrange
+        let sut = makeSUT()
+        let before = sut.cityValue
+        await harness.manager.usePlace(PrayerFixtures.jakarta)
+
+        // Act
+        let automatic = sut.cityValue
+        sut.select(item("jawa-barat/kota-bandung"), for: .city)
+
+        // Assert
+        XCTAssertNil(before)
+        XCTAssertEqual(automatic, "Automatic (Kota Jakarta)")
+        XCTAssertEqual(sut.cityValue, "Kota Bandung")
+        XCTAssertEqual(sut.items(for: .city).count, KemenagCity.all.count + 1)
+        XCTAssertNil(sut.zoneValue)
+    }
+
+    func test_searchPrompt_should_onlyBeSet_forTheCityList() {
+        // Arrange
+        let selections: [PrayerSettingsViewModel.Selection] = [.method, .zone, .city, .asr]
+
+        // Act
+        let searchable = selections.filter { $0.searchPrompt != nil }
+
+        // Assert
+        XCTAssertEqual(searchable, [.city])
+    }
+
     func test_items_should_includeTheSelectedValue() {
         // Arrange
         let sut = makeSUT()
-        let selections: [PrayerSettingsViewModel.Selection] = [.method, .zone, .asr, .highLatitude, .reminder, .tone]
+        let selections: [PrayerSettingsViewModel.Selection] = [
+            .method, .zone, .city, .asr, .highLatitude, .reminder, .tone
+        ]
 
         // Act
         let missing = selections.filter { selection in

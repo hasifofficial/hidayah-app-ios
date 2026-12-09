@@ -645,8 +645,11 @@
 "prayer_setting_calculation_section" = "Calculation";
 "prayer_setting_method_title" = "Method";
 "prayer_setting_zone_title" = "JAKIM Zone";
+"prayer_setting_city_title" = "Kemenag City";
 "prayer_zone_automatic_format" = "Automatic (%@)";
 "prayer_zone_automatic_choice" = "Automatic (nearest zone)";
+"prayer_city_automatic_choice" = "Automatic (nearest city)";
+"prayer_city_search" = "Search city or regency";
 "prayer_setting_asr_title" = "Asr Time";
 "prayer_setting_highLatitude_title" = "High Latitude Rule";
 "prayer_setting_adjust_title" = "Adjust Times";

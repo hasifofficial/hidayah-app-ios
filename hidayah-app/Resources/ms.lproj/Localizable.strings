@@ -645,8 +645,11 @@
 "prayer_setting_calculation_section" = "Pengiraan";
 "prayer_setting_method_title" = "Kaedah";
 "prayer_setting_zone_title" = "Zon JAKIM";
+"prayer_setting_city_title" = "Kota Kemenag";
 "prayer_zone_automatic_format" = "Automatik (%@)";
 "prayer_zone_automatic_choice" = "Automatik (zon terdekat)";
+"prayer_city_automatic_choice" = "Automatik (kota terdekat)";
+"prayer_city_search" = "Cari kota atau kabupaten";
 "prayer_setting_asr_title" = "Waktu Asar";
 "prayer_setting_highLatitude_title" = "Peraturan Latitud Tinggi";
 "prayer_setting_adjust_title" = "Laraskan Waktu";

@@ -14,6 +14,7 @@ final class PrayerSettingsViewModel {
     enum Selection: String, Identifiable {
         case method
         case zone
+        case city
         case asr
         case highLatitude
         case reminder
@@ -23,6 +24,11 @@ final class PrayerSettingsViewModel {
 
         var title: String {
             NSLocalizedString("prayer_setting_\(rawValue)_title", comment: "")
+        }
+
+        /// Lists long enough to want a search field.
+        var searchPrompt: String? {
+            self == .city ? NSLocalizedString("prayer_city_search", comment: "") : nil
         }
     }
 
@@ -91,6 +97,14 @@ final class PrayerSettingsViewModel {
             : zone.id
     }
 
+    /// Only Indonesia has Kemenag cities; nil hides the setting.
+    var cityValue: String? {
+        guard let city = manager.kemenagCity else { return nil }
+        return settings.kemenagCity == nil
+            ? String(format: NSLocalizedString("prayer_zone_automatic_format", comment: ""), city.name)
+            : city.name
+    }
+
     var reminderValue: String {
         PrayerTimesFormatter.reminder(settings.reminderMinutes)
     }
@@ -131,6 +145,15 @@ final class PrayerSettingsViewModel {
             return [automatic] + JakimZone.all.map {
                 ItemSelector(title: "\($0.id) · \($0.name)", value: $0.id, item: nil)
             }
+        case .city:
+            let automatic = ItemSelector(
+                title: NSLocalizedString("prayer_city_automatic_choice", comment: ""),
+                value: "",
+                item: nil
+            )
+            return [automatic] + KemenagCity.all.map {
+                ItemSelector(title: "\($0.name) · \($0.province)", value: $0.id, item: nil)
+            }
         case .asr:
             return AsrMethod.allCases.map {
                 ItemSelector(title: $0.title, value: "\($0.rawValue)", item: nil)
@@ -156,6 +179,8 @@ final class PrayerSettingsViewModel {
             return settings.methodID.map(String.init) ?? ""
         case .zone:
             return settings.jakimZone ?? ""
+        case .city:
+            return settings.kemenagCity ?? ""
         case .asr:
             return "\(settings.asrMethod.rawValue)"
         case .highLatitude:
@@ -175,6 +200,8 @@ final class PrayerSettingsViewModel {
                 settings.methodID = number
             case .zone:
                 settings.jakimZone = JakimZone.zone(item.value)?.id
+            case .city:
+                settings.kemenagCity = KemenagCity.city(item.value)?.id
             case .asr:
                 settings.asrMethod = number.flatMap(AsrMethod.init) ?? .standard
             case .highLatitude:
