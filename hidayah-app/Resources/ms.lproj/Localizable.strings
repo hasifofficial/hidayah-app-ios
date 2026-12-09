@@ -43,7 +43,7 @@
 "tracker_list_add_task" = "Tambah Tugasan";
 "tracker_list_add_category" = "Tambah Kategori";
 
-"surah_description" = "%@ bermaksud %@ dan mengandungi %@ ayat. Ia surah ke-%@ dalam susunan mushaf. Ia tergolong dalam surah %@.";
+"surah_description" = "%@ bermaksud %@ dan mengandungi %@ ayat. Ia surah ke-%@ dalam susunan mushaf. Ia diturunkan di %@.";
 "surah_recitation_drawer_title" = "Pilih bacaan";
 "surah_translation_drawer_title" = "Pilih terjemahan";
 "surah_scroll_to_ayah_out_of_range_error" = "Nombor ayat %@ tidak sah. Surah ini hanya mempunyai %@ ayat";
