@@ -1,0 +1,24 @@
+/* Bahasa Indonesia (id). Generated to mirror en.lproj; keys and format specifiers must match. */
+/* Hidayah Watch widgets. Keys shared with the Watch app keep the same text. */
+
+/* Prayer Times */
+"watch_widget_prayer_title" = "Jadwal Salat";
+"watch_widget_prayer_description" = "Salat berikutnya dan berapa lama lagi hingga waktunya tiba.";
+"watch_widget_prayer_setup" = "Atur di iPhone";
+"watch_widget_prayer_off" = "Jadwal salat mati";
+"watch_widget_prayer_off_message" = "Jadwal Salat dimatikan di Hidayah pada iPhone Anda.";
+"watch_widget_prayer_stale" = "Buka app iPhone";
+"watch_widget_prayer_day_title" = "Jadwal Salat Hari Ini";
+"watch_widget_prayer_day_description" = "Kelima waktu salat hari ini, dengan salat berikutnya ditandai.";
+"watch_prayer_setup_message" = "Atur Jadwal Salat di Hidayah pada iPhone Anda untuk melihatnya di sini.";
+"watch_prayer_stale_message" = "Buka Hidayah di iPhone Anda untuk memperbarui jadwal salat.";
+
+/* Prayer names */
+"prayer_name_fajr" = "Subuh";
+"prayer_name_sunrise" = "Terbit";
+"prayer_name_israk" = "Isyraq";
+"prayer_name_dhuha" = "Dhuha";
+"prayer_name_dhuhr" = "Zuhur";
+"prayer_name_asr" = "Asar";
+"prayer_name_maghrib" = "Magrib";
+"prayer_name_isha" = "Isya";

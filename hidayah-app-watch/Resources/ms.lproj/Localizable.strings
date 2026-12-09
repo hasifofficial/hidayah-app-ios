@@ -1,0 +1,104 @@
+/* Bahasa Melayu (ms). Generated to mirror en.lproj; keys and format specifiers must match. */
+/* Hidayah Watch app. Keys shared with the iPhone app keep the same text. */
+
+/* Home */
+"watch_home_tracker" = "Istiqamah";
+"watch_home_tasbih" = "Tasbih";
+"watch_home_qibla" = "Kiblat";
+"watch_home_rakaat" = "Rakaat";
+"watch_home_rakaat_live_format" = "Langsung · %1$d daripada %2$d";
+"watch_home_tracker_progress_format" = "%1$d daripada %2$d hari ini";
+"watch_home_tracker_not_synced" = "Belum disegerakkan";
+
+/* Tracker */
+"watch_tracker_title" = "Istiqamah";
+"watch_tracker_progress_format" = "%1$d daripada %2$d";
+"watch_tracker_streak_format" = "Rentetan %d hari";
+"watch_tracker_empty_title" = "Menunggu iPhone";
+"watch_tracker_empty_message" = "Buka Hidayah pada iPhone anda untuk membawa penjejak ke Watch anda.";
+"watch_tracker_stale_message" = "Buka Hidayah pada iPhone anda untuk memulakan penjejak hari ini.";
+"watch_tracker_all_done" = "Semua selesai hari ini. Alhamdulillah!";
+"watch_tracker_tasks_hint" = "Leret ke atas untuk tugasan";
+"watch_tracker_level_format" = "Tahap %d";
+
+/* Tasbih */
+"tasbih_header_title" = "Tasbih";
+"tasbih_free_count" = "Kiraan bebas";
+"tasbih_vibrate_title" = "Getar";
+"tasbih_vibrate_off" = "Mati";
+"tasbih_vibrate_every_format" = "Setiap %d";
+"tasbih_vibrate_custom" = "Tersuai…";
+"tasbih_vibrate_custom_title" = "Getar Setiap";
+"tasbih_vibrate_custom_save" = "Simpan";
+"tasbih_count_of_format" = "daripada %d";
+"tasbih_reset" = "Set Semula";
+"tasbih_phrase_1_title" = "Subhanallah";
+"tasbih_phrase_2_title" = "Alhamdulillah";
+"tasbih_phrase_3_title" = "Allahu Akbar";
+"tasbih_completion_title" = "99 Zikir Selesai";
+"tasbih_start_again" = "Mula Semula";
+"watch_tasbih_hint" = "Ketik atau putar Crown";
+
+/* Qibla */
+"qibla_header_title" = "Kiblat";
+"qibla_distance_format" = "%@ ke Makkah";
+"qibla_bearing_format" = "Kiblat ialah %d° dari utara benar";
+"qibla_guidance_left" = "di sebelah kiri anda";
+"qibla_guidance_right" = "di sebelah kanan anda";
+"qibla_guidance_aligned" = "Kiblat";
+"qibla_aligned_title" = "Menghadap";
+"watch_qibla_calibration_hint" = "Gerakkan pergelangan tangan dalam bentuk angka 8 untuk menentukur";
+"qibla_locating_title" = "Mencari Kiblat";
+"watch_qibla_locating_message" = "Pegang pergelangan tangan anda rata di hadapan anda.";
+"qibla_permission_title" = "Cari Kiblat";
+"watch_qibla_permission_message" = "Benarkan akses lokasi untuk mencari arah Kaabah.";
+"qibla_permission_action" = "Benarkan Lokasi";
+"qibla_denied_title" = "Lokasi Dimatikan";
+"watch_qibla_denied_message" = "Hidupkan lokasi untuk Hidayah dalam app Seting pada Watch anda.";
+"qibla_unavailable_title" = "Tiada Kompas";
+"watch_qibla_unavailable_message" = "Apple Watch ini tiada kompas. Gunakan Kiblat dalam Hidayah pada iPhone anda.";
+
+/* Tracker categories */
+"default_category_morning" = "Bangun Tidur";
+"default_category_tahajjud" = "Amalan Tahajud";
+"default_category_fajr" = "Subuh (Solat Fajar)";
+"default_category_recitation" = "Bacaan";
+"default_category_dhuha" = "Dhuha";
+"default_category_dhuhr" = "Zohor (Solat Tengah Hari)";
+"default_category_asr" = "Asar (Solat Petang)";
+"default_category_maghrib" = "Maghrib (Solat Senja)";
+"default_category_isha" = "Isyak (Solat Malam)";
+"default_category_bedtime" = "Sebelum Tidur";
+
+/* Rakaat */
+"rakaat_header_title" = "Rakaat";
+"rakaat_prayer_fajr" = "Subuh";
+"rakaat_prayer_dhuhr" = "Zohor";
+"rakaat_prayer_asr" = "Asar";
+"rakaat_prayer_maghrib" = "Maghrib";
+"rakaat_prayer_isha" = "Isyak";
+"rakaat_prayer_custom" = "Tersuai";
+"rakaat_count_of_format" = "daripada %d";
+"rakaat_tashahhud_prompt" = "Tahiyat";
+"rakaat_complete_title" = "Solat Selesai";
+"rakaat_done" = "Selesai";
+"watch_rakaat_waiting_title" = "Mula pada iPhone anda";
+"watch_rakaat_waiting_message" = "Mulakan pengira Rakaat pada iPhone anda. Kiraan anda akan dipaparkan di sini.";
+
+/* Prayer Times */
+"watch_home_prayer" = "Waktu Solat";
+"watch_prayer_title" = "Waktu Solat";
+"watch_prayer_setup_message" = "Tetapkan Waktu Solat dalam Hidayah pada iPhone anda untuk melihatnya di sini.";
+"watch_prayer_stale_message" = "Buka Hidayah pada iPhone anda untuk mengemas kini waktu solat.";
+"prayer_name_fajr" = "Subuh";
+"prayer_name_sunrise" = "Syuruk";
+"prayer_name_israk" = "Israk";
+"prayer_name_dhuha" = "Dhuha";
+"prayer_name_dhuhr" = "Zohor";
+"prayer_name_asr" = "Asar";
+"prayer_name_maghrib" = "Maghrib";
+"prayer_name_isha" = "Isyak";
+"prayer_countdown_now" = "sekarang";
+"prayer_countdown_minutes" = "dalam %d min";
+"prayer_countdown_hours" = "dalam %d jam";
+"prayer_countdown_hours_minutes" = "dalam %1$d jam %2$d min";

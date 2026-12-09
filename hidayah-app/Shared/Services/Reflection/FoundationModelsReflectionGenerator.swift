@@ -25,15 +25,18 @@ struct FoundationModelsReflectionGenerator: TrackerReflectionGenerating {
             Self.logger.info("On-device model unavailable: \(String(describing: model.availability), privacy: .public)")
             return false
         }
-        guard model.supportsLocale() else {
-            Self.logger.info("On-device model doesn't support locale \(Locale.current.identifier, privacy: .public)")
+        // The reflection is written in the app's language, so that is the
+        // one the model must support. Otherwise Home keeps its built-in,
+        // translated sentence.
+        guard model.supportsLocale(Locale.appLanguage) else {
+            Self.logger.info("On-device model doesn't support locale \(Locale.appLanguage.identifier, privacy: .public)")
             return false
         }
         return true
     }
 
     func reflection(for snapshot: TrackerSnapshot) async throws -> String {
-        let session = LanguageModelSession(instructions: TrackerReflection.instructions)
+        let session = LanguageModelSession(instructions: TrackerReflection.instructions())
         do {
             let response = try await session.respond(
                 to: TrackerReflection.prompt(for: snapshot),

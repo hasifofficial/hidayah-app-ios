@@ -1,0 +1,39 @@
+/* Bahasa Melayu (ms). Generated to mirror en.lproj; keys and format specifiers must match. */
+"widget_upcoming_title" = "Akan Datang";
+"widget_complete_title" = "Semua tugasan selesai";
+"widget_no_upcoming_title" = "Tiada tugasan akan datang";
+"widget_no_tasks_title" = "Belum ada tugasan";
+"widget_remaining_format" = "%d lagi";
+"widget_add_tasks_hint" = "Tambah tugasan dalam aplikasi";
+"widget_completion_1" = "Alhamdulillah, semua tugasan selesai hari ini.";
+"widget_completion_2" = "MasyaAllah! Sehari penuh istiqamah.";
+"widget_completion_3" = "Hebat! Semoga Allah menerima usaha anda.";
+"widget_completion_4" = "SubhanAllah, anda telah menyiapkan semuanya hari ini.";
+"widget_completion_5" = "Syabas — teruskan berusaha untuk istiqamah.";
+
+"widget_tasks_count_format" = "%d/%d tugasan";
+"widget_configuration_title" = "Penjejak Istiqamah";
+"widget_configuration_description" = "Lihat kemajuan harian dan tugasan akan datang anda.";
+"widget_toggle_task_title" = "Tandakan tugasan dipilih sebagai selesai";
+"widget_task_id_parameter" = "ID Tugasan";
+
+"widget_quick_access_title" = "Akses Pantas";
+"widget_quick_access_display_name" = "Surah Pantas";
+"widget_quick_access_description" = "Buka surah yang kerap dibaca.";
+
+"widget_surah_type" = "Surah";
+"widget_quick_access_configuration_description" = "Pilih sehingga tiga surah.";
+"widget_quick_access_surahs_parameter" = "Surah";
+
+"widget_prayer_title" = "Waktu Solat";
+"widget_prayer_description" = "Lihat solat seterusnya dan waktu solat hari ini.";
+"widget_prayer_empty" = "Tetapkan Waktu Solat dalam Hidayah.";
+"widget_prayer_stale" = "Buka Hidayah untuk mengemas kini waktu solat.";
+"prayer_name_fajr" = "Subuh";
+"prayer_name_sunrise" = "Syuruk";
+"prayer_name_israk" = "Israk";
+"prayer_name_dhuha" = "Dhuha";
+"prayer_name_dhuhr" = "Zohor";
+"prayer_name_asr" = "Asar";
+"prayer_name_maghrib" = "Maghrib";
+"prayer_name_isha" = "Isyak";

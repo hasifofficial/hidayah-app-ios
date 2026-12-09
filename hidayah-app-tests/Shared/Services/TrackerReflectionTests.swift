@@ -178,13 +178,47 @@ final class TrackerReflectionTests: XCTestCase {
 
     func test_instructions_should_forbidReligiousContent() {
         // Arrange
-        let instructions = TrackerReflection.instructions
+        let instructions = TrackerReflection.instructions()
 
         // Act
         let forbidsQuran = instructions.contains("Never quote, paraphrase or cite the Quran or hadith")
 
         // Assert
         XCTAssertTrue(forbidsQuran)
+    }
+
+    func test_instructions_should_askForMalay_when_appLanguageIsMalay() {
+        // Arrange
+        let malay = Locale(identifier: "ms")
+
+        // Act
+        let instructions = TrackerReflection.instructions(language: malay)
+
+        // Assert
+        XCTAssertTrue(instructions.contains("in simple Malay."), instructions)
+        XCTAssertFalse(instructions.contains("English"), instructions)
+    }
+
+    func test_instructions_should_askForIndonesian_when_appLanguageIsIndonesian() {
+        // Arrange
+        let indonesian = Locale(identifier: "id")
+
+        // Act
+        let instructions = TrackerReflection.instructions(language: indonesian)
+
+        // Assert
+        XCTAssertTrue(instructions.contains("in simple Indonesian."), instructions)
+    }
+
+    func test_languageName_should_beEnglish_when_languageCodeIsMissing() {
+        // Arrange
+        let unknown = Locale(identifier: "")
+
+        // Act
+        let name = TrackerReflection.languageName(for: unknown)
+
+        // Assert
+        XCTAssertEqual(name, "English")
     }
 
     func test_partOfDay_should_followTheHour() {
