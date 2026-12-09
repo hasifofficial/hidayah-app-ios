@@ -20,6 +20,50 @@ final class ConstantsTests: XCTestCase {
         XCTAssertTrue(urls.allSatisfy { URL(string: $0)?.scheme == "https" })
     }
 
+    func test_websiteUrl_should_useRootPage_when_languageIsEnglish() {
+        // Arrange
+        let english = Locale(identifier: "en")
+
+        // Act
+        let url = Constants.websiteUrl(path: "privacy_policy.html", language: english)
+
+        // Assert
+        XCTAssertEqual(url, "https://hidayah.hasifofficial.com/privacy_policy.html")
+    }
+
+    func test_websiteUrl_should_useMalayFolder_when_languageIsMalay() {
+        // Arrange
+        let malay = Locale(identifier: "ms")
+
+        // Act
+        let url = Constants.websiteUrl(path: "term_condition.html", language: malay)
+
+        // Assert
+        XCTAssertEqual(url, "https://hidayah.hasifofficial.com/ms/term_condition.html")
+    }
+
+    func test_websiteUrl_should_useIndonesianFolder_when_languageIsIndonesian() {
+        // Arrange
+        let indonesian = Locale(identifier: "id")
+
+        // Act
+        let url = Constants.websiteUrl(path: "", language: indonesian)
+
+        // Assert
+        XCTAssertEqual(url, "https://hidayah.hasifofficial.com/id/")
+    }
+
+    func test_websiteUrl_should_fallBackToEnglish_when_languageHasNoPages() {
+        // Arrange
+        let french = Locale(identifier: "fr")
+
+        // Act
+        let url = Constants.websiteUrl(path: "privacy_policy.html", language: french)
+
+        // Assert
+        XCTAssertEqual(url, "https://hidayah.hasifofficial.com/privacy_policy.html")
+    }
+
     func test_getLanguageFromCode_should_returnLocalisedLanguageName() {
         // Arrange
         let code = "EN"

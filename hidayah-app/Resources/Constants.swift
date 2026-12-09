@@ -9,9 +9,25 @@ import Foundation
 
 struct Constants {
     static let feedbackEmail = "mohammadhasifafiq@gmail.com"
-    static let websiteUrl = "https://hidayah.hasifofficial.com"
-    static let privacyUrl = "https://hidayah.hasifofficial.com/privacy_policy.html"
-    static let termConditionUrl = "https://hidayah.hasifofficial.com/term_condition.html"
+    static let websiteBaseUrl = "https://hidayah.hasifofficial.com"
+
+    /// The website pages open in the app's language: Malay and Indonesian
+    /// live under /ms/ and /id/, English at the root.
+    static var websiteUrl: String { websiteUrl(path: "") }
+    static var privacyUrl: String { websiteUrl(path: "privacy_policy.html") }
+    static var termConditionUrl: String { websiteUrl(path: "term_condition.html") }
+
+    /// Languages the website has its own pages for, besides English.
+    static let websiteLanguages: Set<String> = ["ms", "id"]
+
+    static func websiteUrl(
+        path: String,
+        language: Locale = .appLanguage
+    ) -> String {
+        let code = language.language.languageCode?.identifier ?? "en"
+        let folder = websiteLanguages.contains(code) ? "\(code)/" : ""
+        return "\(websiteBaseUrl)/\(folder)\(path)"
+    }
     
     static func getLanguageFromCode(code: String) -> String {
         guard !code.isEmpty else {
