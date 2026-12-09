@@ -452,6 +452,18 @@
 "qibla_denied_action" = "Buka Pengaturan";
 "qibla_unavailable_title" = "Tidak Ada Kompas";
 "qibla_unavailable_message" = "Perangkat ini tidak memiliki kompas, jadi arah Kiblat tidak dapat ditampilkan.";
+"qibla_ar_button" = "Tampilkan Kiblat dalam AR";
+"qibla_ar_close" = "Tutup";
+"qibla_ar_reset" = "Kalibrasi Ulang";
+"qibla_ar_move_hint" = "Ketuk lantai untuk memindahkan sajadah";
+"qibla_ar_point_hint" = "Arahkan iPhone Anda ke depan";
+"qibla_ar_camera_denied_title" = "Kamera Nonaktif";
+"qibla_ar_camera_denied_message" = "Aktifkan akses kamera untuk Hidayah di Pengaturan untuk melihat Kiblat dalam AR.";
+"qibla_ar_unsupported_title" = "AR Tidak Tersedia";
+"qibla_ar_unsupported_message" = "Perangkat ini tidak dapat menampilkan Kiblat dalam AR. Gunakan kompas sebagai gantinya.";
+"qibla_ar_failed_title" = "AR Berhenti";
+"qibla_ar_failed_message" = "Kamera terganggu. Coba lagi sebentar lagi.";
+"qibla_ar_try_again" = "Coba Lagi";
 
 /* Rakaat */
 "rakaat_header_title" = "Penghitung Rakaat";

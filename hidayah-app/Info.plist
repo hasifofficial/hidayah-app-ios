@@ -40,6 +40,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Hidayah uses the camera to show the Qibla direction and a prayer mat around you. Camera images never leave your device.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Hidayah uses your location to point you toward the Qibla and to find prayer times near you.</string>
 	<key>NSAppTransportSecurity</key>

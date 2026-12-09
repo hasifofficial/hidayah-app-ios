@@ -1,1 +1,2 @@
 "NSLocationWhenInUseUsageDescription" = "Hidayah menggunakan lokasi Anda untuk menunjukkan arah Kiblat dan menemukan jadwal salat di dekat Anda.";
+"NSCameraUsageDescription" = "Hidayah menggunakan kamera untuk menampilkan arah Kiblat dan sajadah di sekitar Anda. Gambar kamera tidak pernah meninggalkan perangkat Anda.";

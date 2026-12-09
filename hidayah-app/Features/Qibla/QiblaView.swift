@@ -12,6 +12,7 @@ import UIKit
 struct QiblaView: View {
     let viewModel: QiblaViewModel
     @Environment(\.openURL) private var openURL
+    @State private var showsAR = false
 
     var body: some View {
         ZStack {
@@ -51,6 +52,21 @@ struct QiblaView: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 header
+            }
+            if viewModel.status == .ready {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showsAR = true
+                    } label: {
+                        Image(systemName: "arkit")
+                    }
+                    .accessibilityLabel(NSLocalizedString("qibla_ar_button", comment: ""))
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $showsAR) {
+            if let bearing = viewModel.qiblaBearing {
+                QiblaARView(bearing: bearing, distanceText: viewModel.distanceText)
             }
         }
         .toolbarBackground(.hidden, for: .navigationBar)
