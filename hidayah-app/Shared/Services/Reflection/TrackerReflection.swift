@@ -92,15 +92,29 @@ enum TrackerReflection {
     }
 
     /// Rules for the model. The tracker is about worship, so it must never
-    /// produce religious content of its own.
-    static let instructions = """
+    /// produce religious content of its own. The reflection is written in
+    /// `language`, the one the rest of Home is shown in.
+    static func instructions(language: Locale = .appLanguage) -> String {
+        """
         You write one short, warm encouragement for a Muslim using a daily worship tracker app.
         Use only the facts you are given. Never invent numbers, tasks or events.
-        Write one sentence of at most 20 words, in simple English.
+        Write one sentence of at most 20 words, in simple \(languageName(for: language)).
         You may use common phrases such as Bismillah, Masha'Allah, Alhamdulillah or In sha Allah.
         Never quote, paraphrase or cite the Quran or hadith, and never give religious rulings or advice.
         Never guilt, shame or pressure the user.
         """
+    }
+
+    /// The English name of `language`, e.g. "Malay", for the model's
+    /// instructions. Falls back to English for an unknown code.
+    static func languageName(for language: Locale) -> String {
+        let english = Locale(identifier: "en")
+        guard
+            let code = language.language.languageCode?.identifier,
+            let name = english.localizedString(forLanguageCode: code)
+        else { return "English" }
+        return name
+    }
 
     /// The facts for one reflection, written as plain lines.
     static func prompt(for snapshot: TrackerSnapshot) -> String {
