@@ -75,6 +75,45 @@ final class PrayerWidgetTests: XCTestCase {
         XCTAssertEqual(missing, [])
     }
 
+    func test_lockScreenViews_should_showIsrak_when_shownInApp() {
+        // Arrange
+        let families: [WidgetFamily] = [.accessoryInline, .accessoryCircular, .accessoryRectangular]
+        let now = date(7)
+
+        // Act
+        let missing = families.filter {
+            !ViewHost(PrayerWidgetEntryView(entry: entry(now), family: $0), size: size).contains(Prayer.israk.displayName)
+        }
+
+        // Assert
+        XCTAssertEqual(missing, [])
+    }
+
+    func test_lockScreenViews_should_skipIsrakAndDhuha_when_hiddenInApp() {
+        // Arrange
+        let families: [WidgetFamily] = [.accessoryInline, .accessoryCircular, .accessoryRectangular]
+        let now = date(7)
+        var schedule = PrayerSchedule.sample(on: now)
+        schedule.hidden = [.israk, .dhuha]
+        let entry = PrayerEntry(date: now, schedule: schedule)
+
+        // Act
+        let missing = families.filter {
+            !ViewHost(PrayerWidgetEntryView(entry: entry, family: $0), size: size).contains(Prayer.dhuhr.displayName)
+        }
+
+        // Assert
+        XCTAssertEqual(missing, [])
+    }
+
+    func test_smallView_should_skipIsrak_when_shownInApp() {
+        // Arrange & Act
+        let host = ViewHost(PrayerWidgetEntryView(entry: entry(date(7)), family: .systemSmall), size: size)
+
+        // Assert
+        XCTAssertTrue(host.contains(Prayer.dhuhr.displayName), "\(host.labels())")
+    }
+
     func test_emptyView_should_askToSetUp() {
         // Arrange
         let entry = PrayerEntry(date: date(10), schedule: nil)

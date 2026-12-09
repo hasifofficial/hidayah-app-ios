@@ -229,7 +229,7 @@ struct PrayerWidgetInlineView: View {
     let entry: PrayerEntry
 
     var body: some View {
-        if let schedule = entry.schedule, let next = entry.next {
+        if let schedule = entry.schedule, let next = entry.nextCountdown {
             Text("\(next.prayer.displayName) \(schedule.timeText(next.date))")
         } else {
             Text(NSLocalizedString("widget_prayer_title", comment: ""))
@@ -244,7 +244,7 @@ struct PrayerWidgetCircularView: View {
         ZStack {
             AccessoryWidgetBackground()
 
-            if let schedule = entry.schedule, let next = entry.next {
+            if let schedule = entry.schedule, let next = entry.nextCountdown {
                 VStack(spacing: 0) {
                     Text(next.prayer.displayName)
                         .font(.system(size: 11, weight: .semibold))
@@ -267,7 +267,7 @@ struct PrayerWidgetRectangularView: View {
     let entry: PrayerEntry
 
     var body: some View {
-        if let schedule = entry.schedule, let next = entry.next {
+        if let schedule = entry.schedule, let next = entry.nextCountdown {
             VStack(alignment: .leading, spacing: 1) {
                 Text(next.prayer.displayName)
                     .font(.headline)

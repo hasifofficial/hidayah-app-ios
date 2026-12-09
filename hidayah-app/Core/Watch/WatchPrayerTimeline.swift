@@ -89,7 +89,7 @@ enum WatchPrayerTimeline {
     /// Whether a complication counts down to `prayer`: the five prayers
     /// always, Israk and Dhuha when the app shows them, sunrise never.
     static func shows(_ prayer: Prayer, in schedule: PrayerSchedule) -> Bool {
-        prayer.isObligatory || (prayer.isSunnah && schedule.hidden?.contains(prayer) != true)
+        schedule.countsDown(to: prayer)
     }
 
     private static func shownMoments(in schedule: PrayerSchedule) -> [PrayerMoment] {
