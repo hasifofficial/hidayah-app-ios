@@ -47,7 +47,7 @@ final class TrackerDayDetailViewModelTests: XCTestCase {
         XCTAssertTrue(text.hasSuffix("2026"), text)
     }
 
-    func test_islamicDateText_should_formatHijriDateInEnglish() {
+    func test_islamicDateText_should_formatHijriDateInAppLanguage() {
         // Arrange
         let vm = TrackerDayDetailViewModel(
             taskManager: VMFixtures.makeTaskManager(),

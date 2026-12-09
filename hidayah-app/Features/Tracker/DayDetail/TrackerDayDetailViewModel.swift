@@ -44,7 +44,7 @@ final class TrackerDayDetailViewModel {
         guard let date else { return "" }
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .islamic)
-        formatter.locale = Locale(identifier: "en")
+        formatter.locale = .appLanguage
         formatter.dateFormat = "d MMMM yyyy"
         return formatter.string(from: date)
     }

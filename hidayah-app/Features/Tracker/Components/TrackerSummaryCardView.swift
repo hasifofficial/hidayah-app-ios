@@ -35,7 +35,7 @@ struct TrackerSummaryCardView: View {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .islamic)
         formatter.dateFormat = "d MMMM yyyy"
-        formatter.locale = Locale(identifier: "en")
+        formatter.locale = .appLanguage
         return formatter.string(from: Date())
     }
 

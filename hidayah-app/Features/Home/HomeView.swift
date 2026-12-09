@@ -569,7 +569,7 @@ enum HomeDateFormatter {
     /// moon-sighting announcements.
     static func hijri(
         _ date: Date,
-        locale: Locale = Locale(identifier: "en"),
+        locale: Locale = .appLanguage,
         timeZone: TimeZone = .current
     ) -> String {
         var calendar = Calendar(identifier: .islamicUmmAlQura)
