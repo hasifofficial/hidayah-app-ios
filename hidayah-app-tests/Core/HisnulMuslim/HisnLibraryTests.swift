@@ -227,7 +227,8 @@ final class HisnLibraryTests: XCTestCase {
 
         // Assert
         XCTAssertTrue(dua.arabic.hasPrefix("﴿إِنَّ فِى خَلْقِ ٱلسَّمَٰوَٰتِ"))
-        XCTAssertTrue(dua.arabic.hasSuffix("۝٢٠٠﴾"))
+        XCTAssertTrue(dua.arabic.hasSuffix("تُفْلِحُونَ٢٠٠﴾"))
+        XCTAssertFalse(dua.arabic.contains("۝"))
         XCTAssertTrue(dua.translation.hasPrefix("Sesungguhnya pada kejadian langit dan bumi"))
     }
 
