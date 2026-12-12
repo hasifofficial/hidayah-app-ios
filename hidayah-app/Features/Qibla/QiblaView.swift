@@ -12,6 +12,8 @@ import UIKit
 struct QiblaView: View {
     let viewModel: QiblaViewModel
     @Environment(\.openURL) private var openURL
+    @Environment(\.isQiblaAREnabled) private var isQiblaAREnabled
+    @State private var showsAR = false
 
     var body: some View {
         ZStack {
@@ -52,6 +54,25 @@ struct QiblaView: View {
             ToolbarItem(placement: .principal) {
                 header
             }
+            if isQiblaAREnabled && viewModel.status == .ready {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showsAR = true
+                    } label: {
+                        Image(systemName: "arkit")
+                    }
+                    .accessibilityLabel(NSLocalizedString("qibla_ar_button", comment: ""))
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $showsAR) {
+            if let bearing = viewModel.qiblaBearing {
+                QiblaARView(bearing: bearing, distanceText: viewModel.distanceText)
+            }
+        }
+        .onChange(of: isQiblaAREnabled) { _, isEnabled in
+            // The config turned AR off while it was open.
+            if !isEnabled { showsAR = false }
         }
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)

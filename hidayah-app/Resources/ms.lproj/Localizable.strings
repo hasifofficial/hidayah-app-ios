@@ -452,6 +452,18 @@
 "qibla_denied_action" = "Buka Seting";
 "qibla_unavailable_title" = "Tiada Kompas";
 "qibla_unavailable_message" = "Peranti ini tiada kompas, jadi arah Kiblat tidak dapat dipaparkan.";
+"qibla_ar_button" = "Tunjuk Kiblat dalam AR";
+"qibla_ar_close" = "Tutup";
+"qibla_ar_reset" = "Tentukur Semula";
+"qibla_ar_move_hint" = "Ketik lantai untuk mengalihkan sejadah";
+"qibla_ar_point_hint" = "Halakan iPhone anda ke hadapan";
+"qibla_ar_camera_denied_title" = "Kamera Dimatikan";
+"qibla_ar_camera_denied_message" = "Hidupkan akses kamera untuk Hidayah dalam Tetapan untuk melihat Kiblat dalam AR.";
+"qibla_ar_unsupported_title" = "AR Tidak Tersedia";
+"qibla_ar_unsupported_message" = "Peranti ini tidak dapat memaparkan Kiblat dalam AR. Gunakan kompas sebagai ganti.";
+"qibla_ar_failed_title" = "AR Terhenti";
+"qibla_ar_failed_message" = "Kamera telah terganggu. Cuba lagi sebentar nanti.";
+"qibla_ar_try_again" = "Cuba Lagi";
 
 /* Rakaat */
 "rakaat_header_title" = "Pengira Rakaat";
