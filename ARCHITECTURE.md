@@ -18,7 +18,7 @@ hidayah-app/
   Core/         Models, networking, persistence, tracker domain services
   Features/     Feature screens, view models, and feature components
   Shared/       Cross-feature UI, form controls, modifiers, services
-  Resources/    Assets, fonts, localization, constants, bundled Al-Mathurat text and Mushaf pages
+  Resources/    Assets, fonts, localization, constants, bundled Al-Mathurat and Hisnul Muslim text and Mushaf pages
 
 hidayah-app-widget/         Widget extension
 hidayah-app-watch/          Apple Watch app
@@ -49,13 +49,13 @@ App/
 - `AppController` is the composition root for services and shared state. Its initializer takes the task manager, store, notification scheduler and notification center, defaulting to the shared instances.
 - `RootView` owns tab and split-view navigation.
 - `AppRouter` owns tab selection, navigation paths, and sheet state.
-- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `prayer` (opens Home › Prayer Times), `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
+- `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/<order>]`, `hisn[/<chapter>]`, `prayer` (opens Home › Prayer Times), `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
 
 ## Core
 
 ```
 Core/
-  Models/        Mathurat, Quran, Tracker and Widget models
+  Models/        Mathurat, HisnulMuslim, Quran, Tracker and Widget models
   Networking/    Base, Endpoints, Services
   Persistence/   HidayahStore, Storage
   Tracker/       TaskManager, TrackerHistoryEngine, TrackerNotificationScheduler
@@ -63,6 +63,7 @@ Core/
   Haid/          HaidManager, HaidRules, HaidEstimator
   Prayer/        PrayerTimesManager, PrayerTimetableLoader, PrayerNotificationScheduler, PrayerLocator, JakimZone, KemenagCity
   Mathurat/      MathuratLibrary
+  HisnulMuslim/  HisnLibrary
   Mushaf/        MushafLibrary
   Extensions/
 ```
@@ -71,6 +72,7 @@ Core/
 - `QadaFastingManager` is the Qada fasting facade: Ramadan days owed per Hijri year (`QadaLedger`) and the makeup fasts kept against them, each counted against the oldest Ramadan still owed. It takes its store, `RamadanCalendar` (Umm al-Qura) and clock through `init`. Its store methods live in `HidayahStore+Qada.swift`, which is app-only.
 - `HaidManager` is the Haid & Nifas facade: the periods she logs (`HaidPeriod`, haid or nifas), notices from the madhab limits in `HaidRules`, the next-haid estimate from `HaidEstimator`, the ghusl reminder, and offers to add Ramadan days to the Qada ledger through `QadaFastingManager` (only after she confirms; `HaidViewModel` hides the offers while the config turns Qada Fasting off). It takes its store, `QadaFastingManager`, `RamadanCalendar` and clock through `init`; the madhab is kept under `haidMadhab` (Shafi'i by default). Its store methods live in `HidayahStore+Haid.swift`, which is app-only. Nothing about it is logged or sent anywhere.
 - Quran notes (`QuranNote`) are one note per ayah, saved, edited and deleted through `HidayahStore+Quran.swift`, which is app-only; saving blank text deletes the note. A Mushaf page note is written on the page's first ayah (or the ayah it was opened on), like a page bookmark. The same file keeps the last-read ayah (`QuranLastRead`) as JSON under `quranLastRead`: the List reader moves it with the ayah at the top of the screen and the Mushaf with the page on screen.
+- Hisnul Muslim bookmarks (`HisnBookmark`) are one per du'a, keyed by the du'a id (unique across the book) and keeping the chapter id, toggled through `HidayahStore+Hisn.swift`, which is app-only. They are listed newest first on their own screen (`HisnBookmarkListView`, route `.hisnBookmarks`), opened from the bookmark button in the Hisnul Muslim screen's navigation bar like the Quran's bookmark list, and Home shows up to five of them in their own section after the Quran's ("Saved Ayahs" and "Saved Du'as" when both features are on, a plain "Bookmarks" when only one is; each section is hidden while it has no bookmarks); tapping one opens its chapter scrolled to the du'a (`HisnulMuslimViewModel.focusedDuaID`). A bookmark whose du'a is no longer in the bundled text is kept but not shown. They are separate from Quran bookmarks and not in Search.
 - `PrayerTimesManager` is the prayer times facade: settings, the downloaded timetable and what follows from them (see Prayer times).
 - `HidayahStore` owns SwiftData persistence, including the schema version and migration plan (see Persistence).
 - `Storage` owns App Group `UserDefaults` access and the widget snapshot.
@@ -78,12 +80,12 @@ Core/
 - `APIClientService` and `SurahService` are stateless and `Sendable`, and use `async`/`await`. `APIClientService` takes its `URLSession` through `init`.
 - `FeatureService` downloads the feature flag file from `hidayah.hasifofficial.com`: `/experiments/staging/config.json` in Debug builds, `/experiments/config.json` in Release (TestFlight and the App Store).
 - `SurahCatalog` caches the surah list on disk; its cache location is injectable.
-- `BundleMathuratLoader` (behind `MathuratLoading`) and `BundleMushafLoader` (behind `MushafLoading`) read the bundled content; their directories are injectable.
+- `BundleMathuratLoader` (behind `MathuratLoading`), `BundleHisnLoader` (behind `HisnLoading`) and `BundleMushafLoader` (behind `MushafLoading`) read the bundled content; their directories are injectable.
 - Models are plain value/reference types with no SwiftUI dependencies.
 
 ## Features
 
-One folder per feature: `Home`, `Explore`, `Quran`, `Reading`, `Mathurat`, `PrayerTimes`, `Tasbih`, `Qibla`, `Rakaat`, `QadaFasting`, `Haid`, `Tracker`, `Search`, `Settings` and `WhatsNew`. Larger features split into sub-folders by screen (for example `Quran/List`, `Quran/Mushaf`, `Tracker/Calendar`), each with its own `Components/` where needed.
+One folder per feature: `Home`, `Explore`, `Quran`, `Reading`, `Mathurat`, `HisnulMuslim`, `PrayerTimes`, `Tasbih`, `Qibla`, `Rakaat`, `QadaFasting`, `Haid`, `Tracker`, `Search`, `Settings` and `WhatsNew`. Larger features split into sub-folders by screen (for example `Quran/List`, `Quran/Mushaf`, `Tracker/Calendar`), each with its own `Components/` where needed.
 
 ### MVVM rules
 
@@ -124,7 +126,7 @@ Shared/
     Forms/           Form controls, SelectionView, ReadingSettingsView
     Loading/         Loading placeholders
     Modifiers/       View modifiers, such as the load animation
-    Reader/          Building blocks shared by the Quran reader and Al-Mathurat
+    Reader/          Building blocks shared by the Quran reader, Al-Mathurat and Hisnul Muslim
     Representables/  UIKit wrappers (MailView, SafariView)
 ```
 
@@ -242,7 +244,7 @@ The shared files are listed in **two** exception sets on the `hidayah-app` folde
 ## Persistence
 
 - SwiftData store in App Group container: `group.com.hasifofficial.simple-quran`.
-- The schema is versioned. `HidayahSchemaV1` is frozen as first built (on development and TestFlight installs; no App Store release has used SwiftData); `HidayahSchemaV2` adds `StoredQadaYear` and `StoredQadaFast` through a lightweight stage and is frozen the same way; `HidayahSchemaV3` adds `StoredHaidPeriod`, also lightweight, and is frozen the same way; `HidayahSchemaV4` adds `StoredQuranNote`, also lightweight. `HidayahStoreMigrationTests` opens V1, V2 and V3 store files and checks nothing is lost. Freeze V4 the same way before changing any model.
+- The schema is versioned. `HidayahSchemaV1` is frozen as first built (on development and TestFlight installs; no App Store release has used SwiftData); `HidayahSchemaV2` adds `StoredQadaYear` and `StoredQadaFast` through a lightweight stage and is frozen the same way; `HidayahSchemaV3` adds `StoredHaidPeriod`, also lightweight, and is frozen the same way; `HidayahSchemaV4` adds `StoredQuranNote`, also lightweight, and is frozen the same way; `HidayahSchemaV5` adds `StoredHisnBookmark`, also lightweight. `HidayahStoreMigrationTests` opens V1 to V4 store files and checks nothing is lost. Freeze V5 the same way before changing any model.
 - Resetting the tracker leaves the Qada ledger and Haid & Nifas periods alone.
 - App Group `UserDefaults` for small preferences and the widget snapshot.
 - Widget display data comes from the snapshot; widget task toggles use the shared tracker domain.
@@ -255,9 +257,9 @@ The App Store app (Simple Quran 1.0–1.2, same bundle ID) kept everything in Ap
 
 ### Schema versioning
 
-The store opens with the newest schema (`HidayahSchemaV4`) and `HidayahMigrationPlan` (both in `HidayahStore.swift`). Before changing any `@Model`:
+The store opens with the newest schema (`HidayahSchemaV5`) and `HidayahMigrationPlan` (both in `HidayahStore.swift`). Before changing any `@Model`:
 
-1. Freeze the current version by nesting copies of the current models inside it (as `HidayahSchemaV1` to `HidayahSchemaV3` are).
+1. Freeze the current version by nesting copies of the current models inside it (as `HidayahSchemaV1` to `HidayahSchemaV4` are).
 2. Add the next version with the changed models.
 3. Add a migration stage to `HidayahMigrationPlan`.
 
@@ -276,6 +278,7 @@ Changing a model without a new version makes the on-disk store fail to open.
 ## Bundled content
 
 - `Resources/Mathurat.bundle/sughra.json` — Al-Mathurat Sughra: Arabic text, Malay translation, title, repeat count, and whether each entry is read in the morning, evening or both. Edit it by hand and run `MathuratLibraryTests`, which guard against accidental edits.
+- `Resources/HisnulMuslim.bundle/hisn.json` — Hisnul Muslim (Sa'id Al-Qahtani): 132 chapters and 267 du'as, each with its Arabic, an English, Malay and Indonesian translation and the narration reference in each language. It shows one translation: the language the reader picks with the globe button in the header card of either Hisnul Muslim screen (like the Quran reader's translation button), saved as `hisnTranslationLanguage`, or until then the language the app's strings are in (`HisnLanguage.app()`), falling back to English. Search follows the same choice. Repeat counts stay in the text as the book gives them, such as "(Three times)"; there is no counter. Du'a ids follow the book's running numbering (1–267). The Arabic and Malay were checked du'a by du'a and corrected (wrong letters and harakat, missing or doubled clauses, mistranslations, typos; Ayat al-Kursi in 71 and Al-Baqarah 285–286 in 101 written out in full), the English and Indonesian were then checked against the corrected Arabic, and the Malay writes ﷺ. The Search tab matches chapter titles (in the app's language or Arabic) and pushes the chapter on its own stack; the chapter list's own search also looks in the du'a translations. The feature is behind `isHisnulMuslimEnabled`, off unless the config turns it on. `HisnLibraryTests` guard the bundled text like `MathuratLibraryTests`.
 - `Resources/Mushaf.bundle/` — the 604 Madani Mushaf page images and `pages.json`, which maps surahs, ayahs, juz and quarter hizb to pages. `MushafLayoutTests` and `MushafLibraryTests` check the layout against known pages.
 
 ## Illustrations
@@ -302,7 +305,7 @@ The app ships in English (`en`, the development language), Bahasa Melayu (`ms`) 
 - When text must match the language the strings are shown in, use `Locale.appLanguage` (`Shared/Services/AppLocale.swift`), not `Locale.current` or a fixed `"en"`. Hijri month names and the on-device tracker reflection use it; the reflection is only offered when Apple's model supports that language.
 - Website links go through `Constants.websiteUrl(path:)`, which opens the `/ms/` or `/id/` page for those languages.
 - Never rely on the app’s localization bundle from inside the widget or the Watch app; each target has its own bundle.
-- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `widget_`, `watch_`).
+- Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `hisn_`, `widget_`, `watch_`).
 - Arabic Quran/dhikr content, user-created names, and numeric values are data, not UI chrome.
 - Localize default category names when they are shown, not when they are saved. Day records keep the category name as it was saved (a record saved from the widget holds the raw key), so look default names up from the category ID.
 - Known gap: the default tracker tasks (`TaskManager.loadDefaultTasks`) are saved as English names, so they stay English in every language. Text from the Quran API (surah meanings, translations) is also not localized by the app.
