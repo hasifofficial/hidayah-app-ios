@@ -202,7 +202,7 @@ final class HisnLibraryTests: XCTestCase {
         XCTAssertEqual(english.title, "Upon waking up")
         XCTAssertEqual(malay.title, "Doa ketika bangun dari tidur")
         XCTAssertEqual(english.arabicTitle, "أذكار الاستيقاظ من النوم")
-        XCTAssertEqual(english.duas.first?.arabic, "اَلحَمدُ لِلهِ الَّذِي أحيَانَا بَعْدَ مَا أمَاتَنَا وَ إِلَيهِ النُّشُورُ")
+        XCTAssertEqual(english.duas.first?.arabic, "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.")
         XCTAssertEqual(english.duas.first?.reference, "Al-Bukhari with Fath al-Bari 11/113, Muslim 4/2083.")
     }
 
@@ -216,5 +216,32 @@ final class HisnLibraryTests: XCTestCase {
         // Assert
         XCTAssertEqual(chapter.title, "Supplication when going to the masjid")
         XCTAssertEqual(chapter.arabicTitle, "دعاء الذهاب إلى المسجد")
+    }
+
+    func test_bundledHisn_should_writeOutAalImraan190To200_when_dua4() throws {
+        // Arrange
+        let loader = BundleHisnLoader()
+
+        // Act
+        let dua = try XCTUnwrap(try loader.chapters(in: .malay).flatMap(\.duas).first { $0.id == 4 })
+
+        // Assert
+        XCTAssertTrue(dua.arabic.hasPrefix("﴿إِنَّ فِى خَلْقِ ٱلسَّمَٰوَٰتِ"))
+        XCTAssertTrue(dua.arabic.hasSuffix("۝٢٠٠﴾"))
+        XCTAssertTrue(dua.translation.hasPrefix("Sesungguhnya pada kejadian langit dan bumi"))
+    }
+
+    func test_bundledHisn_should_usePlainDigits_when_numberIsNotAQuranVerse() throws {
+        // Arrange
+        let loader = BundleHisnLoader()
+        let arabicDigits = CharacterSet(charactersIn: "٠١٢٣٤٥٦٧٨٩")
+
+        // Act
+        let outsideQuran = try loader.chapters(in: .english).flatMap(\.duas).map { dua in
+            dua.arabic.replacingOccurrences(of: "﴿[^﴾]*﴾", with: "", options: .regularExpression)
+        }
+
+        // Assert
+        XCTAssertFalse(outsideQuran.contains { $0.rangeOfCharacter(from: arabicDigits) != nil })
     }
 }
