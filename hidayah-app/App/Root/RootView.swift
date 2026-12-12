@@ -275,6 +275,7 @@ struct RootView: View {
         // turned off.
         .environment(\.featureAvailability, availability)
         .environment(\.quickAccessSurahNumbers, featureFlags.quickAccessSurahNumbers)
+        .environment(\.isQiblaAREnabled, featureFlags.isQiblaAREnabled)
         .environment(\.whatsNewRelease, featureFlags.whatsNew(.current))
     }
 

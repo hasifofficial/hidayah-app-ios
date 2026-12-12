@@ -18,6 +18,9 @@ enum FeatureFlagKey: String, CaseIterable, Sendable {
     case isHaidTrackerEnabled
     case isIstiqamahTrackerEnabled
     case isPrayerTimeEnabled
+    /// bool: shows the AR button on the Qibla screen. Off unless the file
+    /// turns it on; the Qibla flag must be on too.
+    case isQiblaAREnabled
     /// json: the surah numbers in Quran Quick Access, in order, such as
     /// `[18, 36, 67]`. `[]` hides the section.
     case quranQuickAccessSurahs
@@ -123,6 +126,11 @@ final class FeatureFlags {
 
         guard let release, !release.features.isEmpty else { return nil }
         return release
+    }
+
+    /// Whether the Qibla screen offers the AR view.
+    var isQiblaAREnabled: Bool {
+        bool(FeatureFlagKey.isQiblaAREnabled.rawValue, default: false)
     }
 
     /// The surahs Quran Quick Access shows, in order.

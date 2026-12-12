@@ -103,7 +103,7 @@ Examples:
 
 ### Qibla AR
 
-The AR button in the Qibla navigation bar (shown once the compass is `.ready`) opens `QiblaARView` as a full-screen cover, handing it the Qibla bearing and distance from `QiblaViewModel`. Everything lives in `Features/Qibla/AR`:
+The AR button in the Qibla navigation bar (shown once the compass is `.ready` and the `isQiblaAREnabled` flag is on; off when the config doesn't set it) opens `QiblaARView` as a full-screen cover, handing it the Qibla bearing and distance from `QiblaViewModel`. Everything lives in `Features/Qibla/AR`:
 
 - `QiblaARScene` wraps a RealityKit `ARView`. The session runs `ARWorldTrackingConfiguration` with `.gravityAndHeading`, so world `-z` is true north and the scene is placed straight from the bearing; ARKit reads the compass only when the session starts, which is why the screen has a Recalibrate button that restarts tracking. When the first horizontal plane below the camera is found, the mat is laid 0.9 m ahead along the bearing, with chevrons and a Kaaba marker beyond it; tapping the floor moves the group without turning it. Camera heading reaches SwiftUI only when the rounded degree changes, not every frame.
 - `QiblaARGeometry` holds the pure maths (bearing to direction and rotation, heading from the camera transform, alignment hysteresis shared with the compass tolerances) and is unit tested.

@@ -198,6 +198,37 @@ final class FeatureFlagsTests: XCTestCase {
         ])
     }
 
+    func test_isQiblaAREnabled_should_beOff_when_fileDoesNotSetIt() async {
+        // Arrange
+        let service = StubFeatureService(file("""
+            { "key": "isQiblaEnabled", "type": "bool", "value": true }
+            """))
+        let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")
+        let before = sut.isQiblaAREnabled
+
+        // Act
+        await sut.refresh()
+
+        // Assert
+        XCTAssertFalse(before)
+        XCTAssertFalse(sut.isQiblaAREnabled)
+    }
+
+    func test_isQiblaAREnabled_should_followFlag() async {
+        // Arrange
+        let service = StubFeatureService(file("""
+            { "key": "isQiblaAREnabled", "type": "bool", "value": true }
+            """))
+        let sut = FeatureFlags(store: store, service: service, appVersion: "2.0")
+
+        // Act
+        await sut.refresh()
+
+        // Assert
+        XCTAssertTrue(sut.isQiblaAREnabled)
+        XCTAssertEqual(FeatureFlagKey.isQiblaAREnabled.rawValue, "isQiblaAREnabled")
+    }
+
     func test_quickAccessSurahNumbers_should_followFlag() async {
         // Arrange
         let service = StubFeatureService(file("""

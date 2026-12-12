@@ -80,6 +80,9 @@ extension AppRoute {
 
 extension EnvironmentValues {
     @Entry var featureAvailability: FeatureAvailability = .all
+    /// Whether the Qibla screen shows its AR button, as the feature flags
+    /// allow it.
+    @Entry var isQiblaAREnabled = false
     /// The What's New release Settings offers, as the feature flags allow
     /// it; nil hides the row.
     @Entry var whatsNewRelease: WhatsNewRelease? = .current

@@ -12,6 +12,7 @@ import UIKit
 struct QiblaView: View {
     let viewModel: QiblaViewModel
     @Environment(\.openURL) private var openURL
+    @Environment(\.isQiblaAREnabled) private var isQiblaAREnabled
     @State private var showsAR = false
 
     var body: some View {
@@ -53,7 +54,7 @@ struct QiblaView: View {
             ToolbarItem(placement: .principal) {
                 header
             }
-            if viewModel.status == .ready {
+            if isQiblaAREnabled && viewModel.status == .ready {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showsAR = true
@@ -68,6 +69,10 @@ struct QiblaView: View {
             if let bearing = viewModel.qiblaBearing {
                 QiblaARView(bearing: bearing, distanceText: viewModel.distanceText)
             }
+        }
+        .onChange(of: isQiblaAREnabled) { _, isEnabled in
+            // The config turned AR off while it was open.
+            if !isEnabled { showsAR = false }
         }
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
