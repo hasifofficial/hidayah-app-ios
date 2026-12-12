@@ -28,6 +28,8 @@ final class SearchViewModelTests: XCTestCase {
 
     private func makeViewModel(
         mathurat: FakeMathuratLoader = FakeMathuratLoader(entries: []),
+        hisn: FakeHisnLoader = FakeHisnLoader(chapters: []),
+        hisnLanguage: @escaping () -> HisnLanguage = { .malay },
         clock: TestClock = MathuratFixtures.clock(morning: true)
     ) -> SearchViewModel {
         SearchViewModel(
@@ -35,6 +37,8 @@ final class SearchViewModelTests: XCTestCase {
             catalog: catalog,
             store: store,
             mathuratLoader: mathurat,
+            hisnLoader: hisn,
+            hisnLanguage: hisnLanguage,
             now: { clock.now },
             calendar: TrackerDayKey.calendar
         )
@@ -370,6 +374,95 @@ final class SearchViewModelTests: XCTestCase {
 
         // Assert
         XCTAssertTrue(vm.filteredMathurat.isEmpty)
+    }
+
+    // MARK: - Hisnul Muslim
+
+    func test_updateKeyword_should_matchHisnChapterTitleIgnoringCase() {
+        // Arrange
+        let vm = makeViewModel(hisn: FakeHisnLoader())
+
+        // Act
+        vm.updateKeyword("MOSQUE")
+
+        // Assert
+        XCTAssertEqual(vm.filteredHisn.map(\.id), [12])
+    }
+
+    func test_updateKeyword_should_matchHisnArabicTitle() {
+        // Arrange
+        let vm = makeViewModel(hisn: FakeHisnLoader())
+
+        // Act
+        vm.updateKeyword("الثوب")
+
+        // Assert
+        XCTAssertEqual(vm.filteredHisn.map(\.id), [2])
+    }
+
+    func test_updateKeyword_should_notMatchHisnTranslation() {
+        // Arrange
+        let vm = makeViewModel(hisn: FakeHisnLoader())
+
+        // Act
+        vm.updateKeyword("clothed me")
+
+        // Assert
+        XCTAssertTrue(vm.filteredHisn.isEmpty)
+    }
+
+    func test_updateKeyword_should_loadHisnOnceInAppLanguage() {
+        // Arrange
+        let loader = FakeHisnLoader()
+        let vm = makeViewModel(hisn: loader)
+
+        // Act
+        vm.updateKeyword("waking")
+        vm.updateKeyword("mosque")
+
+        // Assert
+        XCTAssertEqual(loader.requests, [.malay])
+    }
+
+    func test_updateKeyword_should_followChosenHisnLanguage() {
+        // Arrange
+        let loader = FakeHisnLoader()
+        var language = HisnLanguage.english
+        let vm = makeViewModel(hisn: loader, hisnLanguage: { language })
+        vm.updateKeyword("mosque")
+
+        // Act
+        language = .indonesian
+        vm.updateKeyword("waking")
+        vm.updateKeyword("mosque")
+
+        // Assert
+        XCTAssertEqual(loader.requests, [.english, .indonesian])
+    }
+
+    func test_updateKeyword_should_clearHisn_when_keywordIsBlank() {
+        // Arrange
+        let vm = makeViewModel(hisn: FakeHisnLoader())
+        vm.updateKeyword("mosque")
+
+        // Act
+        vm.updateKeyword(" ")
+
+        // Assert
+        XCTAssertTrue(vm.filteredHisn.isEmpty)
+    }
+
+    func test_updateKeyword_should_leaveHisnEmpty_when_loadFails() {
+        // Arrange
+        let loader = FakeHisnLoader()
+        loader.error = HisnLoadError.missingResource
+        let vm = makeViewModel(hisn: loader)
+
+        // Act
+        vm.updateKeyword("mosque")
+
+        // Assert
+        XCTAssertTrue(vm.filteredHisn.isEmpty)
     }
 
     // MARK: - Notes

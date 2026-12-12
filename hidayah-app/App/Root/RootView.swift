@@ -146,7 +146,8 @@ struct RootView: View {
         )
         let searchViewModel = SearchViewModel(
             surahService: surahService,
-            mathuratLoader: mathuratLoader
+            mathuratLoader: mathuratLoader,
+            hisnLoader: hisnLoader
         )
 
         quranViewModel.onError = { [router] message in
@@ -195,6 +196,10 @@ struct RootView: View {
 
         searchViewModel.onSelectMathurat = { [router] entry in
             router.openMathurat(focusOrder: entry.order)
+        }
+
+        searchViewModel.onSelectHisn = { [router] chapter in
+            router.searchPath.append(.hisnChapter(id: chapter.id))
         }
 
         _quranViewModel = State(initialValue: quranViewModel)

@@ -21,15 +21,18 @@
 
 
 "search_header_title" = "Cari";
-"search_textfield_placeholder" = "Cari surah, nota atau Mathurat";
+"search_textfield_placeholder" = "Cari surah, nota, doa";
 "search_bookmarked_surah_section_title" = "Penanda";
 "search_surah_section_title" = "Surah";
 "search_mathurat_section_title" = "Al-Mathurat";
+"search_hisn_section_title" = "Hisnul Muslim";
+"search_idle_title" = "Cari dalam Hidayah";
+"search_idle_subtitle" = "Cari surah, penanda dan nota anda, serta doa.";
+"search_empty_title" = "Tiada Hasil";
+"search_empty_subtitle" = "Cuba perkataan lain, seperti nama surah atau keadaan seperti “musafir”.";
 
 "surah_list_header_title" = "Al-Quran";
 "surah_list_subtitle" = "%@ • %@ ayat";
-"surah_list_search_empty_title" = "Tiada Hasil Carian\n";
-"surah_list_search_empty_subtitle" = "Sila cuba kata kunci lain.";
 "surah_list_empty_list_title" = "Alamak!\n";
 "surah_list_empty_list_subtitle" = "Ada masalah berlaku.\nSila cuba lagi.";
 

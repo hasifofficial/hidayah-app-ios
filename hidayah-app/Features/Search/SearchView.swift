@@ -27,12 +27,13 @@ struct SearchView: View {
             } else if viewModel.keyword.trimmingCharacters(
                 in: .whitespacesAndNewlines
             ).isEmpty {
-                emptyState
+                messageState(title: "search_idle_title", subtitle: "search_idle_subtitle")
             } else if surahResults.isEmpty
                         && bookmarkResults.isEmpty
                         && noteResults.isEmpty
-                        && mathuratResults.isEmpty {
-                emptyState
+                        && mathuratResults.isEmpty
+                        && hisnResults.isEmpty {
+                messageState(title: "search_empty_title", subtitle: "search_empty_subtitle")
             } else {
                 List {
                     if !bookmarkResults.isEmpty {
@@ -127,6 +128,24 @@ struct SearchView: View {
                             sectionHeader("search_mathurat_section_title")
                         }
                     }
+
+                    if !hisnResults.isEmpty {
+                        Section {
+                            ForEach(hisnResults) { chapter in
+                                Button {
+                                    viewModel.onSelectHisn?(chapter)
+                                } label: {
+                                    HisnChapterRow(chapter: chapter)
+                                }
+                                .buttonStyle(.plain)
+                                .listRowInsets(EdgeInsets())
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                            }
+                        } header: {
+                            sectionHeader("search_hisn_section_title")
+                        }
+                    }
                 }
                 .listStyle(.plain)
             }
@@ -151,25 +170,21 @@ struct SearchView: View {
         availability.isEnabled(.mathurat) ? viewModel.filteredMathurat : []
     }
 
-    private var emptyState: some View {
+    private var hisnResults: [HisnChapter] {
+        availability.isEnabled(.hisn) ? viewModel.filteredHisn : []
+    }
+
+    /// Shown before anything is typed (what Search covers) and when nothing
+    /// matches (what to try instead).
+    private func messageState(title: String, subtitle: String) -> some View {
         ContentUnavailableView {
             Label {
-                Text(
-                    NSLocalizedString(
-                        "surah_list_search_empty_title",
-                        comment: ""
-                    )
-                )
+                Text(NSLocalizedString(title, comment: ""))
             } icon: {
                 IllustrationImage(name: Illustration.search, size: Illustration.emptyStateSize)
             }
         } description: {
-            Text(
-                NSLocalizedString(
-                    "surah_list_search_empty_subtitle",
-                    comment: ""
-                )
-            )
+            Text(NSLocalizedString(subtitle, comment: ""))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

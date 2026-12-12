@@ -21,15 +21,18 @@
 
 
 "search_header_title" = "Search";
-"search_textfield_placeholder" = "Search surah, notes or Mathurat";
+"search_textfield_placeholder" = "Search surahs, notes, du'as";
 "search_bookmarked_surah_section_title" = "Bookmark";
 "search_surah_section_title" = "Surah";
 "search_mathurat_section_title" = "Al-Mathurat";
+"search_hisn_section_title" = "Hisnul Muslim";
+"search_idle_title" = "Search Hidayah";
+"search_idle_subtitle" = "Find surahs, your bookmarks and notes, and du'as.";
+"search_empty_title" = "No Results";
+"search_empty_subtitle" = "Try another word, such as a surah name or an occasion like “travel”.";
 
 "surah_list_header_title" = "Quran";
 "surah_list_subtitle" = "%@ • %@ verses";
-"surah_list_search_empty_title" = "No Search Results\n";
-"surah_list_search_empty_subtitle" = "Please try type another keyword.";
 "surah_list_empty_list_title" = "Oops!\n";
 "surah_list_empty_list_subtitle" = "Something went wrong.\nPlease try again.";
 
