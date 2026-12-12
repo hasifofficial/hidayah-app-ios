@@ -203,7 +203,7 @@ final class HisnLibraryTests: XCTestCase {
         XCTAssertEqual(malay.title, "Doa ketika bangun dari tidur")
         XCTAssertEqual(english.arabicTitle, "أذكار الاستيقاظ من النوم")
         XCTAssertEqual(english.duas.first?.arabic, "اَلحَمدُ لِلهِ الَّذِي أحيَانَا بَعْدَ مَا أمَاتَنَا وَ إِلَيهِ النُّشُورُ")
-        XCTAssertEqual(english.duas.first?.reference, "Al-Bukhari [6312], see Fath al-Bari (11/113) and Muslim [2711](4/2083).")
+        XCTAssertEqual(english.duas.first?.reference, "Al-Bukhari with Fath al-Bari 11/113, Muslim 4/2083.")
     }
 
     func test_bundledHisn_should_titleChapter12AsGoingToTheMasjidInArabic() throws {
