@@ -245,4 +245,19 @@ final class HisnLibraryTests: XCTestCase {
         // Assert
         XCTAssertFalse(outsideQuran.contains { $0.rangeOfCharacter(from: arabicDigits) != nil })
     }
+
+    func test_bundledHisn_should_usePlainDigits_when_translationOrReference() throws {
+        // Arrange
+        let loader = BundleHisnLoader()
+        let arabicDigits = CharacterSet(charactersIn: "٠١٢٣٤٥٦٧٨٩")
+
+        for language in HisnLanguage.allCases {
+            // Act
+            let duas = try loader.chapters(in: language).flatMap(\.duas)
+
+            // Assert
+            XCTAssertFalse(duas.contains { $0.translation.rangeOfCharacter(from: arabicDigits) != nil }, "\(language)")
+            XCTAssertFalse(duas.contains { $0.reference.rangeOfCharacter(from: arabicDigits) != nil }, "\(language)")
+        }
+    }
 }
