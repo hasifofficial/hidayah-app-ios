@@ -39,7 +39,7 @@
 "bookmark_list_header_title" = "Penanda";
 "bookmark_list_subtitle" = "Ayat %@";
 "bookmark_list_empty_list_title" = "Anda belum punya penanda\n";
-"bookmark_list_empty_list_subtitle" = "Ketuk ikon penanda saat membaca untuk menambahkan penanda";
+"bookmark_list_empty_list_subtitle" = "Ketuk ikon penanda pada ayat untuk menyimpannya di sini.";
 
 "tracker_list_tab_bar_title" = "Pelacak";
 "tracker_list_header_title" = "Pelacak Istiqamah";
@@ -366,7 +366,6 @@
 "home_greeting" = "Assalamu'alaikum";
 "home_hijri_date_format" = "%@ H";
 "home_tracker_progress_format" = "%d dari %d selesai";
-"home_bookmarks_empty" = "Belum ada ayat tersimpan";
 "home_see_all" = "Lihat semua";
 "home_see_more" = "Lihat lainnya";
 "home_see_all_bookmarks_accessibility" = "Lihat semua penanda";
@@ -450,6 +449,9 @@
 "hisn_bookmark_list_count_format" = "%d doa tersimpan";
 "hisn_bookmark_list_empty_title" = "Belum Ada Penanda";
 "hisn_bookmark_list_empty_subtitle" = "Ketuk ikon penanda pada doa untuk menyimpannya di sini.";
+"home_see_all_hisn_bookmarks_accessibility" = "Lihat semua doa tersimpan";
+"home_see_more_hisn_bookmarks_accessibility" = "Lihat doa tersimpan lainnya";
+"hisn_bookmark_card_detail" = "Doa %d";
 "hisn_bookmark_subtitle_format" = "Bab %1$d · Doa %2$d";
 "hisn_bookmark_accessibility" = "Tandai doa %d";
 "hisn_remove_bookmark_accessibility" = "Hapus penanda doa %d";

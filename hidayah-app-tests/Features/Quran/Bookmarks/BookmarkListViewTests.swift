@@ -86,7 +86,7 @@ final class BookmarkListViewTests: ViewsTestCase {
 
         // Assert
         XCTAssertTrue(host.contains("You have no bookmarks"))
-        XCTAssertTrue(host.contains("Tap on bookmark icon when reading to add bookmark"))
+        XCTAssertTrue(host.contains("Tap the bookmark icon on an ayah to save it here."))
     }
 
     func test_bookmarkListView_should_showPlaceholdersWhileLoading() async {

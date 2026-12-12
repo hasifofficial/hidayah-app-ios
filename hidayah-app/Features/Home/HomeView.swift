@@ -29,6 +29,10 @@ struct HomeView: View {
     /// Shows the prayer times card above the tracker.
     var prayerManager: PrayerTimesManager? = nil
     var onOpenPrayerTimes: () -> Void = {}
+    /// Adds a Hisnul Muslim tab to the bookmarks section.
+    var hisnViewModel: HisnulMuslimViewModel? = nil
+    var onOpenHisnBookmarks: () -> Void = {}
+    var onSelectHisnBookmark: (HisnBookmarkedDua) -> Void = { _ in }
 
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.featureAvailability) private var availability
@@ -62,8 +66,11 @@ struct HomeView: View {
                 if availability.isEnabled(.quran) {
                     quickAccess
                         .loadAnimation(delay: 0.12, offset: 12)
+                }
 
-                    bookmarksSection
+                // A section shows only once it has bookmarks.
+                ForEach(bookmarkKinds.filter { bookmarkCount($0) > 0 }, id: \.self) { kind in
+                    bookmarksSection(kind)
                         .loadAnimation(delay: 0.16, offset: 12)
                 }
             }
@@ -95,6 +102,9 @@ struct HomeView: View {
             today = now()
             quranViewModel.loadIfNeeded()
             bookmarkViewModel.loadIfNeeded()
+            if bookmarkKinds.contains(.hisn) {
+                hisnViewModel?.loadIfNeeded()
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -371,53 +381,92 @@ struct HomeView: View {
     /// are more.
     static let maxBookmarks = 5
 
-    private var bookmarksSection: some View {
-        let bookmarks = bookmarkViewModel.bookmarks
+    /// Home's bookmark sections: one for each feature that's on.
+    private var bookmarkKinds: [HomeBookmarkKind] {
+        var kinds: [HomeBookmarkKind] = []
+        if availability.isEnabled(.quran) { kinds.append(.quran) }
+        if hisnViewModel != nil, availability.isEnabled(.hisn) { kinds.append(.hisn) }
+        return kinds
+    }
 
-        return VStack(alignment: .leading, spacing: 10) {
-            sectionHeader(
-                NSLocalizedString("bookmark_list_header_title", comment: ""),
-                seeAllLabel: NSLocalizedString("home_see_all_bookmarks_accessibility", comment: ""),
-                onSeeAll: bookmarks.isEmpty ? nil : onOpenBookmarks
-            )
-            .readableColumn()
-
-            if bookmarks.isEmpty {
-                bookmarksEmptyState
-                    .readableColumn()
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 10) {
-                        ForEach(bookmarks.prefix(Self.maxBookmarks)) { item in
-                            Button {
-                                onSelectBookmark(item)
-                            } label: {
-                                QuickAccessSurahCard(
-                                    surah: item.surah,
-                                    detail: String(
-                                        format: NSLocalizedString("bookmark_list_subtitle", comment: ""),
-                                        "\(item.bookmark.numberInSurah)"
-                                    ),
-                                    illustration: Illustration.bookmark
-                                )
-                            }
-                            .buttonStyle(.plain)
-                        }
-
-                        if bookmarks.count > Self.maxBookmarks {
-                            seeMoreCard
-                        }
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                .contentMargins(.horizontal, rowInset, for: .scrollContent)
-                .defaultScrollAnchor(.leading)
-            }
+    private func bookmarkCount(_ kind: HomeBookmarkKind) -> Int {
+        switch kind {
+        case .quran: bookmarkViewModel.bookmarks.count
+        case .hisn: hisnViewModel?.bookmarkedDuas.count ?? 0
         }
     }
 
-    private var seeMoreCard: some View {
-        Button(action: onOpenBookmarks) {
+    /// A bookmark section: a row of up to five cards and a "See more" card
+    /// when there are more.
+    private func bookmarksSection(_ kind: HomeBookmarkKind) -> some View {
+        let count = bookmarkCount(kind)
+        let openList = kind == .quran ? onOpenBookmarks : onOpenHisnBookmarks
+        // With one section it's just "Bookmarks"; with two, each says
+        // what it holds.
+        let title = bookmarkKinds.count > 1 ? kind.sectionTitleKey : "bookmark_list_header_title"
+
+        return VStack(alignment: .leading, spacing: 10) {
+            sectionHeader(
+                NSLocalizedString(title, comment: ""),
+                seeAllLabel: NSLocalizedString(kind.seeAllLabelKey, comment: ""),
+                onSeeAll: openList
+            )
+            .readableColumn()
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 10) {
+                    switch kind {
+                    case .quran:
+                        quranBookmarkCards
+                    case .hisn:
+                        hisnBookmarkCards
+                    }
+
+                    if count > Self.maxBookmarks {
+                        seeMoreCard(
+                            label: NSLocalizedString(kind.seeMoreLabelKey, comment: ""),
+                            action: openList
+                        )
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .contentMargins(.horizontal, rowInset, for: .scrollContent)
+            .defaultScrollAnchor(.leading)
+        }
+    }
+
+    private var quranBookmarkCards: some View {
+        ForEach(bookmarkViewModel.bookmarks.prefix(Self.maxBookmarks)) { item in
+            Button {
+                onSelectBookmark(item)
+            } label: {
+                QuickAccessSurahCard(
+                    surah: item.surah,
+                    detail: String(
+                        format: NSLocalizedString("bookmark_list_subtitle", comment: ""),
+                        "\(item.bookmark.numberInSurah)"
+                    ),
+                    illustration: Illustration.bookmark
+                )
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var hisnBookmarkCards: some View {
+        ForEach((hisnViewModel?.bookmarkedDuas ?? []).prefix(Self.maxBookmarks)) { item in
+            Button {
+                onSelectHisnBookmark(item)
+            } label: {
+                HisnBookmarkCard(item: item)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func seeMoreCard(label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             VStack(spacing: 10) {
                 ZStack {
                     Circle()
@@ -446,35 +495,7 @@ struct HomeView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(NSLocalizedString("home_see_more_bookmarks_accessibility", comment: ""))
-    }
-
-    private var bookmarksEmptyState: some View {
-        HStack(spacing: 12) {
-            IllustrationImage(name: Illustration.bookmark, size: 46)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(NSLocalizedString("home_bookmarks_empty", comment: ""))
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.title)
-
-                Text(NSLocalizedString("bookmark_list_empty_list_subtitle", comment: ""))
-                    .font(.system(size: 13))
-                    .foregroundColor(.textGray)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            // Takes exactly the room beside the illustration, so wrapped
-            // text can't push the card wider than the screen and let Home
-            // scroll sideways (as the tracker card once did).
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(16)
-        .background {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color.backgroundGray)
-        }
-        .padding(.horizontal, 16)
-        .accessibilityElement(children: .combine)
+        .accessibilityLabel(label)
     }
 
     /// Side space for the sideways rows, so they run to the screen edges
@@ -518,6 +539,34 @@ private extension View {
     /// and starts under the large title.
     func readableColumn() -> some View {
         frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The kinds of bookmark Home shows, each in its own section.
+enum HomeBookmarkKind: Hashable {
+    case quran
+    case hisn
+
+    /// The section title when Home shows both kinds.
+    var sectionTitleKey: String {
+        switch self {
+        case .quran: "bookmark_list_saved_title"
+        case .hisn: "hisn_bookmark_list_saved_title"
+        }
+    }
+
+    var seeAllLabelKey: String {
+        switch self {
+        case .quran: "home_see_all_bookmarks_accessibility"
+        case .hisn: "home_see_all_hisn_bookmarks_accessibility"
+        }
+    }
+
+    var seeMoreLabelKey: String {
+        switch self {
+        case .quran: "home_see_more_bookmarks_accessibility"
+        case .hisn: "home_see_more_hisn_bookmarks_accessibility"
+        }
     }
 }
 

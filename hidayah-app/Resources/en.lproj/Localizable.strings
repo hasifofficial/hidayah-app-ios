@@ -39,7 +39,7 @@
 "bookmark_list_header_title" = "Bookmarks";
 "bookmark_list_subtitle" = "Verse %@";
 "bookmark_list_empty_list_title" = "You have no bookmarks\n";
-"bookmark_list_empty_list_subtitle" = "Tap on bookmark icon when reading to add bookmark";
+"bookmark_list_empty_list_subtitle" = "Tap the bookmark icon on an ayah to save it here.";
 
 "tracker_list_tab_bar_title" = "Tracker";
 "tracker_list_header_title" = "Istiqamah Tracker";
@@ -366,7 +366,6 @@
 "home_greeting" = "Assalamualaikum";
 "home_hijri_date_format" = "%@ AH";
 "home_tracker_progress_format" = "%d of %d done";
-"home_bookmarks_empty" = "No saved ayahs yet";
 "home_see_all" = "See all";
 "home_see_more" = "See more";
 "home_see_all_bookmarks_accessibility" = "See all bookmarks";
@@ -450,6 +449,9 @@
 "hisn_bookmark_list_count_format" = "%d saved du'as";
 "hisn_bookmark_list_empty_title" = "No Bookmarks Yet";
 "hisn_bookmark_list_empty_subtitle" = "Tap the bookmark icon on a du'a to save it here.";
+"home_see_all_hisn_bookmarks_accessibility" = "See all saved du'as";
+"home_see_more_hisn_bookmarks_accessibility" = "See more saved du'as";
+"hisn_bookmark_card_detail" = "Du'a %d";
 "hisn_bookmark_subtitle_format" = "Chapter %1$d · Du'a %2$d";
 "hisn_bookmark_accessibility" = "Bookmark du'a %d";
 "hisn_remove_bookmark_accessibility" = "Remove bookmark from du'a %d";

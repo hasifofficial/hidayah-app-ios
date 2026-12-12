@@ -516,6 +516,14 @@ struct RootView: View {
                 prayerManager: prayerManager,
                 onOpenPrayerTimes: {
                     router.homePath.append(.prayerTimes)
+                },
+                hisnViewModel: hisnViewModel,
+                onOpenHisnBookmarks: {
+                    router.homePath.append(.hisnBookmarks)
+                },
+                onSelectHisnBookmark: { item in
+                    hisnViewModel.focusedDuaID = item.dua.id
+                    router.homePath.append(.hisnChapter(id: item.chapter.id))
                 }
             )
             .navigationDestination(for: AppRoute.self) { route in
