@@ -33,12 +33,20 @@ final class FeatureAvailabilityTests: XCTestCase {
         XCTAssertEqual(sut.visibleTabs, AppTab.allCases)
     }
 
-    func test_visibleTabs_should_hideReadingAndSearch_when_quranAndMathuratOff() {
+    func test_visibleTabs_should_hideReadingAndSearch_when_readingFeaturesOff() {
+        // Arrange
+        let sut = FeatureAvailability(disabled: [.quran, .mathurat, .hisn])
+
+        // Act & Assert
+        XCTAssertEqual(sut.visibleTabs, [.home, .tracker])
+    }
+
+    func test_visibleTabs_should_showReadingAndSearch_when_onlyHisnOn() {
         // Arrange
         let sut = FeatureAvailability(disabled: [.quran, .mathurat])
 
         // Act & Assert
-        XCTAssertEqual(sut.visibleTabs, [.home, .tracker])
+        XCTAssertEqual(sut.visibleTabs, AppTab.allCases)
     }
 
     func test_allowedPrefix_should_cutPathAtFirstDisabledScreen() {

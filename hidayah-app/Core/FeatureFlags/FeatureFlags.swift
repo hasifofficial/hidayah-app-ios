@@ -11,6 +11,7 @@ import Observation
 enum FeatureFlagKey: String, CaseIterable, Sendable {
     case isQuranEnabled
     case isMathuratEnabled
+    case isHisnulMuslimEnabled
     case isTasbihEnabled
     case isQiblaEnabled
     case isRakaatTrackerEnabled
@@ -177,6 +178,8 @@ extension AppFeature {
             return .isQuranEnabled
         case .mathurat:
             return .isMathuratEnabled
+        case .hisn:
+            return .isHisnulMuslimEnabled
         case .tasbih:
             return .isTasbihEnabled
         case .qibla:
@@ -197,12 +200,13 @@ extension AppFeature {
     /// Whether the feature shows when the config doesn't set its flag (key
     /// missing or wrong type, or no config downloaded yet). Quran,
     /// Al-Mathurat and the Istiqamah Tracker are on without the config;
-    /// Haid & Nifas stays hidden until the config turns it on.
+    /// Haid & Nifas and Hisnul Muslim stay hidden until the config turns
+    /// them on.
     var isEnabledByDefault: Bool {
         switch self {
         case .quran, .mathurat, .tracker:
             return true
-        case .prayer, .tasbih, .qibla, .rakaat, .qada, .haid:
+        case .hisn, .prayer, .tasbih, .qibla, .rakaat, .qada, .haid:
             return false
         }
     }

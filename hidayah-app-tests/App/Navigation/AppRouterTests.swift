@@ -164,6 +164,30 @@ final class AppRouterTests: XCTestCase {
         XCTAssertEqual(sut.mathuratFocusOrder, 7)
     }
 
+    func test_openHisnulMuslim_should_pushChapterOverList() {
+        // Arrange
+        sut.selectTab(.search)
+
+        // Act
+        sut.openHisnulMuslim(chapter: 5)
+
+        // Assert
+        XCTAssertEqual(sut.selectedTab, .reading)
+        XCTAssertEqual(sut.readingPath, [.hisnulMuslim, .hisnChapter(id: 5)])
+    }
+
+    func test_apply_should_closeHisnScreens_when_flagTurnsItOff() {
+        // Arrange
+        sut.openHisnulMuslim(chapter: 5)
+
+        // Act
+        sut.apply(FeatureAvailability(disabled: [.hisn]))
+
+        // Assert
+        XCTAssertTrue(sut.readingPath.isEmpty)
+        XCTAssertEqual(sut.selectedTab, .reading)
+    }
+
     func test_selectTab_should_saveAndRestoreHomePath() {
         // Arrange
         sut.selectTab(.home)

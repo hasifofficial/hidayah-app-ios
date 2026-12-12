@@ -424,6 +424,33 @@
 "mathurat_load_error" = "Teks Al-Ma'tsurat tidak dapat dimuat.";
 "mathurat_retry" = "Coba Lagi";
 
+"explore_hisn_subtitle" = "Doa dari Al-Qur'an dan Sunnah untuk setiap keadaan.";
+"reading_hisn_subtitle" = "Doa dari Al-Qur'an dan Sunnah untuk setiap keadaan.";
+
+"hisn_header_title" = "Hisnul Muslim";
+"hisn_header_label" = "Benteng Seorang Muslim";
+"hisn_about" = "Hisnul Muslim, disusun oleh Sa'id bin Ali bin Wahf Al-Qahthani, menghimpun doa dan zikir dari Al-Qur'an dan Sunnah yang sahih untuk saat-saat sehari-hari: bangun tidur, makan, bepergian, sakit, dan lainnya. Setiap doa disertai sumber riwayatnya.";
+"hisn_search_prompt" = "Cari bab atau doa";
+"hisn_dua_count_one" = "1 doa";
+"hisn_dua_count_format" = "%d doa";
+"hisn_chapter_number_format" = "Bab %d";
+"hisn_chapter_label_format" = "Hisnul Muslim · Bab %d";
+"hisn_chapter_missing" = "Bab ini tidak dapat ditemukan.";
+"hisn_share_accessibility" = "Bagikan doa %d";
+"hisn_reference_accessibility" = "Diriwayatkan dalam %@";
+"hisn_load_error" = "Teks Hisnul Muslim tidak dapat dimuat.";
+"hisn_retry" = "Coba Lagi";
+"hisn_translation_language" = "Pilih terjemahan";
+"hisn_bookmark_list_header_title" = "Penanda";
+"hisn_bookmark_list_saved_title" = "Doa Tersimpan";
+"hisn_bookmark_list_count_one" = "1 doa tersimpan";
+"hisn_bookmark_list_count_format" = "%d doa tersimpan";
+"hisn_bookmark_list_empty_title" = "Belum Ada Penanda";
+"hisn_bookmark_list_empty_subtitle" = "Ketuk ikon penanda pada doa untuk menyimpannya di sini.";
+"hisn_bookmark_subtitle_format" = "Bab %1$d · Doa %2$d";
+"hisn_bookmark_accessibility" = "Tandai doa %d";
+"hisn_remove_bookmark_accessibility" = "Hapus penanda doa %d";
+
 /* What's New */
 "whats_new_title" = "Yang Baru";
 "whats_new_performance_title" = "Lebih Cepat dan Lebih Andal";

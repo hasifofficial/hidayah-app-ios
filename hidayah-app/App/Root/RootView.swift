@@ -85,6 +85,7 @@ struct RootView: View {
     @State private var noteListViewModel = QuranNoteListViewModel()
     @State private var searchViewModel: SearchViewModel
     @State private var mathuratViewModel: MathuratViewModel
+    @State private var hisnViewModel: HisnulMuslimViewModel
     @State private var reflectionModel: HomeReflectionModel
     /// Shared so the count survives leaving and reopening Tasbih.
     @State private var tasbihViewModel = TasbihViewModel()
@@ -106,6 +107,7 @@ struct RootView: View {
         taskManager: TaskManager,
         router: AppRouter,
         mathuratLoader: MathuratLoading = BundleMathuratLoader(),
+        hisnLoader: HisnLoading = BundleHisnLoader(),
         reflectionGenerator: any TrackerReflectionGenerating = TrackerReflection.makeDefault(),
         whatsNewRelease: WhatsNewRelease? = .current,
         qiblaSensor: QiblaSensing? = nil,
@@ -200,6 +202,9 @@ struct RootView: View {
         _searchViewModel = State(initialValue: searchViewModel)
         _mathuratViewModel = State(
             initialValue: MathuratViewModel(loader: mathuratLoader)
+        )
+        _hisnViewModel = State(
+            initialValue: HisnulMuslimViewModel(loader: hisnLoader)
         )
         _reflectionModel = State(
             initialValue: HomeReflectionModel(generator: reflectionGenerator)
@@ -523,6 +528,9 @@ struct RootView: View {
                 onOpenMathurat: {
                     router.readingPath.append(.mathurat)
                 },
+                onOpenHisnulMuslim: {
+                    router.readingPath.append(.hisnulMuslim)
+                },
                 onOpenSettings: {
                     router.settingsPresented = true
                 }
@@ -666,6 +674,25 @@ struct RootView: View {
             quranListDestination
         case .mathurat:
             mathuratDestination
+        case .hisnulMuslim:
+            HisnulMuslimView(
+                viewModel: hisnViewModel,
+                onSelect: { chapter in router.push(.hisnChapter(id: chapter.id)) },
+                onOpenBookmarks: { router.push(.hisnBookmarks) },
+                onOpenSettings: { router.settingsPresented = true }
+            )
+        case .hisnBookmarks:
+            HisnBookmarkListView(
+                viewModel: hisnViewModel,
+                onSelect: { chapter in router.push(.hisnChapter(id: chapter.id)) },
+                onOpenSettings: { router.settingsPresented = true }
+            )
+        case .hisnChapter(let id):
+            HisnChapterView(
+                viewModel: hisnViewModel,
+                chapterID: id,
+                onOpenSettings: { router.settingsPresented = true }
+            )
         case .tasbih:
             tasbihDestination
         case .qibla:

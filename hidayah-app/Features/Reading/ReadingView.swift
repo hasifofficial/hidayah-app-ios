@@ -10,6 +10,7 @@ import SwiftUI
 struct ReadingView: View {
     let onOpenQuran: () -> Void
     let onOpenMathurat: () -> Void
+    var onOpenHisnulMuslim: () -> Void = {}
     let onOpenSettings: () -> Void
 
     @Environment(\.featureAvailability) private var availability
@@ -37,6 +38,17 @@ struct ReadingView: View {
                         action: onOpenMathurat
                     )
                     .loadAnimation(delay: 0.05, offset: 12)
+                }
+
+                if availability.isEnabled(.hisn) {
+                    FeatureCard(
+                        icon: AppFeature.hisn.icon,
+                        illustration: AppFeature.hisn.illustration,
+                        title: NSLocalizedString("hisn_header_title", comment: ""),
+                        subtitle: NSLocalizedString("reading_hisn_subtitle", comment: ""),
+                        action: onOpenHisnulMuslim
+                    )
+                    .loadAnimation(delay: 0.1, offset: 12)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

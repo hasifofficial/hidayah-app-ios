@@ -11,6 +11,7 @@ import Foundation
 enum AppFeature: String, CaseIterable, Identifiable {
     case quran
     case mathurat
+    case hisn
     case prayer
     case tasbih
     case qibla
@@ -34,6 +35,8 @@ enum AppFeature: String, CaseIterable, Identifiable {
             return NSLocalizedString("surah_list_header_title", comment: "")
         case .mathurat:
             return NSLocalizedString("mathurat_header_title", comment: "")
+        case .hisn:
+            return NSLocalizedString("hisn_header_title", comment: "")
         case .prayer:
             return NSLocalizedString("prayer_header_title", comment: "")
         case .tasbih:
@@ -73,6 +76,8 @@ enum AppFeature: String, CaseIterable, Identifiable {
             return "book.fill"
         case .mathurat:
             return "sun.horizon.fill"
+        case .hisn:
+            return "hands.and.sparkles.fill"
         case .prayer:
             return "clock.fill"
         case .tasbih:
@@ -114,6 +119,8 @@ enum AppFeature: String, CaseIterable, Identifiable {
             return .route(.quranList)
         case .mathurat:
             return .route(.mathurat)
+        case .hisn:
+            return .route(.hisnulMuslim)
         case .prayer:
             return .route(.prayerTimes)
         case .tasbih:

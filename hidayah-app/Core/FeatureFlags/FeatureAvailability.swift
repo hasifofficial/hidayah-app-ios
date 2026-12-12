@@ -28,7 +28,7 @@ struct FeatureAvailability: Equatable, Sendable {
         case .home:
             return true
         case .reading, .search:
-            return isEnabled(.quran) || isEnabled(.mathurat)
+            return isEnabled(.quran) || isEnabled(.mathurat) || isEnabled(.hisn)
         case .tracker:
             return isEnabled(.tracker)
         }
@@ -60,6 +60,8 @@ extension AppRoute {
             return .quran
         case .mathurat:
             return .mathurat
+        case .hisnulMuslim, .hisnChapter, .hisnBookmarks:
+            return .hisn
         case .tasbih:
             return .tasbih
         case .qibla:
