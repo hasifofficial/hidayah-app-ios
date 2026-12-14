@@ -12,6 +12,7 @@ struct SurahDetailView: View {
 
     @State private var activeSelection: DetailSelection?
     @State private var showingReadingSettings = false
+    @State private var showingTajweedGuide = false
     @State private var noteTarget: QuranNoteTarget?
 
     @AppStorage(
@@ -122,6 +123,22 @@ struct SurahDetailView: View {
         .navigationTitle(viewModel.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // Only while the colours are on, so the key is one tap away
+            // while reading.
+            if showTajweed {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingTajweedGuide = true
+                    } label: {
+                        Image(systemName: "info.circle")
+                            .foregroundColor(.primary)
+                    }
+                    .accessibilityLabel(
+                        NSLocalizedString("tajweed_guide_title", comment: "")
+                    )
+                }
+            }
+
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showingReadingSettings = true
@@ -136,6 +153,11 @@ struct SurahDetailView: View {
                     )
                 )
             }
+        }
+        .sheet(isPresented: $showingTajweedGuide) {
+            TajweedGuideView()
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingReadingSettings) {
             ReadingSettingsView(showsReadingMode: true)

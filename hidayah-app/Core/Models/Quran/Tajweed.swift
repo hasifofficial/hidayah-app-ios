@@ -61,6 +61,11 @@ enum TajweedLegendItem: CaseIterable, Sendable {
         case .notPronounced: return "tajweed_rule_not_pronounced"
         }
     }
+
+    /// One line on how the rule is read, for the Tajweed Guide.
+    var descriptionKey: String {
+        titleKey + "_description"
+    }
 }
 
 extension TajweedRule {

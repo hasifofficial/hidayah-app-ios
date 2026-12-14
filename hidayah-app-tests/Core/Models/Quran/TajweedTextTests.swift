@@ -157,4 +157,17 @@ final class TajweedTextTests: XCTestCase {
         // Assert
         XCTAssertEqual(missing, [])
     }
+
+    func test_legendDescriptions_should_beLocalized() {
+        // Arrange
+        let items = TajweedLegendItem.allCases
+
+        // Act
+        let missing = items.filter {
+            NSLocalizedString($0.descriptionKey, comment: "") == $0.descriptionKey
+        }
+
+        // Assert
+        XCTAssertEqual(missing, [])
+    }
 }
