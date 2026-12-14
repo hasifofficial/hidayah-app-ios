@@ -29,6 +29,11 @@ struct SurahDetailView: View {
         store: Storage.userDefaults
     ) private var showNotes = true
 
+    @AppStorage(
+        Storage.StorageKey.quranShowTajweed.rawValue,
+        store: Storage.userDefaults
+    ) private var showTajweed = false
+
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -78,6 +83,9 @@ struct SurahDetailView: View {
         .onAppear {
             viewModel.loadIfNeeded()
             viewModel.refreshNotes()
+        }
+        .onChange(of: showTajweed) { _, isOn in
+            viewModel.showTajweedChanged(isOn)
         }
         .navigationDestination(item: $noteTarget) { target in
             QuranNoteEditorView(
@@ -266,7 +274,8 @@ struct SurahDetailView: View {
                 arabic: ayah.arabic,
                 translation: showTranslation ? ayah.translation : nil,
                 translationIsRTL: ayah.translationIsRTL,
-                arabicFontSize: arabicFontSize
+                arabicFontSize: arabicFontSize,
+                tajweed: showTajweed ? ayah.tajweed : nil
             )
 
             if showNotes, let note = viewModel.note(for: ayah) {
