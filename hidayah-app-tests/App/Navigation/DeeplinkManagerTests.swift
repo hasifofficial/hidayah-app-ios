@@ -169,6 +169,57 @@ final class DeeplinkManagerTests: XCTestCase {
         XCTAssertNil(router.mathuratFocusOrder)
     }
 
+    func test_handleDeepLink_should_openHisnulMuslim() {
+        // Arrange
+        router.selectTab(.tracker)
+        router.settingsPresented = true
+
+        // Act
+        let handled = handle("hidayahapp://inAppDeeplink/hisn")
+
+        // Assert
+        XCTAssertTrue(handled)
+        XCTAssertEqual(router.selectedTab, .reading)
+        XCTAssertEqual(router.readingPath, [.hisnulMuslim])
+        XCTAssertFalse(router.settingsPresented)
+    }
+
+    func test_handleDeepLink_should_openHisnChapter() {
+        // Arrange
+        let url = "hidayahapp://inAppDeeplink/hisn/27"
+
+        // Act
+        let handled = handle(url)
+
+        // Assert
+        XCTAssertTrue(handled)
+        XCTAssertEqual(router.readingPath, [.hisnulMuslim, .hisnChapter(id: 27)])
+    }
+
+    func test_handleDeepLink_should_ignoreNonNumericHisnChapter() {
+        // Arrange
+        let url = "hidayahapp://inAppDeeplink/hisn/abc"
+
+        // Act
+        let handled = handle(url)
+
+        // Assert
+        XCTAssertTrue(handled)
+        XCTAssertEqual(router.readingPath, [.hisnulMuslim])
+    }
+
+    func test_handleDeepLink_should_ignoreHisn_when_flagTurnsItOff() {
+        // Arrange
+        router.apply(FeatureAvailability(disabled: [.hisn]))
+
+        // Act
+        let handled = handle("hidayahapp://inAppDeeplink/hisn/3")
+
+        // Assert
+        XCTAssertFalse(handled)
+        XCTAssertTrue(router.readingPath.isEmpty)
+    }
+
     func test_handleDeepLink_should_openQiblaFromExplore() {
         // Arrange
         router.selectTab(.tracker)

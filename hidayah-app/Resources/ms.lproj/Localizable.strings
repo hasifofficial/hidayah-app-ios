@@ -21,22 +21,25 @@
 
 
 "search_header_title" = "Cari";
-"search_textfield_placeholder" = "Cari surah, nota atau Mathurat";
+"search_textfield_placeholder" = "Cari surah, nota, doa";
 "search_bookmarked_surah_section_title" = "Penanda";
 "search_surah_section_title" = "Surah";
 "search_mathurat_section_title" = "Al-Mathurat";
+"search_hisn_section_title" = "Hisnul Muslim";
+"search_idle_title" = "Cari dalam Hidayah";
+"search_idle_subtitle" = "Cari surah, penanda dan nota anda, serta doa.";
+"search_empty_title" = "Tiada Hasil";
+"search_empty_subtitle" = "Cuba perkataan lain, seperti nama surah atau keadaan seperti “musafir”.";
 
 "surah_list_header_title" = "Al-Quran";
 "surah_list_subtitle" = "%@ • %@ ayat";
-"surah_list_search_empty_title" = "Tiada Hasil Carian\n";
-"surah_list_search_empty_subtitle" = "Sila cuba kata kunci lain.";
 "surah_list_empty_list_title" = "Alamak!\n";
 "surah_list_empty_list_subtitle" = "Ada masalah berlaku.\nSila cuba lagi.";
 
 "bookmark_list_header_title" = "Penanda";
 "bookmark_list_subtitle" = "Ayat %@";
 "bookmark_list_empty_list_title" = "Anda belum ada penanda\n";
-"bookmark_list_empty_list_subtitle" = "Ketik ikon penanda semasa membaca untuk menambah penanda";
+"bookmark_list_empty_list_subtitle" = "Ketik ikon penanda pada ayat untuk menyimpannya di sini.";
 
 "tracker_list_tab_bar_title" = "Penjejak";
 "tracker_list_header_title" = "Penjejak Istiqamah";
@@ -363,7 +366,6 @@
 "home_greeting" = "Assalamualaikum";
 "home_hijri_date_format" = "%@ H";
 "home_tracker_progress_format" = "%d daripada %d selesai";
-"home_bookmarks_empty" = "Belum ada ayat disimpan";
 "home_see_all" = "Lihat semua";
 "home_see_more" = "Lihat lagi";
 "home_see_all_bookmarks_accessibility" = "Lihat semua penanda";
@@ -423,6 +425,36 @@
 "mathurat_entry_fallback_title" = "Zikir %d";
 "mathurat_load_error" = "Teks Al-Mathurat tidak dapat dimuatkan.";
 "mathurat_retry" = "Cuba Lagi";
+
+"explore_hisn_subtitle" = "Doa daripada al-Quran dan Sunnah untuk setiap keadaan.";
+"reading_hisn_subtitle" = "Doa daripada al-Quran dan Sunnah untuk setiap keadaan.";
+
+"hisn_header_title" = "Hisnul Muslim";
+"hisn_header_label" = "Benteng Seorang Muslim";
+"hisn_about" = "Hisnul Muslim, disusun oleh Sa'id bin Ali bin Wahf Al-Qahtani, menghimpunkan doa dan zikir daripada al-Quran dan Sunnah yang sahih untuk saat-saat kehidupan seharian: bangun tidur, makan, bermusafir, sakit dan banyak lagi. Setiap doa disertakan sumber riwayatnya.";
+"hisn_search_prompt" = "Cari bab atau doa";
+"hisn_dua_count_one" = "1 doa";
+"hisn_dua_count_format" = "%d doa";
+"hisn_chapter_number_format" = "Bab %d";
+"hisn_chapter_label_format" = "Hisnul Muslim · Bab %d";
+"hisn_chapter_missing" = "Bab ini tidak dapat ditemui.";
+"hisn_share_accessibility" = "Kongsi doa %d";
+"hisn_reference_accessibility" = "Diriwayatkan dalam %@";
+"hisn_load_error" = "Teks Hisnul Muslim tidak dapat dimuatkan.";
+"hisn_retry" = "Cuba Lagi";
+"hisn_translation_language" = "Pilih terjemahan";
+"hisn_bookmark_list_header_title" = "Penanda";
+"hisn_bookmark_list_saved_title" = "Doa Disimpan";
+"hisn_bookmark_list_count_one" = "1 doa disimpan";
+"hisn_bookmark_list_count_format" = "%d doa disimpan";
+"hisn_bookmark_list_empty_title" = "Belum Ada Penanda";
+"hisn_bookmark_list_empty_subtitle" = "Ketik ikon penanda pada doa untuk menyimpannya di sini.";
+"home_see_all_hisn_bookmarks_accessibility" = "Lihat semua doa disimpan";
+"home_see_more_hisn_bookmarks_accessibility" = "Lihat lagi doa disimpan";
+"hisn_bookmark_card_detail" = "Doa %d";
+"hisn_bookmark_subtitle_format" = "Bab %1$d · Doa %2$d";
+"hisn_bookmark_accessibility" = "Tanda doa %d";
+"hisn_remove_bookmark_accessibility" = "Buang penanda doa %d";
 
 /* What's New */
 "whats_new_title" = "Apa yang Baharu";

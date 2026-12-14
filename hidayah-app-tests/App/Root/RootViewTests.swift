@@ -31,6 +31,9 @@ final class RootViewTests: ViewsTestCase {
     private var router: AppRouter!
     private var taskManager: TaskManager!
     private var sharedBookmarks: [SurahBookmark] = []
+    /// Hisnul Muslim bookmarks already in the shared store, set aside so
+    /// Home's bookmark tab starts the same every run, and put back after.
+    private var savedHisnBookmarks: [HisnBookmark] = []
 
     override func setUp() {
         super.setUp()
@@ -41,12 +44,26 @@ final class RootViewTests: ViewsTestCase {
         router = AppRouter()
         taskManager = ViewsFixtures.makeTaskManager()
         sharedBookmarks = []
+        savedHisnBookmarks = HidayahStore.shared.hisnBookmarks()
+        for bookmark in savedHisnBookmarks {
+            HidayahStore.shared.toggleHisnBookmark(bookmark)
+        }
     }
 
     override func tearDown() {
         // Undo bookmarks added to the shared store used by RootView.
         for bookmark in sharedBookmarks {
             HidayahStore.shared.toggleBookmark(bookmark)
+        }
+        for bookmark in HidayahStore.shared.hisnBookmarks() {
+            HidayahStore.shared.toggleHisnBookmark(bookmark)
+        }
+        // Oldest first, so they keep their order.
+        for (offset, bookmark) in savedHisnBookmarks.reversed().enumerated() {
+            HidayahStore.shared.toggleHisnBookmark(
+                bookmark,
+                now: Date().addingTimeInterval(Double(offset))
+            )
         }
         super.tearDown()
     }
@@ -128,7 +145,6 @@ final class RootViewTests: ViewsTestCase {
         XCTAssertTrue(host.contains("tasks are waiting for you today"))
         XCTAssertTrue(host.labels().contains("Today"))
         XCTAssertTrue(host.contains("Istiqamah Tracker"))
-        XCTAssertTrue(host.contains("No saved ayahs yet"))
         for tab in tabs {
             XCTAssertTrue(host.labels().contains { $0.hasPrefix(tab) }, "Missing tab \(tab)")
         }
@@ -212,15 +228,93 @@ final class RootViewTests: ViewsTestCase {
         XCTAssertTrue(host.contains("See more bookmarks"))
     }
 
-    func test_rootView_should_hideSeeAll_when_noBookmarks() {
+    func test_rootView_should_hideBookmarkSections_when_noBookmarks() {
         // Arrange
         let (host, _) = makeHost()
 
         // Act
-        host.pump(until: { host.contains("No saved ayahs yet") })
+        host.pump(until: { host.contains("Al-Kahf") })
+        host.pump(0.3)
 
         // Assert
+        XCTAssertFalse(host.labels().contains("Saved Ayahs"))
+        XCTAssertFalse(host.labels().contains("Saved Du'as"))
         XCTAssertFalse(host.contains("See all bookmarks"))
+        XCTAssertFalse(host.contains("See all saved du'as"))
+    }
+
+    func test_rootView_should_showBothBookmarkSectionsOnHome() {
+        // Arrange
+        addSharedBookmark(SurahBookmark(surahNumber: 2, numberInSurah: 255))
+        HidayahStore.shared.toggleHisnBookmark(HisnBookmark(duaID: 19, chapterID: 12))
+
+        // Act
+        let (host, _) = makeHost()
+        host.pump(until: { host.contains("Supplication when going to the masjid") })
+
+        // Assert
+        XCTAssertTrue(host.labels().contains("Saved Ayahs"))
+        XCTAssertTrue(host.labels().contains("Saved Du'as"))
+        XCTAssertTrue(host.contains("Verse 255"))
+        XCTAssertTrue(host.contains("Du'a 1"))
+    }
+
+    func test_rootView_should_showOnlyDuaSection_when_onlyHisnHasBookmarks() {
+        // Arrange
+        HidayahStore.shared.toggleHisnBookmark(HisnBookmark(duaID: 19, chapterID: 12))
+
+        // Act
+        let (host, _) = makeHost()
+        host.pump(until: { host.contains("Supplication when going to the masjid") })
+
+        // Assert
+        XCTAssertTrue(host.labels().contains("Saved Du'as"))
+        XCTAssertFalse(host.labels().contains("Saved Ayahs"))
+    }
+
+    func test_rootView_should_openHisnChapterAtDuaFromHomeCard() {
+        // Arrange
+        HidayahStore.shared.toggleHisnBookmark(HisnBookmark(duaID: 19, chapterID: 12))
+        let (host, _) = makeHost()
+        host.pump(until: { host.contains("Supplication when going to the masjid") })
+
+        // Act
+        host.tap("Supplication when going to the masjid, Du'a 1")
+        host.pump(0.4)
+
+        // Assert
+        XCTAssertEqual(router.homePath, [.hisnChapter(id: 12)])
+    }
+
+    func test_rootView_should_openHisnBookmarkListFromHomeSeeAll() {
+        // Arrange
+        HidayahStore.shared.toggleHisnBookmark(HisnBookmark(duaID: 19, chapterID: 12))
+        let (host, _) = makeHost()
+        host.pump(until: { host.contains("Supplication when going to the masjid") })
+
+        // Act
+        host.tap("See all saved du'as")
+        host.pump(0.4)
+
+        // Assert
+        XCTAssertEqual(router.homePath, [.hisnBookmarks])
+    }
+
+    func test_rootView_should_openHisnBookmarkListFromSeeMore() {
+        // Arrange
+        // Du'as 1–4 are in chapter 1, 5 in chapter 2 and 6 in chapter 3.
+        for (duaID, chapterID) in [(1, 1), (2, 1), (3, 1), (4, 1), (5, 2), (6, 3)] {
+            HidayahStore.shared.toggleHisnBookmark(HisnBookmark(duaID: duaID, chapterID: chapterID))
+        }
+        let (host, _) = makeHost()
+        host.pump(until: { host.contains("See more saved du'as") })
+
+        // Act
+        host.tap("See more saved du'as")
+        host.pump(0.4)
+
+        // Assert
+        XCTAssertEqual(router.homePath, [.hisnBookmarks])
     }
 
     func test_rootView_should_pushQuickAccessSurahOnHomeStack() {
@@ -542,6 +636,23 @@ final class RootViewTests: ViewsTestCase {
         XCTAssertEqual(router.selectedTab, .reading)
         XCTAssertEqual(router.readingPath, [.mathurat])
         XCTAssertTrue(router.searchPath.isEmpty)
+    }
+
+    func test_rootView_should_pushHisnChapterFromSearch() {
+        // Arrange
+        router.selectTab(.search)
+        let (host, _) = makeHost()
+        host.pump(0.3)
+        host.search("waking up")
+        host.pump(until: { host.contains("Upon waking up") })
+
+        // Act
+        host.tap("Upon waking up")
+        host.pump(0.5)
+
+        // Assert
+        XCTAssertEqual(router.selectedTab, .search)
+        XCTAssertEqual(router.searchPath, [.hisnChapter(id: 1)])
     }
 
     func test_rootView_should_pushBookmarkedAyahFromSearch() {

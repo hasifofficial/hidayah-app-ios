@@ -23,6 +23,7 @@ class DeeplinkManager: NSObject {
         case bookmark
         case tracker
         case mathurat(order: Int?)
+        case hisn(chapter: Int?)
         case qibla
         case qada
         case prayer
@@ -36,6 +37,8 @@ class DeeplinkManager: NSObject {
                 return .tracker
             case .mathurat:
                 return .mathurat
+            case .hisn:
+                return .hisn
             case .qibla:
                 return .qibla
             case .qada:
@@ -84,6 +87,8 @@ class DeeplinkManager: NSObject {
                 return .tracker
             case "mathurat":
                 return .mathurat(order: pathComponents[safe: 1].flatMap { Int($0) })
+            case "hisn":
+                return .hisn(chapter: pathComponents[safe: 1].flatMap { Int($0) })
             case "qibla":
                 return .qibla
             case "qada":
@@ -131,6 +136,8 @@ class DeeplinkManager: NSObject {
             router.selectTab(.tracker)
         case .mathurat(let order):
             router.openMathurat(focusOrder: order)
+        case .hisn(let chapter):
+            router.openHisnulMuslim(chapter: chapter)
         case .qibla:
             router.openHome([.explore, .qibla])
         case .qada:

@@ -85,6 +85,7 @@ struct RootView: View {
     @State private var noteListViewModel = QuranNoteListViewModel()
     @State private var searchViewModel: SearchViewModel
     @State private var mathuratViewModel: MathuratViewModel
+    @State private var hisnViewModel: HisnulMuslimViewModel
     @State private var reflectionModel: HomeReflectionModel
     /// Shared so the count survives leaving and reopening Tasbih.
     @State private var tasbihViewModel = TasbihViewModel()
@@ -106,6 +107,7 @@ struct RootView: View {
         taskManager: TaskManager,
         router: AppRouter,
         mathuratLoader: MathuratLoading = BundleMathuratLoader(),
+        hisnLoader: HisnLoading = BundleHisnLoader(),
         reflectionGenerator: any TrackerReflectionGenerating = TrackerReflection.makeDefault(),
         whatsNewRelease: WhatsNewRelease? = .current,
         qiblaSensor: QiblaSensing? = nil,
@@ -144,7 +146,8 @@ struct RootView: View {
         )
         let searchViewModel = SearchViewModel(
             surahService: surahService,
-            mathuratLoader: mathuratLoader
+            mathuratLoader: mathuratLoader,
+            hisnLoader: hisnLoader
         )
 
         quranViewModel.onError = { [router] message in
@@ -195,11 +198,18 @@ struct RootView: View {
             router.openMathurat(focusOrder: entry.order)
         }
 
+        searchViewModel.onSelectHisn = { [router] chapter in
+            router.searchPath.append(.hisnChapter(id: chapter.id))
+        }
+
         _quranViewModel = State(initialValue: quranViewModel)
         _bookmarkViewModel = State(initialValue: bookmarkViewModel)
         _searchViewModel = State(initialValue: searchViewModel)
         _mathuratViewModel = State(
             initialValue: MathuratViewModel(loader: mathuratLoader)
+        )
+        _hisnViewModel = State(
+            initialValue: HisnulMuslimViewModel(loader: hisnLoader)
         )
         _reflectionModel = State(
             initialValue: HomeReflectionModel(generator: reflectionGenerator)
@@ -506,6 +516,14 @@ struct RootView: View {
                 prayerManager: prayerManager,
                 onOpenPrayerTimes: {
                     router.homePath.append(.prayerTimes)
+                },
+                hisnViewModel: hisnViewModel,
+                onOpenHisnBookmarks: {
+                    router.homePath.append(.hisnBookmarks)
+                },
+                onSelectHisnBookmark: { item in
+                    hisnViewModel.focusedDuaID = item.dua.id
+                    router.homePath.append(.hisnChapter(id: item.chapter.id))
                 }
             )
             .navigationDestination(for: AppRoute.self) { route in
@@ -522,6 +540,9 @@ struct RootView: View {
                 },
                 onOpenMathurat: {
                     router.readingPath.append(.mathurat)
+                },
+                onOpenHisnulMuslim: {
+                    router.readingPath.append(.hisnulMuslim)
                 },
                 onOpenSettings: {
                     router.settingsPresented = true
@@ -666,6 +687,25 @@ struct RootView: View {
             quranListDestination
         case .mathurat:
             mathuratDestination
+        case .hisnulMuslim:
+            HisnulMuslimView(
+                viewModel: hisnViewModel,
+                onSelect: { chapter in router.push(.hisnChapter(id: chapter.id)) },
+                onOpenBookmarks: { router.push(.hisnBookmarks) },
+                onOpenSettings: { router.settingsPresented = true }
+            )
+        case .hisnBookmarks:
+            HisnBookmarkListView(
+                viewModel: hisnViewModel,
+                onSelect: { chapter in router.push(.hisnChapter(id: chapter.id)) },
+                onOpenSettings: { router.settingsPresented = true }
+            )
+        case .hisnChapter(let id):
+            HisnChapterView(
+                viewModel: hisnViewModel,
+                chapterID: id,
+                onOpenSettings: { router.settingsPresented = true }
+            )
         case .tasbih:
             tasbihDestination
         case .qibla:

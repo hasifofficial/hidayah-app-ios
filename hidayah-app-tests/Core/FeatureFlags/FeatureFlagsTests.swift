@@ -52,7 +52,7 @@ final class FeatureFlagsTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(AppFeature.allCases.filter(sut.isEnabled), [.quran, .mathurat, .tracker])
-        XCTAssertEqual(sut.availability.disabled, [.prayer, .tasbih, .qibla, .rakaat, .qada, .haid])
+        XCTAssertEqual(sut.availability.disabled, [.hisn, .prayer, .tasbih, .qibla, .rakaat, .qada, .haid])
     }
 
     func test_isEnabledByDefault_should_beOnOnlyForQuranMathuratAndTracker() {
@@ -94,7 +94,7 @@ final class FeatureFlagsTests: XCTestCase {
         // Assert
         XCTAssertFalse(sut.isEnabled(.quran))
         XCTAssertTrue(sut.isEnabled(.qada))
-        XCTAssertEqual(sut.availability.disabled, [.quran, .prayer, .tasbih, .qibla, .rakaat, .haid])
+        XCTAssertEqual(sut.availability.disabled, [.quran, .hisn, .prayer, .tasbih, .qibla, .rakaat, .haid])
         XCTAssertFalse(relaunched.isEnabled(.quran))
         XCTAssertTrue(relaunched.isEnabled(.qada))
     }
@@ -188,6 +188,7 @@ final class FeatureFlagsTests: XCTestCase {
         XCTAssertEqual(keys, [
             "isQuranEnabled",
             "isMathuratEnabled",
+            "isHisnulMuslimEnabled",
             "isPrayerTimeEnabled",
             "isTasbihEnabled",
             "isQiblaEnabled",

@@ -152,7 +152,66 @@ final class HidayahStoreMigrationTests: XCTestCase {
         XCTAssertEqual(reopened.quranNotes().map(\.text), ["Protection in the grave"])
     }
 
+    func test_makeContainer_should_keepV4DataWhenOpeningAV4Store() throws {
+        // Arrange
+        let url = directory.appendingPathComponent("Hidayah.store")
+        try writeV4Store(at: url)
+
+        // Act
+        let store = HidayahStore(makeContainer: {
+            try HidayahStore.makeContainer(at: url)
+        })
+
+        // Assert
+        XCTAssertTrue(store.isPersistent, String(describing: store.loadError))
+        XCTAssertEqual(store.bookmarks().map(\.surahNumber), [67])
+        XCTAssertEqual(store.quranNotes().map(\.text), ["Protection in the grave"])
+        XCTAssertTrue(store.hisnBookmarks().isEmpty)
+    }
+
+    func test_makeContainer_should_storeHisnBookmarksAfterMigratingAV4Store() throws {
+        // Arrange
+        let url = directory.appendingPathComponent("Hidayah.store")
+        try writeV4Store(at: url)
+        let store = HidayahStore(makeContainer: {
+            try HidayahStore.makeContainer(at: url)
+        })
+
+        // Act
+        store.toggleHisnBookmark(HisnBookmark(duaID: 20, chapterID: 12))
+        let reopened = HidayahStore(makeContainer: {
+            try HidayahStore.makeContainer(at: url)
+        })
+
+        // Assert
+        XCTAssertEqual(reopened.hisnBookmarks(), [HisnBookmark(duaID: 20, chapterID: 12)])
+    }
+
     // MARK: - Helpers
+
+    /// Writes a store with the V4 schema only, as a copy of the app from
+    /// before Hisnul Muslim bookmarks would have.
+    private func writeV4Store(at url: URL) throws {
+        let schema = Schema(versionedSchema: HidayahSchemaV4.self)
+        let container = try ModelContainer(
+            for: schema,
+            configurations: [ModelConfiguration(schema: schema, url: url)]
+        )
+        let context = ModelContext(container)
+
+        context.insert(HidayahSchemaV4.StoredBookmark(surahNumber: 67, numberInSurah: 1))
+        context.insert(
+            HidayahSchemaV4.StoredQuranNote(
+                id: UUID(),
+                surahNumber: 67,
+                numberInSurah: 1,
+                text: "Protection in the grave",
+                createdAt: Date(timeIntervalSince1970: 0),
+                updatedAt: Date(timeIntervalSince1970: 0)
+            )
+        )
+        try context.save()
+    }
 
     /// Writes a store with the V3 schema only, as a copy of the app from
     /// before Quran notes would have.

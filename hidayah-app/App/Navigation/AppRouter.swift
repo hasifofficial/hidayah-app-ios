@@ -161,12 +161,21 @@ final class AppRouter {
         openReading([.mathurat])
         mathuratFocusOrder = focusOrder
     }
+
+    /// Opens Hisnul Muslim in the Reading tab, on the chapter numbered
+    /// `chapter` when given.
+    func openHisnulMuslim(chapter: Int? = nil) {
+        openReading([.hisnulMuslim] + (chapter.map { [.hisnChapter(id: $0)] } ?? []))
+    }
 }
 
 enum AppRoute: Hashable {
     case explore
     case quranList
     case mathurat
+    case hisnulMuslim
+    case hisnChapter(id: Int)
+    case hisnBookmarks
     case tasbih
     case qibla
     case rakaat

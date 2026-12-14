@@ -21,22 +21,25 @@
 
 
 "search_header_title" = "Search";
-"search_textfield_placeholder" = "Search surah, notes or Mathurat";
+"search_textfield_placeholder" = "Search surahs, notes, du'as";
 "search_bookmarked_surah_section_title" = "Bookmark";
 "search_surah_section_title" = "Surah";
 "search_mathurat_section_title" = "Al-Mathurat";
+"search_hisn_section_title" = "Hisnul Muslim";
+"search_idle_title" = "Search Hidayah";
+"search_idle_subtitle" = "Find surahs, your bookmarks and notes, and du'as.";
+"search_empty_title" = "No Results";
+"search_empty_subtitle" = "Try another word, such as a surah name or an occasion like “travel”.";
 
 "surah_list_header_title" = "Quran";
 "surah_list_subtitle" = "%@ • %@ verses";
-"surah_list_search_empty_title" = "No Search Results\n";
-"surah_list_search_empty_subtitle" = "Please try type another keyword.";
 "surah_list_empty_list_title" = "Oops!\n";
 "surah_list_empty_list_subtitle" = "Something went wrong.\nPlease try again.";
 
 "bookmark_list_header_title" = "Bookmarks";
 "bookmark_list_subtitle" = "Verse %@";
 "bookmark_list_empty_list_title" = "You have no bookmarks\n";
-"bookmark_list_empty_list_subtitle" = "Tap on bookmark icon when reading to add bookmark";
+"bookmark_list_empty_list_subtitle" = "Tap the bookmark icon on an ayah to save it here.";
 
 "tracker_list_tab_bar_title" = "Tracker";
 "tracker_list_header_title" = "Istiqamah Tracker";
@@ -363,7 +366,6 @@
 "home_greeting" = "Assalamualaikum";
 "home_hijri_date_format" = "%@ AH";
 "home_tracker_progress_format" = "%d of %d done";
-"home_bookmarks_empty" = "No saved ayahs yet";
 "home_see_all" = "See all";
 "home_see_more" = "See more";
 "home_see_all_bookmarks_accessibility" = "See all bookmarks";
@@ -423,6 +425,36 @@
 "mathurat_entry_fallback_title" = "Dhikr %d";
 "mathurat_load_error" = "The Al-Mathurat text couldn't be loaded.";
 "mathurat_retry" = "Try Again";
+
+"explore_hisn_subtitle" = "Du'as from the Quran and Sunnah for every occasion.";
+"reading_hisn_subtitle" = "Du'as from the Quran and Sunnah for every occasion.";
+
+"hisn_header_title" = "Hisnul Muslim";
+"hisn_header_label" = "Fortress of the Muslim";
+"hisn_about" = "Hisnul Muslim, compiled by Sa'id bin Ali bin Wahf Al-Qahtani, gathers du'as and dhikr from the Quran and the authentic Sunnah for the moments of daily life: waking, eating, travelling, illness and more. Each du'a shows where it is narrated.";
+"hisn_search_prompt" = "Search chapters or du'as";
+"hisn_dua_count_one" = "1 du'a";
+"hisn_dua_count_format" = "%d du'as";
+"hisn_chapter_number_format" = "Chapter %d";
+"hisn_chapter_label_format" = "Hisnul Muslim · Chapter %d";
+"hisn_chapter_missing" = "This chapter couldn't be found.";
+"hisn_share_accessibility" = "Share du'a %d";
+"hisn_reference_accessibility" = "Narrated in %@";
+"hisn_load_error" = "The Hisnul Muslim text couldn't be loaded.";
+"hisn_retry" = "Try Again";
+"hisn_translation_language" = "Choose translation";
+"hisn_bookmark_list_header_title" = "Bookmarks";
+"hisn_bookmark_list_saved_title" = "Saved Du'as";
+"hisn_bookmark_list_count_one" = "1 saved du'a";
+"hisn_bookmark_list_count_format" = "%d saved du'as";
+"hisn_bookmark_list_empty_title" = "No Bookmarks Yet";
+"hisn_bookmark_list_empty_subtitle" = "Tap the bookmark icon on a du'a to save it here.";
+"home_see_all_hisn_bookmarks_accessibility" = "See all saved du'as";
+"home_see_more_hisn_bookmarks_accessibility" = "See more saved du'as";
+"hisn_bookmark_card_detail" = "Du'a %d";
+"hisn_bookmark_subtitle_format" = "Chapter %1$d · Du'a %2$d";
+"hisn_bookmark_accessibility" = "Bookmark du'a %d";
+"hisn_remove_bookmark_accessibility" = "Remove bookmark from du'a %d";
 
 /* What's New */
 "whats_new_title" = "What’s New";

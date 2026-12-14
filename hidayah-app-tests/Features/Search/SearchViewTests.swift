@@ -18,7 +18,8 @@ final class SearchViewTests: ViewsTestCase {
     private func makeViewModel(
         catalog: SurahCatalog = ViewsFixtures.loadedCatalog(),
         store: HidayahStore = makeInMemoryStore(),
-        mathurat: FakeMathuratLoader = FakeMathuratLoader(entries: [])
+        mathurat: FakeMathuratLoader = FakeMathuratLoader(entries: []),
+        hisn: FakeHisnLoader = FakeHisnLoader(chapters: [])
     ) -> SearchViewModel {
         let clock = MathuratFixtures.clock(morning: true)
         let viewModel = SearchViewModel(
@@ -26,6 +27,8 @@ final class SearchViewTests: ViewsTestCase {
             catalog: catalog,
             store: store,
             mathuratLoader: mathurat,
+            hisnLoader: hisn,
+            hisnLanguage: { .english },
             now: { clock.now },
             calendar: TrackerDayKey.calendar
         )
@@ -33,7 +36,7 @@ final class SearchViewTests: ViewsTestCase {
         return viewModel
     }
 
-    func test_searchView_should_showEmptyStateWithoutKeyword() {
+    func test_searchView_should_showIdleStateWithoutKeyword() {
         // Arrange
         let viewModel = makeViewModel()
 
@@ -41,8 +44,9 @@ final class SearchViewTests: ViewsTestCase {
         let host = sceneHost(SearchView(viewModel: viewModel))
 
         // Assert
-        XCTAssertTrue(host.contains("No Search Results"))
-        XCTAssertTrue(host.contains("Please try type another keyword."))
+        XCTAssertTrue(host.contains("Search Hidayah"))
+        XCTAssertTrue(host.contains("Find surahs, your bookmarks and notes, and du'as."))
+        XCTAssertFalse(host.contains("No Results"))
         XCTAssertFalse(host.contains("Al-Baqara"))
     }
 
@@ -89,7 +93,9 @@ final class SearchViewTests: ViewsTestCase {
         host.pump(0.2)
 
         // Assert
-        XCTAssertTrue(host.contains("No Search Results"))
+        XCTAssertTrue(host.contains("No Results"))
+        XCTAssertTrue(host.contains("Try another word"))
+        XCTAssertFalse(host.contains("Search Hidayah"))
     }
 
     func test_searchView_should_showPlaceholdersWhileLoading() async {
@@ -106,7 +112,7 @@ final class SearchViewTests: ViewsTestCase {
 
         // Assert
         XCTAssertTrue(viewModel.isLoading)
-        XCTAssertFalse(host.contains("No Search Results"))
+        XCTAssertFalse(host.contains("No Results"))
 
         // Let the slow request finish so it does not delay later tests.
         await waitUntil(timeout: 5) { !viewModel.isLoading }
@@ -146,7 +152,7 @@ final class SearchViewTests: ViewsTestCase {
         XCTAssertTrue(host.contains("Al-Mathurat"))
         XCTAssertTrue(host.contains("Al Fatihah (1-7)"))
         XCTAssertTrue(host.contains("Aku berlindung 2"))
-        XCTAssertFalse(host.contains("No Search Results"))
+        XCTAssertFalse(host.contains("No Results"))
     }
 
     func test_searchView_should_showEmptyState_when_onlyMathuratTranslationMatches() {
@@ -159,7 +165,7 @@ final class SearchViewTests: ViewsTestCase {
         host.pump(0.2)
 
         // Assert
-        XCTAssertTrue(host.contains("Please try type another keyword."))
+        XCTAssertTrue(host.contains("Try another word"))
         XCTAssertFalse(host.contains("Al-Mathurat"))
     }
 
@@ -176,5 +182,52 @@ final class SearchViewTests: ViewsTestCase {
 
         // Assert
         XCTAssertEqual(selected, [2])
+    }
+
+    func test_searchView_should_showHisnSection_when_chapterTitleMatches() {
+        // Arrange
+        let viewModel = makeViewModel(hisn: FakeHisnLoader())
+        let host = sceneHost(SearchView(viewModel: viewModel))
+
+        // Act
+        viewModel.updateKeyword("mosque")
+        host.pump(0.2)
+
+        // Assert
+        XCTAssertTrue(host.contains("Hisnul Muslim"))
+        XCTAssertTrue(host.contains("Supplication when entering the mosque"))
+        XCTAssertFalse(host.contains("No Results"))
+    }
+
+    func test_searchView_should_hideHisnSection_when_flagTurnsItOff() {
+        // Arrange
+        let viewModel = makeViewModel(hisn: FakeHisnLoader())
+        let host = sceneHost(
+            SearchView(viewModel: viewModel)
+                .environment(\.featureAvailability, FeatureAvailability(disabled: [.hisn]))
+        )
+
+        // Act
+        viewModel.updateKeyword("mosque")
+        host.pump(0.2)
+
+        // Assert
+        XCTAssertFalse(host.contains("Supplication when entering the mosque"))
+        XCTAssertTrue(host.contains("Try another word"))
+    }
+
+    func test_searchView_should_callHisnHandler_when_chapterIsTapped() {
+        // Arrange
+        let viewModel = makeViewModel(hisn: FakeHisnLoader())
+        var selected: [Int] = []
+        viewModel.onSelectHisn = { selected.append($0.id) }
+        viewModel.updateKeyword("mosque")
+        let host = sceneHost(SearchView(viewModel: viewModel))
+
+        // Act
+        host.tap("Supplication when entering the mosque")
+
+        // Assert
+        XCTAssertEqual(selected, [12])
     }
 }
