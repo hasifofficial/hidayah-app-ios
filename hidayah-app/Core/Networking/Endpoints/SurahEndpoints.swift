@@ -10,7 +10,14 @@ import Foundation
 enum SurahEndpoints {
     case getSurahEdition
     case getSurahList
-    case getSurahDetail(surahNo: Int, recitationId: String, translationId: String)
+    /// With `includeTajweed`, the tajweed text comes between the recitation
+    /// and the translation, so the translation stays last.
+    case getSurahDetail(
+        surahNo: Int,
+        recitationId: String,
+        translationId: String,
+        includeTajweed: Bool = false
+    )
 }
 
 extension SurahEndpoints: Endpoint {
@@ -20,8 +27,11 @@ extension SurahEndpoints: Endpoint {
             return "/v1/edition"
         case .getSurahList:
             return "/v1/surah"
-        case .getSurahDetail(let surahNo, let recitationId, let translationId):
-            return "/v1/surah/\(surahNo)/editions/\(recitationId),\(translationId)"
+        case .getSurahDetail(let surahNo, let recitationId, let translationId, let includeTajweed):
+            let editions = includeTajweed
+                ? [recitationId, TajweedText.editionIdentifier, translationId]
+                : [recitationId, translationId]
+            return "/v1/surah/\(surahNo)/editions/\(editions.joined(separator: ","))"
         }
     }
 
