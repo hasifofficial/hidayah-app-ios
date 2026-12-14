@@ -768,4 +768,88 @@ final class SurahDetailViewModelTests: XCTestCase {
         XCTAssertEqual(vm.notesByAyah.keys.sorted(), [3])
         XCTAssertEqual(vm.notesByAyah[3]?.text, "Kahf")
     }
+
+    // MARK: - Tajweed
+
+    private var tajweedAyahs: [Ayah] {
+        [
+            VMFixtures.ayah(1, text: "[h:1[ٱ]لْحَمْدُ لِلَّهِ"),
+            VMFixtures.ayah(2, text: "قَيِّ[a:2[مًا]"),
+            VMFixtures.ayah(3, text: "مَّ[n[ـٰ]كِثِينَ")
+        ]
+    }
+
+    func test_loadIfNeeded_should_notRequestTajweed_byDefault() async {
+        // Arrange
+        // Nothing to arrange beyond the clean state from setUp.
+
+        // Act
+        let vm = await loadedViewModel()
+
+        // Assert
+        XCTAssertTrue(VMFixtures.requestedPaths().contains(VMFixtures.detailPath(surahNo: 18)))
+        XCTAssertTrue(vm.ayahs.allSatisfy { $0.tajweed == nil })
+    }
+
+    func test_loadIfNeeded_should_attachTajweedText_when_settingIsOn() async {
+        // Arrange
+        Storage.save(.quranShowTajweed, true)
+        VMFixtures.route([
+            VMFixtures.editionPath: (200, VMFixtures.editionJSON()),
+            VMFixtures.detailPath(surahNo: 18, includeTajweed: true): (
+                200,
+                VMFixtures.detailJSON(tajweed: tajweedAyahs)
+            )
+        ])
+        let vm = makeViewModel()
+
+        // Act
+        vm.loadIfNeeded()
+        await waitUntil { !vm.ayahs.isEmpty }
+
+        // Assert
+        XCTAssertEqual(vm.ayahs.count, 3)
+        XCTAssertEqual(vm.ayahs[0].arabic, "ٱلْحَمْدُ لِلَّهِ")
+        XCTAssertEqual(vm.ayahs[0].translation, "All praise is due to God")
+        XCTAssertEqual(vm.ayahs[0].tajweed?.runs.first?.rule, .hamzatWasl)
+        XCTAssertEqual(vm.ayahs[1].tajweed?.plainText, "قَيِّمًا")
+        XCTAssertEqual(vm.ayahs[2].tajweed?.runs.map(\.rule), [nil, .maddNatural, nil])
+    }
+
+    func test_showTajweedChanged_should_reloadWithTajweed_when_turnedOnAfterLoading() async {
+        // Arrange
+        let vm = await loadedViewModel()
+        Storage.save(.quranShowTajweed, true)
+        VMFixtures.route([
+            VMFixtures.detailPath(surahNo: 18, includeTajweed: true): (
+                200,
+                VMFixtures.detailJSON(tajweed: tajweedAyahs)
+            )
+        ])
+        StubURLProtocol.requests = []
+
+        // Act
+        vm.showTajweedChanged(true)
+        await waitUntil { vm.ayahs.first?.tajweed != nil }
+
+        // Assert
+        XCTAssertEqual(
+            VMFixtures.requestedPaths(),
+            [VMFixtures.detailPath(surahNo: 18, includeTajweed: true)]
+        )
+        XCTAssertTrue(vm.ayahs.allSatisfy { $0.tajweed != nil })
+    }
+
+    func test_showTajweedChanged_should_notRequest_when_turnedOff() async {
+        // Arrange
+        let vm = await loadedViewModel()
+        StubURLProtocol.requests = []
+
+        // Act
+        vm.showTajweedChanged(false)
+
+        // Assert
+        XCTAssertTrue(StubURLProtocol.requests.isEmpty)
+        XCTAssertFalse(vm.isLoading)
+    }
 }

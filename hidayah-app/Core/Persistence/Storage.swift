@@ -50,6 +50,7 @@ class Storage {
         case haidMadhab
         case quranLastRead
         case quranShowNotes
+        case quranShowTajweed
         case hisnTranslationLanguage
 
         // Written only by Simple Quran 1.0–1.2. Read once by
