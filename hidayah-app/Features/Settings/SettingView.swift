@@ -17,6 +17,7 @@ struct SettingsView: View {
     /// The Rakaat counter's focus mode. The Rakaat section is left out when
     /// nil.
     var rakaatFocusMode: Binding<Bool>? = nil
+    var languageStore: AppLanguageStore = .shared
 
     @AppStorage(
         Storage.StorageKey.appAppearance.rawValue,
@@ -32,12 +33,18 @@ struct SettingsView: View {
     @State private var showingQuranReadingSettings = false
     @State private var showingWhatsNew = false
     @State private var showingAppearanceSelection = false
+    @State private var showingLanguageSelection = false
+    @State private var appLanguage: AppLanguage?
+    /// Chosen in the language sheet; its notice waits for the sheet to
+    /// close, as an alert raised while it closes is dropped.
+    @State private var languageChangedInSheet: AppLanguage?
+    @State private var languageAwaitingRestart: AppLanguage?
 
     var body: some View {
         List {
             SettingsSectionHeader(
                 title: NSLocalizedString(
-                    "setting_appearance_section_title",
+                    "setting_general_section_title",
                     comment: ""
                 ),
                 topPadding: 16
@@ -52,6 +59,17 @@ struct SettingsView: View {
                 value: NSLocalizedString(appearance.titleKey, comment: "")
             ) {
                 showingAppearanceSelection = true
+            }
+
+            SettingsActionRow(
+                icon: "character.bubble",
+                title: NSLocalizedString(
+                    "setting_language_title",
+                    comment: ""
+                ),
+                value: currentLanguage.title
+            ) {
+                showingLanguageSelection = true
             }
 
             SettingsSectionHeader(
@@ -322,6 +340,52 @@ struct SettingsView: View {
                 }
             )
         }
+        .sheet(
+            isPresented: $showingLanguageSelection,
+            onDismiss: {
+                languageAwaitingRestart = languageChangedInSheet
+                languageChangedInSheet = nil
+            }
+        ) {
+            SelectionView(
+                title: NSLocalizedString(
+                    "setting_language_drawer_title",
+                    comment: ""
+                ),
+                items: AppLanguage.allCases.map {
+                    ItemSelector(title: $0.title, value: $0.rawValue, item: nil)
+                },
+                selectedValue: currentLanguage.rawValue,
+                onSelect: { item in
+                    guard let choice = AppLanguage(rawValue: item.value),
+                          choice != currentLanguage else { return }
+
+                    languageStore.setLanguage(choice)
+                    appLanguage = choice
+                    languageChangedInSheet = choice
+                }
+            )
+        }
+        .alert(
+            NSLocalizedString("setting_language_restart_title", comment: ""),
+            isPresented: Binding(
+                get: { languageAwaitingRestart != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        languageAwaitingRestart = nil
+                    }
+                }
+            )
+        ) {
+            Button(NSLocalizedString("common_ok", comment: "")) {}
+        } message: {
+            Text(
+                NSLocalizedString(
+                    "setting_language_restart_message",
+                    comment: ""
+                )
+            )
+        }
         .sheet(isPresented: $showingQuranReadingSettings) {
             ReadingSettingsView(showsReadingMode: true)
                 .presentationDetents([.medium, .large])
@@ -356,6 +420,10 @@ struct SettingsView: View {
                     .ignoresSafeArea()
             }
         }
+    }
+
+    private var currentLanguage: AppLanguage {
+        appLanguage ?? languageStore.language
     }
 
     private var versionLabel: some View {

@@ -11,6 +11,7 @@ import XCTest
 
 @MainActor
 final class SettingsViewTests: ViewsTestCase {
+    private static let languageDomain = "com.hasifofficial.simple-quran.tests.settings-language"
     private var notifications: FakeNotificationCenter!
 
     override func setUp() {
@@ -18,6 +19,12 @@ final class SettingsViewTests: ViewsTestCase {
         resetStorage()
         StubURLProtocol.reset()
         notifications = FakeNotificationCenter()
+        UserDefaults.standard.removePersistentDomain(forName: Self.languageDomain)
+    }
+
+    override func tearDown() {
+        UserDefaults.standard.removePersistentDomain(forName: Self.languageDomain)
+        super.tearDown()
     }
 
     private func makeViewModel() -> SettingsViewModel {
@@ -31,7 +38,8 @@ final class SettingsViewTests: ViewsTestCase {
         _ viewModel: SettingsViewModel,
         onOpenTrackerSettings: (() -> Void)? = nil,
         onOpenWidgetGuide: (() -> Void)? = nil,
-        rakaatFocusMode: Binding<Bool>? = nil
+        rakaatFocusMode: Binding<Bool>? = nil,
+        languageStore: AppLanguageStore = AppLanguageStore(domain: SettingsViewTests.languageDomain)
     ) -> ViewHost<some View> {
         sceneHost(
             NavigationStack {
@@ -39,7 +47,8 @@ final class SettingsViewTests: ViewsTestCase {
                     viewModel: viewModel,
                     onOpenTrackerSettings: onOpenTrackerSettings,
                     onOpenWidgetGuide: onOpenWidgetGuide,
-                    rakaatFocusMode: rakaatFocusMode
+                    rakaatFocusMode: rakaatFocusMode,
+                    languageStore: languageStore
                 )
             }
         )
@@ -57,7 +66,7 @@ final class SettingsViewTests: ViewsTestCase {
 
         // Assert
         for text in [
-            "Appearance", "Theme", "Follow Device",
+            "General", "Theme", "Follow Device", "Language",
             "Quran", "Recitation", "Alafasy", "Translation", "English",
             "Reading Settings", "Istiqamah Tracker", "Tracker Settings",
             "Widgets", "Widget Guide", "Notification", "Al-Kahf Reminder",
@@ -146,6 +155,27 @@ final class SettingsViewTests: ViewsTestCase {
             AppAppearance.dark.rawValue
         )
         XCTAssertTrue(host.contains("Dark"))
+    }
+
+    func test_settingsView_should_chooseLanguageFromSheet() async {
+        // Arrange
+        ViewsFixtures.route()
+        let viewModel = makeViewModel()
+        let store = AppLanguageStore(domain: Self.languageDomain)
+        let host = makeHost(viewModel, languageStore: store)
+        host.pump()
+
+        // Act
+        host.tap("Language")
+        host.pump(0.6)
+        let sheetShown = host.contains("Choose language")
+        host.tap("Bahasa Melayu")
+        host.pump(0.6)
+
+        // Assert
+        XCTAssertTrue(sheetShown)
+        XCTAssertEqual(store.language, .malay)
+        XCTAssertTrue(host.contains("Bahasa Melayu"))
     }
 
     func test_settingsView_should_notOpenSelectionWithoutEditions() async {

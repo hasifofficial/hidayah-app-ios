@@ -52,9 +52,14 @@
 "surah_scroll_to_ayah_out_of_range_error" = "Nomor ayat %@ tidak valid. Surah ini hanya memiliki %@ ayat";
 
 "setting_header_title" = "Pengaturan";
-"setting_appearance_section_title" = "Tampilan";
+"setting_general_section_title" = "Umum";
 "setting_appearance_title" = "Tema";
 "setting_appearance_drawer_title" = "Pilih tema";
+"setting_language_title" = "Bahasa";
+"setting_language_system" = "Ikuti Perangkat";
+"setting_language_drawer_title" = "Pilih bahasa";
+"setting_language_restart_title" = "Bahasa Diubah";
+"setting_language_restart_message" = "Tutup dan buka kembali Hidayah untuk melihatnya dalam bahasa baru.";
 "setting_appearance_system" = "Ikuti Perangkat";
 "setting_appearance_light" = "Terang";
 "setting_appearance_dark" = "Gelap";

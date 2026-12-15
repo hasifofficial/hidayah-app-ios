@@ -52,9 +52,14 @@
 "surah_scroll_to_ayah_out_of_range_error" = "Invalid verse number %@. This surah only has %@ verses";
 
 "setting_header_title" = "Settings";
-"setting_appearance_section_title" = "Appearance";
+"setting_general_section_title" = "General";
 "setting_appearance_title" = "Theme";
 "setting_appearance_drawer_title" = "Choose theme";
+"setting_language_title" = "Language";
+"setting_language_system" = "Follow Device";
+"setting_language_drawer_title" = "Choose language";
+"setting_language_restart_title" = "Language Changed";
+"setting_language_restart_message" = "Close and reopen Hidayah to see it in the new language.";
 "setting_appearance_system" = "Follow Device";
 "setting_appearance_light" = "Light";
 "setting_appearance_dark" = "Dark";
