@@ -1,0 +1,103 @@
+/* Hidayah Watch app. Keys shared with the iPhone app keep the same text. */
+
+/* Home */
+"watch_home_tracker" = "Istiqamah";
+"watch_home_tasbih" = "念珠";
+"watch_home_qibla" = "朝向";
+"watch_home_rakaat" = "拜数";
+"watch_home_rakaat_live_format" = "进行中 · %1$d/%2$d";
+"watch_home_tracker_progress_format" = "今天%1$d/%2$d";
+"watch_home_tracker_not_synced" = "尚未同步";
+
+/* Tracker */
+"watch_tracker_title" = "Istiqamah";
+"watch_tracker_progress_format" = "%1$d/%2$d";
+"watch_tracker_streak_format" = "连续%d天";
+"watch_tracker_empty_title" = "等待iPhone";
+"watch_tracker_empty_message" = "打开iPhone上的Hidayah，将追踪同步到手表。";
+"watch_tracker_stale_message" = "打开iPhone上的Hidayah，开始今天的追踪。";
+"watch_tracker_all_done" = "今天全部完成。感赞真主！";
+"watch_tracker_tasks_hint" = "向上轻扫查看任务";
+"watch_tracker_level_format" = "等级%d";
+
+/* Tasbih */
+"tasbih_header_title" = "念珠";
+"tasbih_free_count" = "自由计数";
+"tasbih_vibrate_title" = "振动";
+"tasbih_vibrate_off" = "关";
+"tasbih_vibrate_every_format" = "每%d次";
+"tasbih_vibrate_custom" = "自定…";
+"tasbih_vibrate_custom_title" = "振动间隔";
+"tasbih_vibrate_custom_save" = "保存";
+"tasbih_count_of_format" = "共%d";
+"tasbih_reset" = "重置";
+"tasbih_phrase_1_title" = "Subhanallah";
+"tasbih_phrase_2_title" = "Alhamdulillah";
+"tasbih_phrase_3_title" = "Allahu Akbar";
+"tasbih_completion_title" = "99次赞念完成";
+"tasbih_start_again" = "重新开始";
+"watch_tasbih_hint" = "轻点或转动表冠";
+
+/* Qibla */
+"qibla_header_title" = "朝向";
+"qibla_distance_format" = "距麦加%@";
+"qibla_bearing_format" = "朝向为真北偏%d°";
+"qibla_guidance_left" = "在你左侧";
+"qibla_guidance_right" = "在你右侧";
+"qibla_guidance_aligned" = "朝向";
+"qibla_aligned_title" = "正对";
+"watch_qibla_calibration_hint" = "以8字形移动手腕进行校准";
+"qibla_locating_title" = "正在寻找朝向";
+"watch_qibla_locating_message" = "将手腕平放在身前。";
+"qibla_permission_title" = "寻找朝向";
+"watch_qibla_permission_message" = "允许访问位置以找到克尔白的方向。";
+"qibla_permission_action" = "允许位置";
+"qibla_denied_title" = "位置已关闭";
+"watch_qibla_denied_message" = "请在手表的“设置”App中为Hidayah开启位置。";
+"qibla_unavailable_title" = "无指南针";
+"watch_qibla_unavailable_message" = "此Apple Watch没有指南针。请改用iPhone上Hidayah的朝向功能。";
+
+/* Tracker categories */
+"default_category_morning" = "起床时";
+"default_category_tahajjud" = "夜间副功拜功修";
+"default_category_fajr" = "晨礼";
+"default_category_recitation" = "诵读";
+"default_category_dhuha" = "杜哈拜";
+"default_category_dhuhr" = "晌礼";
+"default_category_asr" = "晡礼";
+"default_category_maghrib" = "昏礼";
+"default_category_isha" = "宵礼";
+"default_category_bedtime" = "睡前";
+
+/* Rakaat */
+"rakaat_header_title" = "拜数";
+"rakaat_prayer_fajr" = "晨礼";
+"rakaat_prayer_dhuhr" = "晌礼";
+"rakaat_prayer_asr" = "晡礼";
+"rakaat_prayer_maghrib" = "昏礼";
+"rakaat_prayer_isha" = "宵礼";
+"rakaat_prayer_custom" = "自定";
+"rakaat_count_of_format" = "共%d";
+"rakaat_tashahhud_prompt" = "坐念";
+"rakaat_complete_title" = "礼拜完成";
+"rakaat_done" = "完成";
+"watch_rakaat_waiting_title" = "请在iPhone上开始";
+"watch_rakaat_waiting_message" = "在iPhone上开始拜数计数，计数将显示在这里。";
+
+/* Prayer Times */
+"watch_home_prayer" = "礼拜时间";
+"watch_prayer_title" = "礼拜时间";
+"watch_prayer_setup_message" = "请在iPhone上的Hidayah中设置礼拜时间，即可在此查看。";
+"watch_prayer_stale_message" = "打开iPhone上的Hidayah以更新礼拜时间。";
+"prayer_name_fajr" = "晨礼";
+"prayer_name_sunrise" = "日出";
+"prayer_name_israk" = "伊什拉格";
+"prayer_name_dhuha" = "杜哈拜";
+"prayer_name_dhuhr" = "晌礼";
+"prayer_name_asr" = "晡礼";
+"prayer_name_maghrib" = "昏礼";
+"prayer_name_isha" = "宵礼";
+"prayer_countdown_now" = "现在";
+"prayer_countdown_minutes" = "%d分钟后";
+"prayer_countdown_hours" = "%d小时后";
+"prayer_countdown_hours_minutes" = "%1$d小时%2$d分钟后";

@@ -34,7 +34,10 @@ free app, with no ads and no subscription.
 - **Widgets**: Prayer Times on the Home and Lock Screen, the Tracker (tick tasks
   straight from the widget) and favourite surahs.
 - **Apple Watch**: Prayer Times, Tracker, Tasbih, Rakaat and Qibla on your wrist.
-- **Languages**: English, Bahasa Melayu and Bahasa Indonesia.
+- **Languages**: English, Bahasa Melayu, Chinese (简体中文), Tamil (தமிழ்) and
+  Bahasa Indonesia, chosen in Settings or following the device.
+- **Your way**: light or dark mode, and text size and translation set for each
+  book (Quran, Al-Mathurat, Hisnul Muslim).
 
 ## Screenshots
 
