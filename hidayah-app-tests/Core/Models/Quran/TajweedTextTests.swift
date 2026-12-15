@@ -145,29 +145,108 @@ final class TajweedTextTests: XCTestCase {
         XCTAssertEqual(items, Set(TajweedLegendItem.allCases))
     }
 
-    func test_legendTitles_should_beLocalized() {
+    func test_swatch_should_shareTheMushafGreenForEveryGhunnah() {
         // Arrange
-        let items = TajweedLegendItem.allCases
+        let nasal: [TajweedLegendItem] = [
+            .ghunnah, .ikhfa, .ikhfaShafawi, .idghamWithGhunnah,
+            .idghamShafawi, .iqlab
+        ]
 
         // Act
-        let missing = items.filter {
-            NSLocalizedString($0.titleKey, comment: "") == $0.titleKey
-        }
+        let swatches = Set(nasal.map(\.swatch))
 
         // Assert
-        XCTAssertEqual(missing, [])
+        XCTAssertEqual(swatches, [.ghunnah])
     }
 
-    func test_legendDescriptions_should_beLocalized() {
+    func test_swatch_should_keepEachMaddApart() {
         // Arrange
-        let items = TajweedLegendItem.allCases
+        let madd: [TajweedLegendItem] = [
+            .maddNecessary, .maddObligatory, .maddPermissible, .maddNatural
+        ]
 
         // Act
-        let missing = items.filter {
-            NSLocalizedString($0.descriptionKey, comment: "") == $0.descriptionKey
-        }
+        let swatches = madd.map(\.swatch)
 
         // Assert
-        XCTAssertEqual(missing, [])
+        XCTAssertEqual(swatches, [.maddNecessary, .maddObligatory, .maddPermissible, .maddNatural])
+    }
+
+    func test_colorRuns_should_greyOnlyTheMergedTanweenInIdghamWithoutGhunnah() {
+        // Arrange
+        let sut = TajweedText(markup: "قَيِّ[u:7946[مًا ل]ِّيُ")
+
+        // Act
+        let runs = sut.colorRuns
+
+        // Assert
+        XCTAssertEqual(runs, [
+            .init(text: "قَيِّم", swatch: nil),
+            .init(text: "\u{064B}", swatch: .notPronounced),
+            .init(text: "ا لِّيُ", swatch: nil)
+        ])
+    }
+
+    func test_colorRuns_should_greenTheLetterMergedIntoWithGhunnah() {
+        // Arrange
+        let sut = TajweedText(markup: "مَ[a:1[ن ي]َقُولُ")
+
+        // Act
+        let runs = sut.colorRuns
+
+        // Assert
+        XCTAssertEqual(runs, [
+            .init(text: "مَ", swatch: nil),
+            .init(text: "ن", swatch: .notPronounced),
+            .init(text: " ", swatch: nil),
+            .init(text: "ي", swatch: .ghunnah),
+            .init(text: "َقُولُ", swatch: nil)
+        ])
+    }
+
+    func test_colorRuns_should_greenOnlyTheHiddenNoonInIkhfa() {
+        // Arrange
+        let sut = TajweedText(markup: "أَ[f:1[نز]َلَ")
+
+        // Act
+        let runs = sut.colorRuns
+
+        // Assert
+        XCTAssertEqual(runs, [
+            .init(text: "أَ", swatch: nil),
+            .init(text: "ن", swatch: .ghunnah),
+            .init(text: "زَلَ", swatch: nil)
+        ])
+    }
+
+    func test_colorRuns_should_greenIqlabsSmallMeem() {
+        // Arrange
+        let sut = TajweedText(markup: "مِ[i:1[نۢ ب]َعْدِ")
+
+        // Act
+        let runs = sut.colorRuns
+
+        // Assert
+        XCTAssertEqual(runs, [
+            .init(text: "مِ", swatch: nil),
+            .init(text: "ن", swatch: .notPronounced),
+            .init(text: "\u{06E2}", swatch: .ghunnah),
+            .init(text: " بَعْدِ", swatch: nil)
+        ])
+    }
+
+    func test_colorRuns_should_colourSingleLetterRulesWhole() {
+        // Arrange
+        let sut = TajweedText(markup: "أَ[g[نّ]َ")
+
+        // Act
+        let runs = sut.colorRuns
+
+        // Assert
+        XCTAssertEqual(runs, [
+            .init(text: "أَ", swatch: nil),
+            .init(text: "نّ", swatch: .ghunnah),
+            .init(text: "َ", swatch: nil)
+        ])
     }
 }

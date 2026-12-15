@@ -6,37 +6,25 @@
 import SwiftUI
 import UIKit
 
-extension TajweedLegendItem {
-    /// The common tajweed colour scheme, lightened in dark mode so the
-    /// dark blues and purples stay readable.
+extension TajweedSwatch {
+    /// The Mushaf page fonts' own colours, from their light and dark
+    /// palettes, so the List mode and the Mushaf colour rules alike.
     var color: Color {
         switch self {
-        case .ghunnah:
-            return Self.adaptive(light: 0xFF7E1E, dark: 0xFF9A4D)
-        case .ikhfa:
-            return Self.adaptive(light: 0x9400A8, dark: 0xD35BE8)
-        case .ikhfaShafawi:
-            return Self.adaptive(light: 0xD500B7, dark: 0xF25AD9)
-        case .idghamWithGhunnah:
-            return Self.adaptive(light: 0x169777, dark: 0x3CC9A3)
-        case .idghamWithoutGhunnah:
-            return Self.adaptive(light: 0x169200, dark: 0x4CC93A)
-        case .idghamShafawi:
-            return Self.adaptive(light: 0x58B800, dark: 0x7FD62E)
-        case .iqlab:
-            return Self.adaptive(light: 0x26BFFD, dark: 0x5CD0FF)
-        case .qalqalah:
-            return Self.adaptive(light: 0xDD0008, dark: 0xFF5A5F)
-        case .maddNatural:
-            return Self.adaptive(light: 0x537FFF, dark: 0x7D9FFF)
-        case .maddPermissible:
-            return Self.adaptive(light: 0x4050FF, dark: 0x7783FF)
-        case .maddObligatory:
-            return Self.adaptive(light: 0x2144C1, dark: 0x5B7BEA)
         case .maddNecessary:
-            return Self.adaptive(light: 0x000EBC, dark: 0x4E5BFF)
+            return Self.adaptive(light: 0xB50000, dark: 0xE30000)
+        case .maddObligatory:
+            return Self.adaptive(light: 0xF40000, dark: 0xFF5E8E)
+        case .maddPermissible:
+            return Self.adaptive(light: 0xFF7B00, dark: 0xFF8E3B)
+        case .maddNatural:
+            return Self.adaptive(light: 0xCE9E00, dark: 0xFFC1E0)
+        case .ghunnah:
+            return Self.adaptive(light: 0x09B000, dark: 0x26B55D)
+        case .qalqalah:
+            return Self.adaptive(light: 0x2FADFF, dark: 0x00DEFF)
         case .notPronounced:
-            return Self.adaptive(light: 0xAAAAAA, dark: 0x7A7A7A)
+            return Self.adaptive(light: 0xA5A5A5, dark: 0x9D9999)
         }
     }
 
@@ -58,16 +46,21 @@ extension TajweedLegendItem {
     }
 }
 
+extension TajweedLegendItem {
+    var color: Color {
+        swatch.color
+    }
+}
+
 extension TajweedText {
-    /// The ayah in `font`, each rule's letters in its colour and the rest
-    /// in the text's own colour.
+    /// The ayah in `font`, coloured as the Mushaf colours it.
     func attributed(font: Font) -> AttributedString {
         var result = AttributedString()
-        for run in runs {
+        for run in colorRuns {
             var part = AttributedString(run.text)
             part.font = font
-            if let rule = run.rule {
-                part.foregroundColor = rule.legendItem.color
+            if let swatch = run.swatch {
+                part.foregroundColor = swatch.color
             }
             result += part
         }

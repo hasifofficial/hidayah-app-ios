@@ -29,7 +29,14 @@ enum TajweedRule: String, CaseIterable, Sendable {
 
 /// One row of the tajweed colour key. Rules whose letters aren't
 /// pronounced share one grey row.
+///
+/// Listed in the order of the Mushaf's colour key: the madd reds and
+/// golds, the ghunnah green, the qalqalah blue, then grey.
 enum TajweedLegendItem: CaseIterable, Sendable {
+    case maddNecessary
+    case maddObligatory
+    case maddPermissible
+    case maddNatural
     case ghunnah
     case ikhfa
     case ikhfaShafawi
@@ -38,11 +45,23 @@ enum TajweedLegendItem: CaseIterable, Sendable {
     case idghamShafawi
     case iqlab
     case qalqalah
-    case maddNatural
-    case maddPermissible
-    case maddObligatory
-    case maddNecessary
     case notPronounced
+
+    /// The Mushaf colour the rule shares with other rows.
+    var swatch: TajweedSwatch {
+        switch self {
+        case .maddNecessary: return .maddNecessary
+        case .maddObligatory: return .maddObligatory
+        case .maddPermissible: return .maddPermissible
+        case .maddNatural: return .maddNatural
+        case .ghunnah, .ikhfa, .ikhfaShafawi, .idghamWithGhunnah,
+             .idghamShafawi, .iqlab:
+            return .ghunnah
+        case .qalqalah: return .qalqalah
+        // The merged noon isn't heard, so it is grey as in the Mushaf.
+        case .idghamWithoutGhunnah, .notPronounced: return .notPronounced
+        }
+    }
 
     var titleKey: String {
         switch self {
@@ -66,6 +85,18 @@ enum TajweedLegendItem: CaseIterable, Sendable {
     var descriptionKey: String {
         titleKey + "_description"
     }
+}
+
+/// The colours of the Mushaf's tajweed key, one per group of rules, in
+/// the order the key lists them.
+enum TajweedSwatch: CaseIterable, Sendable {
+    case maddNecessary
+    case maddObligatory
+    case maddPermissible
+    case maddNatural
+    case ghunnah
+    case qalqalah
+    case notPronounced
 }
 
 extension TajweedRule {
@@ -155,6 +186,97 @@ struct TajweedText: Equatable, Sendable {
     /// The ayah without its marks.
     var plainText: String {
         runs.map(\.text).joined()
+    }
+
+    /// A stretch of text in one colour; nil is the text's own colour.
+    struct ColorRun: Equatable, Sendable {
+        let text: String
+        let swatch: TajweedSwatch?
+    }
+
+    /// The ayah as the Mushaf colours it.
+    ///
+    /// The edition marks the noon and meem rules across two letters: the
+    /// noon, meem or tanween and the letter after it. The Mushaf colours
+    /// them apart, so this does too: the hidden noon or meem of ikhfa is
+    /// green; a noon or tanween merged by idgham or turned by iqlab is
+    /// grey, and iqlab's small meem green; the letter merged into is green
+    /// when the merge is nasal, and otherwise keeps the text's colour.
+    var colorRuns: [ColorRun] {
+        var result: [ColorRun] = []
+
+        func append(_ scalar: Unicode.Scalar, _ swatch: TajweedSwatch?) {
+            if let last = result.last, last.swatch == swatch {
+                result[result.count - 1] = ColorRun(
+                    text: last.text + String(scalar),
+                    swatch: swatch
+                )
+            } else {
+                result.append(ColorRun(text: String(scalar), swatch: swatch))
+            }
+        }
+
+        for run in runs {
+            let scalars = Array(run.text.unicodeScalars)
+            guard let rule = run.rule,
+                  let pair = Self.pairColors(of: rule),
+                  let target = scalars.lastIndex(where: Self.isLetter),
+                  target > 0 else {
+                let swatch = run.rule?.legendItem.swatch
+                scalars.forEach { append($0, swatch) }
+                continue
+            }
+
+            for (index, scalar) in scalars.enumerated() {
+                if index >= target {
+                    append(scalar, pair.target)
+                } else if scalar == Self.smallMeem {
+                    append(scalar, .ghunnah)
+                } else if pair.carriers.contains(scalar) {
+                    append(scalar, pair.carrier)
+                } else {
+                    append(scalar, nil)
+                }
+            }
+        }
+        return result
+    }
+
+    private static let noon: Unicode.Scalar = "\u{0646}"
+    private static let meem: Unicode.Scalar = "\u{0645}"
+    private static let smallMeem: Unicode.Scalar = "\u{06E2}"
+    /// Fathatan, dammatan, kasratan and their open forms.
+    private static let tanween: Set<Unicode.Scalar> = [
+        "\u{064B}", "\u{064C}", "\u{064D}", "\u{08F0}", "\u{08F1}", "\u{08F2}"
+    ]
+
+    /// For a rule marked across two letters: which letters carry it, their
+    /// colour, and the colour of the letter after them.
+    private static func pairColors(of rule: TajweedRule) -> (
+        carriers: Set<Unicode.Scalar>,
+        carrier: TajweedSwatch?,
+        target: TajweedSwatch?
+    )? {
+        let noonOrTanween = tanween.union([noon])
+        switch rule {
+        case .ikhfa: return (noonOrTanween, .ghunnah, nil)
+        case .ikhfaShafawi: return ([meem], .ghunnah, nil)
+        case .idghamWithGhunnah: return (noonOrTanween, .notPronounced, .ghunnah)
+        case .idghamShafawi: return ([], nil, .ghunnah)
+        case .idghamWithoutGhunnah: return (noonOrTanween, .notPronounced, nil)
+        case .iqlab: return (noonOrTanween, .notPronounced, nil)
+        default: return nil
+        }
+    }
+
+    private static func isLetter(_ scalar: Unicode.Scalar) -> Bool {
+        scalar.properties.generalCategory == .otherLetter
+    }
+
+    private static func string(_ scalars: ArraySlice<Unicode.Scalar>) -> String {
+        var string = String.UnicodeScalarView()
+        string.append(contentsOf: scalars)
+        return String(string)
     }
 
     /// Reads `x[` or `x:123[` from `start`, returning the rule letter and
