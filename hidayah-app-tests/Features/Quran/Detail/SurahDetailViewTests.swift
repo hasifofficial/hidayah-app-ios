@@ -12,6 +12,8 @@ final class SurahDetailViewTests: ViewsTestCase {
     override func setUp() {
         super.setUp()
         resetStorage()
+        // Most tests load plain text; the tajweed ones turn it back on.
+        Storage.save(.quranShowTajweed, false)
         StubURLProtocol.reset()
     }
 
@@ -240,7 +242,7 @@ final class SurahDetailViewTests: ViewsTestCase {
         XCTAssertTrue(host.contains("Show Translation"))
     }
 
-    func test_surahDetailView_should_hideTajweedGuideButton_byDefault() async {
+    func test_surahDetailView_should_hideTajweedGuideButton_when_colorsAreOff() async {
         // Arrange
         ViewsFixtures.route()
         let viewModel = makeViewModel()

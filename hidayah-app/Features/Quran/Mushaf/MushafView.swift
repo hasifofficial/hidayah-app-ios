@@ -55,7 +55,7 @@ struct MushafView: View {
     @AppStorage(
         Storage.StorageKey.quranShowTajweed.rawValue,
         store: Storage.userDefaults
-    ) private var showTajweed = false
+    ) private var showTajweed = Storage.showsTajweedByDefault
 
     var body: some View {
         GeometryReader { screen in

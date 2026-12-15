@@ -14,6 +14,8 @@ final class SurahDetailViewModelTests: XCTestCase {
     override func setUp() {
         super.setUp()
         resetStorage()
+        // Most tests load plain text; the tajweed ones turn it back on.
+        Storage.save(.quranShowTajweed, false)
         StubURLProtocol.reset()
         store = makeInMemoryStore()
     }
@@ -779,9 +781,20 @@ final class SurahDetailViewModelTests: XCTestCase {
         ]
     }
 
-    func test_loadIfNeeded_should_notRequestTajweed_byDefault() async {
+    func test_showsTajweed_should_beOn_byDefault() {
         // Arrange
-        // Nothing to arrange beyond the clean state from setUp.
+        Storage.userDefaults?.removeObject(forKey: Storage.StorageKey.quranShowTajweed.rawValue)
+
+        // Act
+        let shows = SurahDetailViewModel.showsTajweed
+
+        // Assert
+        XCTAssertTrue(shows)
+    }
+
+    func test_loadIfNeeded_should_notRequestTajweed_when_turnedOff() async {
+        // Arrange
+        // setUp turns tajweed off.
 
         // Act
         let vm = await loadedViewModel()

@@ -154,9 +154,9 @@ final class SurahDetailViewModel {
         }
     }
 
-    /// The reader's Tajweed Colors setting; off until turned on.
+    /// The reader's Tajweed Colors setting; on until turned off.
     static var showsTajweed: Bool {
-        Storage.load(key: .quranShowTajweed) as? Bool ?? false
+        Storage.load(key: .quranShowTajweed) as? Bool ?? Storage.showsTajweedByDefault
     }
 
     /// Fetches the tajweed text when the setting is turned on after the

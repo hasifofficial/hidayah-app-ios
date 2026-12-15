@@ -45,7 +45,7 @@ struct ReadingSettingsView: View {
     @AppStorage(
         Storage.StorageKey.quranShowTajweed.rawValue,
         store: Storage.userDefaults
-    ) private var showTajweed = false
+    ) private var showTajweed = Storage.showsTajweedByDefault
 
     @Environment(\.dismiss) private var dismiss
 
@@ -109,7 +109,7 @@ struct ReadingSettingsView: View {
                         arabicFontSize = 22
                         showTranslation = true
                         showNotes = true
-                        showTajweed = false
+                        showTajweed = Storage.showsTajweedByDefault
                         readingMode = .list
                         showsSpread = true
                         scrollsVertically = false

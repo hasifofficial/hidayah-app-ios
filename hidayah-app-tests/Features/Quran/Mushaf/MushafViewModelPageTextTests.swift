@@ -78,13 +78,13 @@ final class MushafViewModelPageTextTests: XCTestCase {
         let viewModel = makeViewModel()
 
         // Act
+        let byDefault = viewModel.palette(isDark: true)
+        viewModel.showsTajweed = false
         let plain = viewModel.palette(isDark: true)
-        viewModel.showsTajweed = true
-        let coloured = viewModel.palette(isDark: true)
 
         // Assert
+        XCTAssertEqual(byDefault, .dark, "tajweed colours are on by default")
         XCTAssertEqual(plain, .plainDark)
-        XCTAssertEqual(coloured, .dark)
     }
 
     func test_prepareFont_should_readFontForLater() async throws {

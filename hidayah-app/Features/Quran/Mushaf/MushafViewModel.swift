@@ -17,7 +17,7 @@ final class MushafViewModel {
     private(set) var lines: MushafTajweedLines?
     /// Whether pages are drawn in tajweed colours rather than plain. The
     /// view keeps it in step with the reading setting.
-    var showsTajweed = false
+    var showsTajweed = Storage.showsTajweedByDefault
     private(set) var loadError: MushafLoadError?
     /// The page on screen, bound to the pager's scroll position. Turning
     /// to a page makes it the last-read position.

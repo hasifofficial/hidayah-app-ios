@@ -59,6 +59,10 @@ class Storage {
         case trackerContext
     }
 
+    /// Tajweed Colors until the reader turns them off, in List mode and
+    /// the Mushaf alike.
+    static let showsTajweedByDefault = true
+
     static func save(_ key: StorageKey, _ value: Any) {
         userDefaults?.set(value, forKey: key.rawValue)
     }

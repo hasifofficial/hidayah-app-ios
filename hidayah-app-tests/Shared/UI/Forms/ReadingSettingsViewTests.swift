@@ -271,8 +271,20 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         XCTAssertFalse(host.contains("Tajweed Colors"))
     }
 
+    func test_quranReadingSettingsView_should_showTajweedKey_byDefault() {
+        // Arrange
+        let state = SheetState()
+
+        // Act
+        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+
+        // Assert
+        XCTAssertTrue(host.contains("Qalqalah"), "tajweed colours are on by default")
+    }
+
     func test_quranReadingSettingsView_should_saveTajweedAndShowKey_when_turnedOn() {
         // Arrange
+        Storage.save(.quranShowTajweed, false)
         let state = SheetState()
         let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
         let showedOption = host.contains("Tajweed Colors")
@@ -293,6 +305,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
     func test_quranReadingSettingsView_should_offerTajweed_inMushafMode() {
         // Arrange
         Storage.save(.quranReadingMode, "mushaf")
+        Storage.save(.quranShowTajweed, false)
         let state = SheetState()
         let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
         let showedOption = host.contains("Tajweed Colors")
@@ -307,9 +320,9 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         XCTAssertTrue(host.contains("Qalqalah"), "the colour key shows with the toggle")
     }
 
-    func test_quranReadingSettingsView_should_turnTajweedOff_when_reset() {
+    func test_quranReadingSettingsView_should_turnTajweedBackOn_when_reset() {
         // Arrange
-        Storage.save(.quranShowTajweed, true)
+        Storage.save(.quranShowTajweed, false)
         let state = SheetState()
         let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
 
@@ -318,8 +331,8 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         host.pump(0.3)
 
         // Assert
-        XCTAssertEqual(Storage.load(key: .quranShowTajweed) as? Bool, false)
-        XCTAssertFalse(host.contains("Qalqalah"))
+        XCTAssertEqual(Storage.load(key: .quranShowTajweed) as? Bool, true)
+        XCTAssertTrue(host.contains("Qalqalah"))
     }
 
     func test_quranReadingSettingsView_should_dismissWhenDoneTapped() {
