@@ -49,6 +49,10 @@ struct ReadingSettingsView: View {
 
     @Environment(\.dismiss) private var dismiss
 
+    /// The Arabic text sizes on offer, in points, up to large print for
+    /// reading at arm's length or with low vision.
+    static let arabicFontSizes: ClosedRange<Double> = 16...60
+
     /// Al-'Asr 2 as the `quran-tajweed` edition marks it.
     private static let previewTajweed = TajweedText(
         markup: "إِ[g[نّ]َ [h:7137[ٱ]لْإِ[f:5969[نس]َ[n[ـٰ]نَ لَفِى خُسْرٍ"
@@ -75,13 +79,14 @@ struct ReadingSettingsView: View {
                             .font(.system(size: 13))
                             .foregroundColor(.textGray)
                             .frame(maxWidth: .infinity, alignment: .leading)
+
+                        settingsCard
+                            .disabled(true)
+                            .opacity(0.4)
                     } else {
                         previewCard
+                        settingsCard
                     }
-
-                    settingsCard
-                        .disabled(isMushaf)
-                        .opacity(isMushaf ? 0.4 : 1)
                 }
                 .padding(16)
             }
@@ -141,12 +146,15 @@ struct ReadingSettingsView: View {
             .foregroundColor(.textGray)
             .textCase(.uppercase)
 
-            // One ayah, long enough to judge the text size.
-            previewAyah(
-                number: 2,
-                arabic: "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ",
-                translation: "Indeed, mankind is in loss."
-            )
+            // One ayah, long enough to judge the text size. Its height is
+            // capped, scrolling inside at large print, so the slider below
+            // stays put while it is dragged.
+            ViewThatFits(in: .vertical) {
+                samplePreviewAyah
+                ScrollView { samplePreviewAyah }
+                    .scrollBounceBehavior(.basedOnSize)
+            }
+            .frame(maxHeight: Self.previewMaxHeight)
             .background(Color.backgroundGray)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {
@@ -154,6 +162,17 @@ struct ReadingSettingsView: View {
                     .stroke(Color.textGray.opacity(0.06), lineWidth: 1)
             }
         }
+    }
+
+    /// The tallest the preview grows before it scrolls.
+    static let previewMaxHeight: CGFloat = 240
+
+    private var samplePreviewAyah: some View {
+        previewAyah(
+            number: 2,
+            arabic: "إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ",
+            translation: "Indeed, mankind is in loss."
+        )
     }
 
     private func previewAyah(
@@ -391,7 +410,7 @@ struct ReadingSettingsView: View {
 
                     Slider(
                         value: $arabicFontSize,
-                        in: 16...34,
+                        in: Self.arabicFontSizes,
                         step: 1
                     )
                     .tint(.lightGreen)

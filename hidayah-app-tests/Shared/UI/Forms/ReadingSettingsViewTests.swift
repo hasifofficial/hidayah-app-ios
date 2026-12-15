@@ -102,12 +102,26 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         let host = present(state) { ReadingSettingsView() }
 
         // Act
-        host.slide(toFraction: 7.0 / 18.0)
+        host.slide(toFraction: 7.0 / 44.0)
         host.pump(0.3)
 
         // Assert
         XCTAssertEqual(Storage.load(key: .quranArabicFontSize) as? Double, 23)
         XCTAssertTrue(host.contains("23 pt"))
+    }
+
+    func test_quranReadingSettingsView_should_offerLargePrint() {
+        // Arrange
+        let state = SheetState()
+        let host = present(state) { ReadingSettingsView() }
+
+        // Act
+        host.slide(toFraction: 1)
+        host.pump(0.3)
+
+        // Assert
+        XCTAssertEqual(Storage.load(key: .quranArabicFontSize) as? Double, 60)
+        XCTAssertTrue(host.contains("60 pt"))
     }
 
     func test_quranReadingSettingsView_should_resetToDefaults() {
