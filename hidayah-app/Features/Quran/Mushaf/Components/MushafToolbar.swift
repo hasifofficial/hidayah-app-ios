@@ -15,6 +15,8 @@ struct MushafToolbar: View {
     let onOpenNavigator: () -> Void
     var hasNote = false
     var onOpenNote: (() -> Void)? = nil
+    /// Shown while tajweed colours are on.
+    var onOpenTajweedGuide: (() -> Void)? = nil
     let onOpenSettings: () -> Void
 
     var body: some View {
@@ -60,6 +62,14 @@ struct MushafToolbar: View {
                         comment: ""
                     ),
                     action: onOpenNote
+                )
+            }
+
+            if let onOpenTajweedGuide {
+                iconButton(
+                    systemName: "info.circle",
+                    label: NSLocalizedString("tajweed_guide_title", comment: ""),
+                    action: onOpenTajweedGuide
                 )
             }
 

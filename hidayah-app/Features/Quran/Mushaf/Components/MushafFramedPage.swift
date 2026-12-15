@@ -8,7 +8,7 @@ import SwiftUI
 /// The sizes a framed page is built from, shared by the page and the pagers
 /// that lay pages out.
 enum MushafPageMetrics {
-    /// Width over height of the bundled page images (1920 × 3106).
+    /// Width over height of the printed page's text block.
     static let pageAspect: CGFloat = 1920.0 / 3106.0
     /// Space around the frame.
     static let margin: CGFloat = 10
@@ -47,12 +47,12 @@ enum MushafPageMetrics {
     }
 }
 
-/// One Mushaf page as printed: the page image in a green double-ruled
+/// One Mushaf page as printed: the page text in a green double-ruled
 /// frame, with a running head, a star medallion holding the page number,
 /// margin marks where a quarter hizb begins, and a bookmark ribbon.
 ///
-/// The image is a template tinted with the text colour, so it reads in
-/// dark mode too.
+/// The text is set in the page's own font, in tajweed colours or plain,
+/// white on black in dark mode.
 struct MushafFramedPage: View {
     /// Which physical side of the page faces the binding in a spread.
     enum Spine {
@@ -63,7 +63,6 @@ struct MushafFramedPage: View {
 
     let page: Int
     let size: CGSize
-    let maxPixelWidth: CGFloat
     var spine: Spine = .none
     /// Stretches the frame to fill `size`, with the page text centred
     /// inside, rather than hugging the text. Spreads use it so the open
@@ -71,7 +70,7 @@ struct MushafFramedPage: View {
     var fillsSpace = false
     let viewModel: MushafViewModel
 
-    @State private var image: CGImage?
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let imageSize = MushafPageMetrics.imageSize(fitting: size)
@@ -101,9 +100,6 @@ struct MushafFramedPage: View {
             }
             .frame(width: size.width, height: size.height)
         .environment(\.layoutDirection, .leftToRight)
-        .task(id: page) {
-            image = await viewModel.image(forPage: page, maxPixelWidth: maxPixelWidth)
-        }
     }
 
     private func framedContent(imageSize: CGSize) -> some View {
@@ -111,7 +107,7 @@ struct MushafFramedPage: View {
             runningHead
                 .frame(height: MushafPageMetrics.runningHeadHeight)
 
-            pageImage
+            pageContent
                 .frame(width: imageSize.width, height: imageSize.height)
                 .frame(maxWidth: .infinity, maxHeight: fillsSpace ? .infinity : nil)
 
@@ -169,13 +165,17 @@ struct MushafFramedPage: View {
     }
 
     @ViewBuilder
-    private var pageImage: some View {
-        if let image {
-            Image(decorative: image, scale: 1)
-                .renderingMode(.template)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .foregroundStyle(.primary)
+    private var pageContent: some View {
+        if let text = viewModel.pageText(page) {
+            let palette = viewModel.palette(isDark: colorScheme == .dark)
+            MushafTajweedPageText(
+                lines: text.lines,
+                endsSurah: text.endsSurah,
+                centresLines: text.centresLines,
+                bismillah: text.bismillah,
+                font: { viewModel.font(page: page, palette: palette, size: $0) },
+                bismillahFont: { viewModel.font(page: 1, palette: palette, size: $0) }
+            )
         } else {
             VStack(spacing: 14) {
                 ForEach(0..<8, id: \.self) { _ in
@@ -249,7 +249,6 @@ struct MushafSpreadView: View {
     /// Right page first.
     let pages: [Int]
     let size: CGSize
-    let displayScale: CGFloat
     let viewModel: MushafViewModel
 
     var body: some View {
@@ -269,7 +268,6 @@ struct MushafSpreadView: View {
                 MushafFramedPage(
                     page: page,
                     size: sheetSize,
-                    maxPixelWidth: sheetSize.width * displayScale,
                     spine: pages.count == 2 ? spine : .none,
                     fillsSpace: true,
                     viewModel: viewModel

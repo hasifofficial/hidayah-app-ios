@@ -26,7 +26,6 @@ struct MushafView: View {
 
     @Bindable var viewModel: MushafViewModel
 
-    @Environment(\.displayScale) private var displayScale
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -34,6 +33,7 @@ struct MushafView: View {
     @State private var showingReadingSettings = false
     @State private var showingNavigator = false
     @State private var noteTarget: QuranNoteTarget?
+    @State private var showingTajweedGuide = false
 
     @AppStorage(
         Storage.StorageKey.mushafShowsSpread.rawValue,
@@ -44,6 +44,11 @@ struct MushafView: View {
         Storage.StorageKey.mushafScrollsVertically.rawValue,
         store: Storage.userDefaults
     ) private var scrollsVertically = false
+
+    @AppStorage(
+        Storage.StorageKey.quranShowTajweed.rawValue,
+        store: Storage.userDefaults
+    ) private var showTajweed = false
 
     var body: some View {
         GeometryReader { screen in
@@ -93,9 +98,18 @@ struct MushafView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+        .sheet(isPresented: $showingTajweedGuide) {
+            TajweedGuideView()
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
         .onAppear {
+            viewModel.showsTajweed = showTajweed
             viewModel.loadIfNeeded()
             viewModel.refreshBookmarks()
+        }
+        .onChange(of: showTajweed) { _, isOn in
+            viewModel.showsTajweed = isOn
         }
     }
 
@@ -137,7 +151,6 @@ struct MushafView: View {
                     MushafFramedPage(
                         page: page,
                         size: size,
-                        maxPixelWidth: size.width * displayScale,
                         viewModel: viewModel
                     )
                     .frame(width: size.width, height: size.height)
@@ -177,7 +190,6 @@ struct MushafView: View {
             layout: layout,
             spreadStart: layout.spreadStart(forPage: viewModel.currentPage),
             bookSize: bookSize,
-            displayScale: displayScale,
             viewModel: viewModel
         )
         .frame(width: bookSize.width, height: bookSize.height)
@@ -195,7 +207,6 @@ struct MushafView: View {
                     MushafSpreadView(
                         pages: layout.spreadPages(forPage: start),
                         size: size,
-                        displayScale: displayScale,
                         viewModel: viewModel
                     )
                     .frame(width: size.width, height: size.height)
@@ -228,7 +239,6 @@ struct MushafView: View {
                     MushafFramedPage(
                         page: page,
                         size: pageSize,
-                        maxPixelWidth: pageSize.width * displayScale,
                         viewModel: viewModel
                     )
                     .frame(width: size.width, height: pageSize.height)
@@ -256,6 +266,7 @@ struct MushafView: View {
             onOpenNavigator: { showingNavigator = true },
             hasNote: viewModel.hasNote(onPage: viewModel.currentPage),
             onOpenNote: { noteTarget = viewModel.noteTarget(forPage: viewModel.currentPage) },
+            onOpenTajweedGuide: showTajweed ? { showingTajweedGuide = true } : nil,
             onOpenSettings: { showingReadingSettings = true }
         )
     }

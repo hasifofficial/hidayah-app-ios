@@ -156,21 +156,6 @@ final class MushafViewModelTests: XCTestCase {
         XCTAssertEqual(name, "Surah 99")
     }
 
-    func test_image_should_decodeOnceAndReuseCache() async {
-        // Arrange
-        let loader = FakeMushafLoader()
-        let viewModel = makeViewModel(loader: loader)
-
-        // Act
-        let first = await viewModel.image(forPage: 2, maxPixelWidth: 40)
-        let second = await viewModel.image(forPage: 2, maxPixelWidth: 40)
-
-        // Assert
-        XCTAssertNotNil(first)
-        XCTAssertTrue(first === second)
-        XCTAssertEqual(loader.imageRequests, [2])
-    }
-
     // MARK: Bookmarks
 
     func test_toggleBookmark_should_bookmarkFirstAyahOfPage() {
@@ -342,23 +327,6 @@ final class MushafViewModelTests: XCTestCase {
 
         // Assert
         XCTAssertEqual(number, "٦٠٤")
-    }
-
-    func test_thumbnail_should_decodeSmallAndKeepApartFromPages() async {
-        // Arrange
-        let loader = FakeMushafLoader()
-        let viewModel = makeViewModel(loader: loader)
-
-        // Act
-        let thumbnail = await viewModel.thumbnail(forPage: 2)
-        let again = await viewModel.thumbnail(forPage: 2)
-        let page = await viewModel.image(forPage: 2, maxPixelWidth: 1200)
-
-        // Assert
-        XCTAssertEqual(thumbnail?.width, Int(MushafViewModel.thumbnailPixelWidth))
-        XCTAssertTrue(thumbnail === again)
-        XCTAssertEqual(page?.width, 1200)
-        XCTAssertEqual(loader.imageRequests, [2, 2])
     }
 
     func test_sortedBookmarkedPages_should_listInReadingOrder() {

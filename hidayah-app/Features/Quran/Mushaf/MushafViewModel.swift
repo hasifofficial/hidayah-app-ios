@@ -3,7 +3,7 @@
 //  hidayah-app
 //
 
-import CoreGraphics
+import CoreText
 import Foundation
 import Observation
 
@@ -11,6 +11,11 @@ import Observation
 @Observable
 final class MushafViewModel {
     private(set) var layout: MushafLayout?
+    /// The words on each line of each page.
+    private(set) var lines: MushafTajweedLines?
+    /// Whether pages are drawn in tajweed colours rather than plain. The
+    /// view keeps it in step with the reading setting.
+    var showsTajweed = false
     private(set) var loadError: MushafLoadError?
     /// The page on screen, bound to the pager's scroll position. Turning
     /// to a page makes it the last-read position.
@@ -38,40 +43,23 @@ final class MushafViewModel {
     private let catalog: SurahCatalog
     @ObservationIgnored
     private let store: HidayahStore
-
-    /// Decoded pages near the ones on screen. Each phone-width page is a few
-    /// megabytes, so only a handful are kept: enough for a spread and its
-    /// neighbours.
     @ObservationIgnored
-    private let images: NSCache<NSNumber, CGImage> = {
-        let cache = NSCache<NSNumber, CGImage>()
-        cache.countLimit = 8
-        return cache
-    }()
-
-    /// Small page images for the navigator's filmstrip, kept apart from
-    /// the full pages so they never stand in for one.
-    @ObservationIgnored
-    private let thumbnails: NSCache<NSNumber, CGImage> = {
-        let cache = NSCache<NSNumber, CGImage>()
-        cache.countLimit = 40
-        return cache
-    }()
-
-    static let thumbnailPixelWidth: CGFloat = 180
+    private let fonts: MushafPageFonts
 
     init(
         surahNumber: Int,
         ayahNumber: Int? = nil,
         loader: MushafLoading = BundleMushafLoader(),
         catalog: SurahCatalog = .shared,
-        store: HidayahStore = .shared
+        store: HidayahStore = .shared,
+        fonts: MushafPageFonts = .shared
     ) {
         self.surahNumber = surahNumber
         self.ayahNumber = ayahNumber
         self.loader = loader
         self.catalog = catalog
         self.store = store
+        self.fonts = fonts
     }
 
     /// The page the reader opens on: the ayah's page when one was given,
@@ -92,7 +80,13 @@ final class MushafViewModel {
         guard layout == nil else { return }
 
         do {
-            layout = try loader.layout()
+            let layout = try loader.layout()
+            let lines = try loader.tajweedLines()
+            guard lines.pageCount == layout.pageCount else {
+                throw MushafLoadError.corrupt
+            }
+            self.lines = lines
+            self.layout = layout
             loadError = nil
             scrolledPage = startPage
             refreshBookmarks()
@@ -104,6 +98,49 @@ final class MushafViewModel {
     func retry() {
         loadError = nil
         loadIfNeeded()
+    }
+
+    // MARK: Page text
+
+    /// What a page needs to be drawn.
+    struct PageText {
+        let lines: [MushafTajweedLine]
+        /// Whether each line is a surah's last.
+        let endsSurah: [Bool]
+        /// Pages 1 and 2 centre every line.
+        let centresLines: Bool
+        let bismillah: [MushafTajweedLine.Word]
+    }
+
+    /// The page's lines, or nil before they load.
+    func pageText(_ page: Int) -> PageText? {
+        guard let lines, let pageLines = lines.lines(onPage: page) else { return nil }
+        return PageText(
+            lines: pageLines,
+            endsSurah: pageLines.indices.map { lines.endsSurah(page: page, line: $0) },
+            centresLines: page <= 2,
+            bismillah: lines.bismillahWords
+        )
+    }
+
+    /// The palette pages are drawn in: tajweed colours or plain, light or
+    /// dark.
+    func palette(isDark: Bool) -> MushafTajweedPalette {
+        MushafTajweedPalette(tajweed: showsTajweed, dark: isDark)
+    }
+
+    /// The page's font, or nil when it can't be read.
+    func font(page: Int, palette: MushafTajweedPalette, size: CGFloat) -> CTFont? {
+        fonts.font(page: page, palette: palette, size: size)
+    }
+
+    /// Reads the page's font off the main actor, so the navigator's
+    /// thumbnails don't stall scrolling.
+    func prepareFont(page: Int, palette: MushafTajweedPalette) async {
+        let fonts = fonts
+        await Task.detached(priority: .utility) {
+            _ = fonts.font(page: page, palette: palette, size: 1)
+        }.value
     }
 
     // MARK: Bookmarks
@@ -330,43 +367,5 @@ final class MushafViewModel {
         )
         guard isBookmarked(page: page) else { return label }
         return label + NSLocalizedString("quran_mushaf_bookmarked_suffix", comment: "")
-    }
-
-    /// The page decoded off the main actor, from the cache when it is still
-    /// there.
-    func image(forPage page: Int, maxPixelWidth: CGFloat) async -> CGImage? {
-        let key = NSNumber(value: page)
-        if let cached = images.object(forKey: key) {
-            return cached
-        }
-
-        let loader = loader
-        let image = await Task.detached(priority: .userInitiated) {
-            loader.pageImage(page, maxPixelWidth: maxPixelWidth)
-        }.value
-
-        if let image {
-            images.setObject(image, forKey: key)
-        }
-        return image
-    }
-
-    /// A small copy of the page for the navigator.
-    func thumbnail(forPage page: Int) async -> CGImage? {
-        let key = NSNumber(value: page)
-        if let cached = thumbnails.object(forKey: key) {
-            return cached
-        }
-
-        let loader = loader
-        let width = Self.thumbnailPixelWidth
-        let image = await Task.detached(priority: .utility) {
-            loader.pageImage(page, maxPixelWidth: width)
-        }.value
-
-        if let image {
-            thumbnails.setObject(image, forKey: key)
-        }
-        return image
     }
 }

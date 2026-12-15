@@ -69,6 +69,8 @@ struct ReadingSettingsView: View {
                     }
 
                     if isMushaf {
+                        mushafTajweedCard
+
                         Text(NSLocalizedString("quran_reading_mushaf_note", comment: ""))
                             .font(.system(size: 13))
                             .foregroundColor(.textGray)
@@ -318,6 +320,18 @@ struct ReadingSettingsView: View {
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
+    /// Mushaf pages take tajweed colours too, so the toggle stays usable
+    /// while the text settings are greyed out.
+    private var mushafTajweedCard: some View {
+        tajweedRow
+            .background(Color.backgroundGray)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Color.textGray.opacity(0.06), lineWidth: 1)
+        }
+    }
+
     private var tajweedRow: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
@@ -440,7 +454,7 @@ struct ReadingSettingsView: View {
             }
             .padding(16)
 
-            if showsTajweedOption {
+            if showsTajweedOption && !isMushaf {
                 Divider()
                     .overlay(Color.textGray.opacity(0.08))
                     .padding(.horizontal, 16)

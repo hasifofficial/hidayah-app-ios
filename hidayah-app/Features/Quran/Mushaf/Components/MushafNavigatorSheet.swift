@@ -448,21 +448,29 @@ struct MushafThumbnail: View {
     let isBookmarked: Bool
     let viewModel: MushafViewModel
 
-    @State private var image: CGImage?
+    /// Set once the page's font is read, off the main actor.
+    @State private var isReady = false
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        let palette = viewModel.palette(isDark: colorScheme == .dark)
+
         VStack(spacing: 4) {
             ZStack(alignment: .top) {
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .fill(Color.appBackground)
 
-                if let image {
-                    Image(decorative: image, scale: 1)
-                        .renderingMode(.template)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .foregroundStyle(.primary)
-                        .padding(3)
+                if isReady, let text = viewModel.pageText(page) {
+                    MushafTajweedPageText(
+                        lines: text.lines,
+                        endsSurah: text.endsSurah,
+                        centresLines: text.centresLines,
+                        bismillah: text.bismillah,
+                        font: { viewModel.font(page: page, palette: palette, size: $0) },
+                        bismillahFont: { viewModel.font(page: 1, palette: palette, size: $0) }
+                    )
+                    .padding(3)
+                    .accessibilityHidden(true)
                 }
 
                 if isBookmarked {
@@ -487,8 +495,12 @@ struct MushafThumbnail: View {
                 .foregroundColor(isCurrent ? .lightGreen : .textGray)
         }
         .environment(\.layoutDirection, .leftToRight)
-        .task(id: page) {
-            image = await viewModel.thumbnail(forPage: page)
+        .task(id: "\(page)-\(palette.rawValue)") {
+            await viewModel.prepareFont(page: page, palette: palette)
+            if page != 1 {
+                await viewModel.prepareFont(page: 1, palette: palette)
+            }
+            isReady = true
         }
     }
 }

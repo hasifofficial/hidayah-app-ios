@@ -276,6 +276,23 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         XCTAssertTrue(host.contains("Not pronounced"))
     }
 
+    func test_quranReadingSettingsView_should_offerTajweed_inMushafMode() {
+        // Arrange
+        Storage.save(.quranReadingMode, "mushaf")
+        let state = SheetState()
+        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+        let showedOption = host.contains("Tajweed Colors")
+
+        // Act
+        host.toggleSwitch(at: 0)
+        host.pump(0.3)
+
+        // Assert
+        XCTAssertTrue(showedOption)
+        XCTAssertEqual(Storage.load(key: .quranShowTajweed) as? Bool, true)
+        XCTAssertTrue(host.contains("Qalqalah"), "the colour key shows with the toggle")
+    }
+
     func test_quranReadingSettingsView_should_turnTajweedOff_when_reset() {
         // Arrange
         Storage.save(.quranShowTajweed, true)

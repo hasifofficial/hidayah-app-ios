@@ -19,7 +19,6 @@ struct MushafBookPager: UIViewControllerRepresentable {
     let spreadStart: Int
     /// Both pages together.
     let bookSize: CGSize
-    let displayScale: CGFloat
     let viewModel: MushafViewModel
 
     static let cornerRadius: CGFloat = 12
@@ -121,7 +120,6 @@ struct MushafBookPager: UIViewControllerRepresentable {
                 page: page,
                 pageCount: parent.layout.pageCount,
                 size: CGSize(width: parent.bookSize.width / 2, height: parent.bookSize.height),
-                displayScale: parent.displayScale,
                 viewModel: parent.viewModel
             )
         }
@@ -198,7 +196,6 @@ struct MushafBookPage: View {
     let page: Int
     let pageCount: Int
     let size: CGSize
-    let displayScale: CGFloat
     let viewModel: MushafViewModel
 
     /// Odd pages are right pages, bound on their left.
@@ -212,7 +209,6 @@ struct MushafBookPage: View {
                 MushafFramedPage(
                     page: page,
                     size: size,
-                    maxPixelWidth: size.width * displayScale,
                     spine: spine,
                     fillsSpace: true,
                     viewModel: viewModel
