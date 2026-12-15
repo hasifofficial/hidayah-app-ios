@@ -251,9 +251,14 @@ The shared files are listed in **two** exception sets on the `hidayah-app` folde
 - No automatic destructive reset is allowed.
 - Clearing tracker data requires an explicit user action.
 
-### Known gap: data from 1.x
+### Data from 1.x
 
-The App Store app (Simple Quran 1.0–1.2, same bundle ID) kept everything in App Group `UserDefaults`. 2.0 reuses its settings keys (`selectedRecitation`, `selectedTranslation`, `allowKahfReminder`) but does not yet read `bookmarkRecitations` (`[SurahBookmark]` JSON) or `trackerContext` (`TrackerContext` JSON), so updating from 1.x loses bookmarks and tracker tasks. A one-time import into SwiftData is needed before 2.0 ships; clear the old keys only after it saves, and test it with data in the format from the `1.2` tag.
+The App Store app (Simple Quran 1.0–1.2, same bundle ID) kept everything in App Group `UserDefaults`. 2.0 reuses its settings keys (`selectedRecitation`, `selectedTranslation`, `allowKahfReminder`) and imports the rest once, in `HidayahStore+LegacyImport.swift`, when the store opens (so it has run before the widget's task toggle can seed default tasks):
+
+- **Bookmarks** (`bookmarkRecitations`, `[SurahBookmark]` JSON) are added to any 2.0 bookmarks, skipping duplicates and keeping 1.2's newest-first order.
+- **Tracker** (`trackerContext`, `TrackerContext` JSON) is imported only into an empty tracker; if 2.0 has saved any task or category, the old key is left alone. Tasks arrive unticked, because 1.2 kept no date for its ticks, and a task in a default category this version no longer has is dropped.
+- Each old key is deleted only after its rows save. A failed decode or save leaves the key in place, so the next launch tries again.
+- The 1.2 types are frozen as private copies at the bottom of the file; never edit them. Test changes with data in the format from the `1.2` tag (`HidayahStoreLegacyImportTests`).
 
 ### Schema versioning
 
