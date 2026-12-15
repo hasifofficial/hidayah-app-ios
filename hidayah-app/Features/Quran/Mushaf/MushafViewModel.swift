@@ -23,6 +23,7 @@ final class MushafViewModel {
         didSet {
             guard let scrolledPage, scrolledPage != oldValue else { return }
             recordLastRead(page: scrolledPage)
+            resetZoom()
         }
     }
     /// Pages holding at least one bookmarked ayah.
@@ -32,6 +33,15 @@ final class MushafViewModel {
     var isChromeHidden = false
     /// Bumped when a note changes so views asking `hasNote(onPage:)` redraw.
     private(set) var noteRevision = 0
+    /// How far the page on screen is zoomed in: 1 when it fits the screen.
+    private(set) var zoomScale: CGFloat = 1
+    /// The point of the page to keep in view when zooming in, as fractions
+    /// of its width and height.
+    private(set) var zoomAnchor = CGPoint(x: 0.5, y: 0.5)
+    /// The reading area on screen, in global coordinates, so a double tap
+    /// anywhere on a page zooms in around that spot.
+    @ObservationIgnored
+    var readingArea: CGRect = .zero
 
     @ObservationIgnored
     private let surahNumber: Int
@@ -141,6 +151,50 @@ final class MushafViewModel {
         await Task.detached(priority: .utility) {
             _ = fonts.font(page: page, palette: palette, size: 1)
         }.value
+    }
+
+    // MARK: Zoom
+    //
+    // While zoomed, the reader shows only the page or spread on screen,
+    // drawn larger and scrolled around. Turning a page zooms back out.
+
+    static let maxZoom: CGFloat = 4
+    static let doubleTapZoom: CGFloat = 2.5
+    /// Pinching back to within this of fitting the screen snaps to it.
+    private static let snapToFit: CGFloat = 1.1
+
+    var isZoomed: Bool {
+        zoomScale > 1
+    }
+
+    /// Zooms by a pinch's `factor`, keeping `anchor` of the page in view.
+    func zoom(by factor: CGFloat, around anchor: CGPoint) {
+        let scale = min(max(zoomScale * factor, 1), Self.maxZoom)
+        zoomAnchor = Self.clamped(anchor)
+        zoomScale = scale < Self.snapToFit ? 1 : scale
+    }
+
+    /// A double tap zooms in around `point`, given in global coordinates,
+    /// or back out when zoomed.
+    func toggleZoom(atGlobal point: CGPoint) {
+        guard !isZoomed else {
+            resetZoom()
+            return
+        }
+        let area = readingArea
+        let anchor = area.width > 0 && area.height > 0
+            ? CGPoint(x: (point.x - area.minX) / area.width, y: (point.y - area.minY) / area.height)
+            : CGPoint(x: 0.5, y: 0.5)
+        zoom(by: Self.doubleTapZoom, around: anchor)
+    }
+
+    func resetZoom() {
+        guard isZoomed else { return }
+        zoomScale = 1
+    }
+
+    private static func clamped(_ point: CGPoint) -> CGPoint {
+        CGPoint(x: min(max(point.x, 0), 1), y: min(max(point.y, 0), 1))
     }
 
     // MARK: Bookmarks

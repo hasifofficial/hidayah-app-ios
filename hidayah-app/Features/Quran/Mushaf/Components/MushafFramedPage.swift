@@ -77,6 +77,12 @@ struct MushafFramedPage: View {
 
         framedContent(imageSize: imageSize)
             .contentShape(Rectangle())
+            // A double tap zooms; a single tap waits for it to fail.
+            .onTapGesture(count: 2, coordinateSpace: .global) { location in
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    viewModel.toggleZoom(atGlobal: location)
+                }
+            }
             .onTapGesture {
                 withAnimation(.easeInOut(duration: 0.2)) {
                     viewModel.toggleChrome()

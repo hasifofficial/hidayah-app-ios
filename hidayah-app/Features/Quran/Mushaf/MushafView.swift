@@ -34,6 +34,13 @@ struct MushafView: View {
     @State private var showingNavigator = false
     @State private var noteTarget: QuranNoteTarget?
     @State private var showingTajweedGuide = false
+    /// The pinch under way, as a factor of the current zoom.
+    @GestureState private var pinch: CGFloat = 1
+    /// Where the pinch began, as fractions of the reading area.
+    @State private var pinchAnchor: UnitPoint = .center
+    /// Where the zoomed page's top-left corner sits in its scroll view, to
+    /// find the point of the page under a pinch.
+    @State private var zoomedOrigin: CGPoint = .zero
 
     @AppStorage(
         Storage.StorageKey.mushafShowsSpread.rawValue,
@@ -122,16 +129,28 @@ struct MushafView: View {
     private func content(isSpread: Bool) -> some View {
         if let layout = viewModel.layout {
             GeometryReader { geometry in
-                if scrollsVertically {
-                    verticalPager(layout, size: geometry.size)
-                } else if isSpread && turnsLikeABook {
-                    bookPager(layout, size: geometry.size)
-                } else if isSpread {
-                    spreadPager(layout, size: geometry.size)
-                } else {
-                    pagePager(layout, size: geometry.size)
+                Group {
+                    if viewModel.isZoomed {
+                        zoomedPage(layout, size: geometry.size, isSpread: isSpread)
+                    } else if scrollsVertically {
+                        verticalPager(layout, size: geometry.size)
+                    } else if isSpread && turnsLikeABook {
+                        bookPager(layout, size: geometry.size)
+                    } else if isSpread {
+                        spreadPager(layout, size: geometry.size)
+                    } else {
+                        pagePager(layout, size: geometry.size)
+                    }
+                }
+                // Follows the fingers while pinching; the page is redrawn
+                // at its new size when they lift, so the text stays sharp.
+                .scaleEffect(livePinch, anchor: pinchAnchor)
+                .simultaneousGesture(pinchGesture(viewport: geometry.size))
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                    viewModel.readingArea = $0
                 }
             }
+            .clipped()
             // A spread spans the whole width, past side insets such as an
             // unfolded iPhone Duo's camera, so the book sits exactly in the
             // middle and the next spread doesn't peek in.
@@ -143,6 +162,85 @@ struct MushafView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
+
+    // MARK: Zoom
+
+    /// The pinch's scale on top of the current zoom, held within the zoom
+    /// range give or take a little stretch.
+    private var livePinch: CGFloat {
+        let zoom = viewModel.zoomScale
+        let target = min(max(zoom * pinch, 0.85), MushafViewModel.maxZoom * 1.1)
+        return target / zoom
+    }
+
+    private func pinchGesture(viewport: CGSize) -> some Gesture {
+        MagnifyGesture()
+            .updating($pinch) { value, state, _ in
+                state = value.magnification
+            }
+            .onChanged { value in
+                pinchAnchor = value.startAnchor
+            }
+            .onEnded { value in
+                let anchor = pageAnchor(for: value.startAnchor, viewport: viewport)
+                withAnimation(.easeOut(duration: 0.2)) {
+                    viewModel.zoom(by: value.magnification, around: anchor)
+                }
+            }
+    }
+
+    /// The point of the page under `anchor` of the screen, as fractions of
+    /// the page: the same point until zoomed, then wherever the page has
+    /// been scrolled to.
+    private func pageAnchor(for anchor: UnitPoint, viewport: CGSize) -> CGPoint {
+        let zoom = viewModel.zoomScale
+        guard zoom > 1, viewport.width > 0, viewport.height > 0 else {
+            return CGPoint(x: anchor.x, y: anchor.y)
+        }
+        return CGPoint(
+            x: (anchor.x * viewport.width - zoomedOrigin.x) / (viewport.width * zoom),
+            y: (anchor.y * viewport.height - zoomedOrigin.y) / (viewport.height * zoom)
+        )
+    }
+
+    /// The page or spread on screen drawn larger, scrolled in both
+    /// directions. Zooming back out returns to the pager.
+    private func zoomedPage(_ layout: MushafLayout, size: CGSize, isSpread: Bool) -> some View {
+        let zoom = viewModel.zoomScale
+        let zoomedSize = CGSize(width: size.width * zoom, height: size.height * zoom)
+        let page = viewModel.currentPage
+
+        return ScrollView([.horizontal, .vertical]) {
+            Group {
+                if isSpread {
+                    MushafSpreadView(
+                        pages: layout.spreadPages(forPage: page),
+                        size: zoomedSize,
+                        viewModel: viewModel
+                    )
+                    // Lays the first page on the right, as the pagers do.
+                    .environment(\.layoutDirection, .rightToLeft)
+                } else {
+                    MushafFramedPage(page: page, size: zoomedSize, viewModel: viewModel)
+                }
+            }
+            .frame(width: zoomedSize.width, height: zoomedSize.height)
+            .onGeometryChange(for: CGPoint.self) { $0.frame(in: .named(Self.zoomSpace)).origin } action: {
+                zoomedOrigin = $0
+            }
+        }
+        .coordinateSpace(.named(Self.zoomSpace))
+        .defaultScrollAnchor(
+            UnitPoint(x: viewModel.zoomAnchor.x, y: viewModel.zoomAnchor.y)
+        )
+        .scrollIndicators(.hidden)
+        .background(isSpread ? MushafSpreadView.canvas : Color.appBackground)
+        // A new zoom starts afresh, scrolled to its anchor.
+        .id(zoom)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private static let zoomSpace = "MushafZoom"
 
     private func pagePager(_ layout: MushafLayout, size: CGSize) -> some View {
         ScrollView(.horizontal) {
