@@ -85,13 +85,16 @@ struct MushafFramedPage: View {
             }
             .onTapGesture {
                 withAnimation(.easeInOut(duration: 0.2)) {
-                    viewModel.toggleChrome()
+                    viewModel.tapPage()
                 }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(viewModel.accessibilityLabel(forPage: page))
             .accessibilityAction(named: bookmarkActionName) {
                 viewModel.toggleBookmark(page: page)
+            }
+            .accessibilityAction(named: NSLocalizedString("quran_mushaf_play_page", comment: "")) {
+                viewModel.startRecitation(onPage: page)
             }
             // Centred on the top rule, where the running head leaves a gap
             // between the juz and the surah name. Added after the page's
@@ -180,7 +183,15 @@ struct MushafFramedPage: View {
                 centresLines: text.centresLines,
                 bismillah: text.bismillah,
                 font: { viewModel.font(page: page, palette: palette, size: $0) },
-                bismillahFont: { viewModel.font(page: 1, palette: palette, size: $0) }
+                bismillahFont: { viewModel.font(page: 1, palette: palette, size: $0) },
+                highlighted: viewModel.highlightedAyah,
+                bookmarked: viewModel.bookmarkedAyahs,
+                noted: viewModel.notedAyahs,
+                onLongPress: { ayah in
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        viewModel.select(ayah)
+                    }
+                }
             )
         } else {
             VStack(spacing: 14) {

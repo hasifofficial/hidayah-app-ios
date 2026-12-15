@@ -50,43 +50,48 @@ enum MushafTajweedLineLayout {
     }
 }
 
-/// A tajweed Mushaf page set in its colour font, in place of the page
-/// image and at its size: 15 lines from the top, or on pages 1 and 2 their
-/// 8 lines in the middle, as printed.
-struct MushafTajweedPageText: View {
-    let lines: [MushafTajweedLine]
-    /// Whether each line is a surah's last.
-    let endsSurah: [Bool]
-    /// Pages 1 and 2 centre every line.
-    let centresLines: Bool
-    let bismillah: [MushafTajweedLine.Word]
-    let font: (CGFloat) -> CTFont?
-    let bismillahFont: (CGFloat) -> CTFont?
+/// Where everything on a page goes at one size: each word's glyph line and
+/// box, and each surah title's band. Drawing and touch share it, so a
+/// highlighted ayah sits exactly on its words.
+struct MushafPageTextLayout {
+    typealias Ayah = MushafLayout.AyahReference
 
-    @Environment(\.colorScheme) private var colorScheme
-
-    /// The glyph width, in ems, of a full line: about the widest 1% of lines
-    /// across the Mushaf, which the rest stretch to.
-    static let fullLineEms: CGFloat = 18.1
-    /// Space between words on a centred line, in ems.
-    static let naturalGapEms: CGFloat = 0.15
-    /// A surah's last line shorter than this share of the width is centred.
-    static let centredBelow: CGFloat = 0.8
-
-    var body: some View {
-        Canvas { context, size in
-            draw(in: &context, size: size)
-        }
+    struct PlacedWord {
+        let line: CTLine
+        /// Where the glyph line's baseline starts.
+        let origin: CGPoint
+        /// The word's box, as tall as its row.
+        let frame: CGRect
+        /// Nil for the bismillah, which belongs to no ayah on the page.
+        let ayah: Ayah?
+        let row: Int
     }
 
-    private func draw(in context: inout GraphicsContext, size: CGSize) {
+    struct Title {
+        let surah: Int
+        let frame: CGRect
+    }
+
+    private(set) var words: [PlacedWord] = []
+    private(set) var titles: [Title] = []
+    /// The space between words, which highlights spread into.
+    private(set) var gap: CGFloat = 0
+
+    init(
+        lines: [MushafTajweedLine],
+        endsSurah: [Bool],
+        centresLines: Bool,
+        bismillah: [MushafTajweedLine.Word],
+        size: CGSize,
+        color: CGColor,
+        font: (CGFloat) -> CTFont?,
+        bismillahFont: (CGFloat) -> CTFont?
+    ) {
         guard size.width > 0, size.height > 0 else { return }
         let rowHeight = size.height / CGFloat(MushafTajweedLines.linesPerPage)
-        let fontSize = size.width / Self.fullLineEms
+        let fontSize = size.width / MushafTajweedPageText.fullLineEms
         let top = CGFloat(MushafTajweedLines.linesPerPage - lines.count) / 2 * rowHeight
-        let color = textColor
-
-        var texts: [(line: CTLine, origin: CGPoint)] = []
+        gap = MushafTajweedPageText.naturalGapEms * fontSize
 
         for (index, line) in lines.enumerated() {
             let row = CGRect(
@@ -97,83 +102,263 @@ struct MushafTajweedPageText: View {
             )
 
             switch line {
-            case .words(let words):
-                texts += place(
-                    words,
+            case .words(let lineWords):
+                place(
+                    lineWords,
+                    row: index,
+                    in: row,
                     font: font,
                     fontSize: fontSize,
                     color: color,
-                    in: row,
                     justified: !centresLines,
-                    endsSurah: endsSurah.indices.contains(index) && endsSurah[index]
+                    endsSurah: endsSurah.indices.contains(index) && endsSurah[index],
+                    belongsToAyah: true
                 )
             case .bismillah:
-                texts += place(
+                place(
                     bismillah,
+                    row: index,
+                    in: row,
                     font: bismillahFont,
                     fontSize: fontSize,
                     color: color,
-                    in: row,
                     justified: false,
-                    endsSurah: false
+                    endsSurah: false,
+                    belongsToAyah: false
                 )
             case .surahTitle(let surah):
-                drawTitle(surah, in: row, context: &context)
-            }
-        }
-
-        context.withCGContext { cg in
-            for text in texts {
-                cg.saveGState()
-                cg.textMatrix = .identity
-                cg.translateBy(x: text.origin.x, y: text.origin.y)
-                cg.scaleBy(x: 1, y: -1)
-                CTLineDraw(text.line, cg)
-                cg.restoreGState()
+                titles.append(Title(surah: surah, frame: row))
             }
         }
     }
 
-    /// The words' lines and where each is drawn, its baseline centred in
-    /// the row.
-    private func place(
-        _ words: [MushafTajweedLine.Word],
+    /// The ayah under `point`: the word there, or the nearest word on that
+    /// row, so the gaps between words count too.
+    func ayah(at point: CGPoint) -> Ayah? {
+        let onRow = words.filter {
+            $0.ayah != nil && $0.frame.minY <= point.y && point.y < $0.frame.maxY
+        }
+        guard let nearest = onRow.min(by: {
+            distance($0.frame, point.x) < distance($1.frame, point.x)
+        }), distance(nearest.frame, point.x) <= gap * 2 else {
+            return nil
+        }
+        return nearest.ayah
+    }
+
+    /// The ayah's words, one box per row they run across.
+    func highlightFrames(for ayah: Ayah) -> [CGRect] {
+        let rows = Dictionary(grouping: words.filter { $0.ayah == ayah }, by: \.row)
+        return rows.keys.sorted().compactMap { row in
+            guard let frames = rows[row]?.map(\.frame), let first = frames.first else {
+                return nil
+            }
+            let union = frames.dropFirst().reduce(first) { $0.union($1) }
+            return union.insetBy(dx: -gap / 2, dy: union.height * 0.06)
+        }
+    }
+
+    /// The end-of-ayah marker's box, where the ayah's marks go.
+    func endMarkerFrame(for ayah: Ayah) -> CGRect? {
+        words.last { $0.ayah == ayah }?.frame
+    }
+
+    /// The ayahs with words on the page, in reading order.
+    var ayahs: [Ayah] {
+        var seen = Set<Ayah>()
+        return words.compactMap(\.ayah).filter { seen.insert($0).inserted }
+    }
+
+    private func distance(_ frame: CGRect, _ x: CGFloat) -> CGFloat {
+        x < frame.minX ? frame.minX - x : max(x - frame.maxX, 0)
+    }
+
+    /// Sets the words' lines, their baselines centred in the row.
+    private mutating func place(
+        _ lineWords: [MushafTajweedLine.Word],
+        row index: Int,
+        in row: CGRect,
         font makeFont: (CGFloat) -> CTFont?,
         fontSize: CGFloat,
         color: CGColor,
-        in row: CGRect,
         justified: Bool,
-        endsSurah: Bool
-    ) -> [(line: CTLine, origin: CGPoint)] {
-        guard !words.isEmpty, let font = makeFont(fontSize) else { return [] }
+        endsSurah: Bool,
+        belongsToAyah: Bool
+    ) {
+        guard !lineWords.isEmpty, let font = makeFont(fontSize) else { return }
 
-        let measured = words.map { Self.line($0.glyphs, font: font, color: color) }
+        let measured = lineWords.map { Self.line($0.glyphs, font: font, color: color) }
         let widths = measured.map { CGFloat(CTLineGetTypographicBounds($0, nil, nil, nil)) }
-        let natural = widths.reduce(0, +)
-            + Self.naturalGapEms * fontSize * CGFloat(words.count - 1)
+        let naturalGap = MushafTajweedPageText.naturalGapEms * fontSize
+        let natural = widths.reduce(0, +) + naturalGap * CGFloat(lineWords.count - 1)
         let stretches = justified
-            && (!endsSurah || natural >= row.width * Self.centredBelow)
+            && (!endsSurah || natural >= row.width * MushafTajweedPageText.centredBelow)
 
         let placement = MushafTajweedLineLayout.place(
             widths: widths,
             in: row.width,
             justified: stretches,
-            naturalGap: Self.naturalGapEms * fontSize
+            naturalGap: naturalGap
         )
 
         var lines = measured
         var drawnFont = font
         if placement.scale < 1, let smaller = makeFont(fontSize * placement.scale) {
             drawnFont = smaller
-            lines = words.map { Self.line($0.glyphs, font: smaller, color: color) }
+            lines = lineWords.map { Self.line($0.glyphs, font: smaller, color: color) }
         }
 
         let ascent = CTFontGetAscent(drawnFont)
         let descent = CTFontGetDescent(drawnFont)
         let baseline = row.midY + (ascent - descent) / 2
 
-        return zip(lines, placement.origins).map { line, x in
-            (line, CGPoint(x: row.minX + x, y: baseline))
+        for (offset, word) in lineWords.enumerated() {
+            let x = row.minX + placement.origins[offset]
+            words.append(
+                PlacedWord(
+                    line: lines[offset],
+                    origin: CGPoint(x: x, y: baseline),
+                    frame: CGRect(
+                        x: x,
+                        y: row.minY,
+                        width: widths[offset] * placement.scale,
+                        height: row.height
+                    ),
+                    ayah: belongsToAyah ? Ayah(surah: word.surah, ayah: word.ayah) : nil,
+                    row: index
+                )
+            )
+        }
+    }
+
+    private static func line(_ glyphs: String, font: CTFont, color: CGColor) -> CTLine {
+        let attributes: [NSAttributedString.Key: Any] = [
+            NSAttributedString.Key(kCTFontAttributeName as String): font,
+            NSAttributedString.Key(kCTForegroundColorAttributeName as String): color
+        ]
+        return CTLineCreateWithAttributedString(
+            NSAttributedString(string: glyphs, attributes: attributes)
+        )
+    }
+}
+
+/// A tajweed Mushaf page set in its colour font, in place of the page
+/// image and at its size: 15 lines from the top, or on pages 1 and 2 their
+/// 8 lines in the middle, as printed.
+///
+/// An ayah can be highlighted behind its words, and marked above its end
+/// marker when it is bookmarked or has a note. A long press picks the ayah
+/// under the finger.
+struct MushafTajweedPageText: View {
+    typealias Ayah = MushafLayout.AyahReference
+
+    let lines: [MushafTajweedLine]
+    /// Whether each line is a surah's last.
+    let endsSurah: [Bool]
+    /// Pages 1 and 2 centre every line.
+    let centresLines: Bool
+    let bismillah: [MushafTajweedLine.Word]
+    let font: (CGFloat) -> CTFont?
+    let bismillahFont: (CGFloat) -> CTFont?
+    /// The ayah drawn with a highlight behind it.
+    var highlighted: Ayah?
+    var bookmarked: Set<Ayah> = []
+    var noted: Set<Ayah> = []
+    /// Called with the ayah under a long press.
+    var onLongPress: ((Ayah) -> Void)?
+
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var size: CGSize = .zero
+
+    /// The glyph width, in ems, of a full line: about the widest 1% of lines
+    /// across the Mushaf, which the rest stretch to.
+    static let fullLineEms: CGFloat = 18.1
+    /// Space between words on a centred line, in ems.
+    static let naturalGapEms: CGFloat = 0.15
+    /// A surah's last line shorter than this share of the width is centred.
+    static let centredBelow: CGFloat = 0.8
+
+    var body: some View {
+        let canvas = Canvas { context, size in
+            draw(in: &context, layout: layout(size: size))
+        }
+
+        if let onLongPress {
+            canvas
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+                .mushafLongPress { point in
+                    if let ayah = layout(size: size).ayah(at: point) {
+                        onLongPress(ayah)
+                    }
+                }
+        } else {
+            canvas
+        }
+    }
+
+    private func layout(size: CGSize) -> MushafPageTextLayout {
+        MushafPageTextLayout(
+            lines: lines,
+            endsSurah: endsSurah,
+            centresLines: centresLines,
+            bismillah: bismillah,
+            size: size,
+            color: textColor,
+            font: font,
+            bismillahFont: bismillahFont
+        )
+    }
+
+    private func draw(in context: inout GraphicsContext, layout: MushafPageTextLayout) {
+        guard layout.words.count + layout.titles.count > 0 else { return }
+
+        if let highlighted {
+            for frame in layout.highlightFrames(for: highlighted) {
+                let shape = RoundedRectangle(cornerRadius: frame.height * 0.18, style: .continuous)
+                context.fill(shape.path(in: frame), with: .color(.lightGreen.opacity(0.22)))
+            }
+        }
+
+        for title in layout.titles {
+            drawTitle(title.surah, in: title.frame, context: &context)
+        }
+
+        context.withCGContext { cg in
+            for word in layout.words {
+                cg.saveGState()
+                cg.textMatrix = .identity
+                cg.translateBy(x: word.origin.x, y: word.origin.y)
+                cg.scaleBy(x: 1, y: -1)
+                CTLineDraw(word.line, cg)
+                cg.restoreGState()
+            }
+        }
+
+        drawMarks(in: &context, layout: layout)
+    }
+
+    /// A small bookmark or note sign above each marked ayah's end marker.
+    private func drawMarks(in context: inout GraphicsContext, layout: MushafPageTextLayout) {
+        guard !bookmarked.isEmpty || !noted.isEmpty else { return }
+
+        for ayah in layout.ayahs {
+            var symbols: [String] = []
+            if bookmarked.contains(ayah) { symbols.append("bookmark.fill") }
+            if noted.contains(ayah) { symbols.append("note.text") }
+            guard !symbols.isEmpty, let marker = layout.endMarkerFrame(for: ayah) else { continue }
+
+            let side = marker.height * 0.22
+            let step = side * 1.3
+            var x = marker.midX - step * CGFloat(symbols.count - 1) / 2
+            for symbol in symbols {
+                context.draw(
+                    Text(Image(systemName: symbol))
+                        .font(.system(size: side, weight: .semibold))
+                        .foregroundColor(.mushafGold),
+                    at: CGPoint(x: x, y: marker.minY + side * 0.5)
+                )
+                x += step
+            }
         }
     }
 
@@ -216,15 +401,5 @@ struct MushafTajweedPageText: View {
         UIColor.label
             .resolvedColor(with: UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light))
             .cgColor
-    }
-
-    private static func line(_ glyphs: String, font: CTFont, color: CGColor) -> CTLine {
-        let attributes: [NSAttributedString.Key: Any] = [
-            NSAttributedString.Key(kCTFontAttributeName as String): font,
-            NSAttributedString.Key(kCTForegroundColorAttributeName as String): color
-        ]
-        return CTLineCreateWithAttributedString(
-            NSAttributedString(string: glyphs, attributes: attributes)
-        )
     }
 }

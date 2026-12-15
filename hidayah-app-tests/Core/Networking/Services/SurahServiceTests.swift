@@ -76,6 +76,25 @@ final class SurahServiceTests: XCTestCase {
         XCTAssertEqual(surah.data?.first?.edition?.direction, .rightToLeft)
     }
 
+    func test_recitationSource_should_requestOnlyTheRecitation() async throws {
+        // Arrange
+        StubURLProtocol.respond(json: """
+        {"code":200,"status":"OK","data":[{"number":18,"ayahs":[{"number":2141,"audio":"https://cdn/2141.mp3","numberInSurah":1},{"number":2142,"audio":"https://cdn/2142.mp3","numberInSurah":2}]}]}
+        """)
+        let source = SurahRecitationSource(service: sut)
+
+        // Act
+        let urls = try await source.audioURLs(surah: 18, recitationId: "ar.alafasy")
+
+        // Assert
+        XCTAssertEqual(
+            StubURLProtocol.requests.first?.url?.absoluteString,
+            "https://api.alquran.cloud/v1/surah/18/editions/ar.alafasy"
+        )
+        XCTAssertEqual(urls[1]?.absoluteString, "https://cdn/2141.mp3")
+        XCTAssertEqual(urls[2]?.absoluteString, "https://cdn/2142.mp3")
+    }
+
     func test_getSurahDetail_should_requestTajweedBetweenRecitationAndTranslation() async throws {
         // Arrange
         StubURLProtocol.respond(json: #"{"code":200,"status":"OK","data":[]}"#)
@@ -116,14 +135,15 @@ final class SurahServiceTests: XCTestCase {
         let endpoints: [SurahEndpoints] = [
             .getSurahEdition,
             .getSurahList,
-            .getSurahDetail(surahNo: 1, recitationId: "a", translationId: "b")
+            .getSurahDetail(surahNo: 1, recitationId: "a", translationId: "b"),
+            .getSurahRecitation(surahNo: 1, recitationId: "a")
         ]
 
         // Act
         let methods = endpoints.map(\.method)
 
         // Assert
-        XCTAssertEqual(methods, [.get, .get, .get])
+        XCTAssertEqual(methods, [.get, .get, .get, .get])
         for endpoint in endpoints {
             XCTAssertNil(endpoint.header)
             XCTAssertNil(endpoint.body)

@@ -16,6 +16,7 @@ protocol SurahServiceable: Sendable {
         translationId: String,
         includeTajweed: Bool
     ) async throws -> Surah
+    func getSurahRecitation(surahNo: Int, recitationId: String) async throws -> Surah
 }
 
 final class SurahService: SurahServiceable {
@@ -53,6 +54,16 @@ final class SurahService: SurahServiceable {
                 recitationId: recitationId,
                 translationId: translationId,
                 includeTajweed: includeTajweed
+            ),
+            type: Surah.self
+        )
+    }
+
+    func getSurahRecitation(surahNo: Int, recitationId: String) async throws -> Surah {
+        try await apiClientService.request(
+            endpoint: SurahEndpoints.getSurahRecitation(
+                surahNo: surahNo,
+                recitationId: recitationId
             ),
             type: Surah.self
         )

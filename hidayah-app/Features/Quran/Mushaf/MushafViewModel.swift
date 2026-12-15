@@ -10,6 +10,8 @@ import Observation
 @MainActor
 @Observable
 final class MushafViewModel {
+    typealias Ayah = MushafLayout.AyahReference
+
     private(set) var layout: MushafLayout?
     /// The words on each line of each page.
     private(set) var lines: MushafTajweedLines?
@@ -42,6 +44,23 @@ final class MushafViewModel {
     /// anywhere on a page zooms in around that spot.
     @ObservationIgnored
     var readingArea: CGRect = .zero
+    /// Whether two pages show side by side, so the recitation only turns
+    /// the page when it reads past both. The view keeps it current.
+    @ObservationIgnored
+    var showsSpread = false
+
+    /// The ayah picked by a long press, whose actions show in a bar.
+    private(set) var selectedAyah: Ayah?
+    /// The ayah being recited.
+    private(set) var recitingAyah: Ayah?
+    private(set) var isRecitationPaused = false
+    /// While an ayah's audio is being looked up.
+    private(set) var isLoadingRecitation = false
+    /// Set when the recitation can't be loaded, for an alert.
+    var recitationFailed = false
+    /// Ayahs with a bookmark or a note, marked on their pages.
+    private(set) var bookmarkedAyahs: Set<Ayah> = []
+    private(set) var notedAyahs: Set<Ayah> = []
 
     @ObservationIgnored
     private let surahNumber: Int
@@ -55,6 +74,17 @@ final class MushafViewModel {
     private let store: HidayahStore
     @ObservationIgnored
     private let fonts: MushafPageFonts
+    @ObservationIgnored
+    private let recitation: MushafRecitationSource?
+    @ObservationIgnored
+    private let makeAudioPlayer: @MainActor () -> MushafAudioPlaying
+    @ObservationIgnored
+    private var audioPlayer: MushafAudioPlaying?
+    /// Each surah's ayah audio, by ayah, once looked up.
+    @ObservationIgnored
+    private var audioURLs: [Int: [Int: URL]] = [:]
+    @ObservationIgnored
+    private var recitationTask: Task<Void, Never>?
 
     init(
         surahNumber: Int,
@@ -62,7 +92,9 @@ final class MushafViewModel {
         loader: MushafLoading = BundleMushafLoader(),
         catalog: SurahCatalog = .shared,
         store: HidayahStore = .shared,
-        fonts: MushafPageFonts = .shared
+        fonts: MushafPageFonts = .shared,
+        recitation: MushafRecitationSource? = nil,
+        audioPlayer: @escaping @MainActor () -> MushafAudioPlaying = { MushafAudioPlayer() }
     ) {
         self.surahNumber = surahNumber
         self.ayahNumber = ayahNumber
@@ -70,6 +102,8 @@ final class MushafViewModel {
         self.catalog = catalog
         self.store = store
         self.fonts = fonts
+        self.recitation = recitation
+        self.makeAudioPlayer = audioPlayer
     }
 
     /// The page the reader opens on: the ayah's page when one was given,
@@ -100,6 +134,7 @@ final class MushafViewModel {
             loadError = nil
             scrolledPage = startPage
             refreshBookmarks()
+            refreshNotes()
         } catch {
             loadError = error as? MushafLoadError ?? .corrupt
         }
@@ -205,11 +240,13 @@ final class MushafViewModel {
     /// Re-reads bookmarks, which List mode may have changed.
     func refreshBookmarks() {
         guard let layout else { return }
+        let bookmarks = store.bookmarks()
         bookmarkedPages = Set(
-            store.bookmarks().map {
+            bookmarks.map {
                 layout.page(forSurah: $0.surahNumber, ayah: $0.numberInSurah)
             }
         )
+        bookmarkedAyahs = Set(bookmarks.map { Ayah(surah: $0.surahNumber, ayah: $0.numberInSurah) })
     }
 
     func isBookmarked(page: Int) -> Bool {
@@ -291,6 +328,7 @@ final class MushafViewModel {
             text: text
         )
         noteRevision += 1
+        refreshNotes()
     }
 
     func deleteNote(for target: QuranNoteTarget) {
@@ -300,6 +338,187 @@ final class MushafViewModel {
         ) else { return }
         store.deleteQuranNote(id: note.id)
         noteRevision += 1
+        refreshNotes()
+    }
+
+    /// Re-reads which ayahs have notes, which List mode may have changed.
+    func refreshNotes() {
+        notedAyahs = Set(store.quranNotes().map { Ayah(surah: $0.surahNumber, ayah: $0.numberInSurah) })
+    }
+
+    // MARK: Ayahs
+    //
+    // A long press on an ayah selects it, and its bookmark and note are
+    // the same as in List mode.
+
+    func select(_ ayah: Ayah) {
+        selectedAyah = ayah
+        AppHaptics.selection()
+    }
+
+    func clearSelection() {
+        selectedAyah = nil
+    }
+
+    /// A tap on the page lets go of the selected ayah, or else shows or
+    /// hides the bars.
+    func tapPage() {
+        if selectedAyah != nil {
+            selectedAyah = nil
+        } else {
+            toggleChrome()
+        }
+    }
+
+    /// The ayah drawn highlighted: the one selected, else the one recited.
+    var highlightedAyah: Ayah? {
+        selectedAyah ?? recitingAyah
+    }
+
+    func isBookmarked(_ ayah: Ayah) -> Bool {
+        bookmarkedAyahs.contains(ayah)
+    }
+
+    func toggleBookmark(_ ayah: Ayah) {
+        let wasBookmarked = isBookmarked(ayah)
+        store.toggleBookmark(SurahBookmark(surahNumber: ayah.surah, numberInSurah: ayah.ayah))
+        wasBookmarked ? AppHaptics.tap() : AppHaptics.success()
+        refreshBookmarks()
+    }
+
+    func hasNote(_ ayah: Ayah) -> Bool {
+        notedAyahs.contains(ayah)
+    }
+
+    func noteTarget(for ayah: Ayah) -> QuranNoteTarget {
+        QuranNoteTarget(
+            surahNumber: ayah.surah,
+            numberInSurah: ayah.ayah,
+            surahName: surahName(ayah.surah),
+            existingText: store.quranNote(surahNumber: ayah.surah, numberInSurah: ayah.ayah)?.text
+        )
+    }
+
+    /// "Al-Kahf · Ayah 10".
+    func title(for ayah: Ayah) -> String {
+        String(
+            format: NSLocalizedString("quran_mushaf_ayah_title_format", comment: ""),
+            surahName(ayah.surah),
+            ayah.ayah
+        )
+    }
+
+    // MARK: Recitation
+    //
+    // Plays from an ayah on through the ones after it, turning the page
+    // when the recitation reads past it, in the reciter chosen in List mode.
+
+    var isReciting: Bool {
+        recitingAyah != nil
+    }
+
+    func startRecitation(from ayah: Ayah) {
+        selectedAyah = nil
+        audioPlayer?.stop()
+        recitingAyah = ayah
+        isRecitationPaused = false
+        showPage(of: ayah)
+        play(ayah)
+    }
+
+    /// Recites from the page's first ayah.
+    func startRecitation(onPage page: Int) {
+        guard let layout else { return }
+        startRecitation(from: layout.pageStarts[layout.clampedPage(page) - 1])
+    }
+
+    func toggleRecitationPause() {
+        guard isReciting, !isLoadingRecitation else { return }
+        if isRecitationPaused {
+            audioPlayer?.resume()
+        } else {
+            audioPlayer?.pause()
+        }
+        isRecitationPaused.toggle()
+    }
+
+    func stopRecitation() {
+        recitationTask?.cancel()
+        recitationTask = nil
+        audioPlayer?.stop()
+        recitingAyah = nil
+        isRecitationPaused = false
+        isLoadingRecitation = false
+    }
+
+    /// Moves on when an ayah's audio ends, stopping after An-Nas.
+    func recitationDidFinishAyah() {
+        guard let current = recitingAyah else { return }
+        guard let next = ayah(after: current) else {
+            stopRecitation()
+            return
+        }
+        recitingAyah = next
+        showPage(of: next)
+        play(next)
+    }
+
+    private func ayah(after ayah: Ayah) -> Ayah? {
+        if audioURLs[ayah.surah]?[ayah.ayah + 1] != nil {
+            return Ayah(surah: ayah.surah, ayah: ayah.ayah + 1)
+        }
+        guard ayah.surah < MushafLayout.surahCount else { return nil }
+        return Ayah(surah: ayah.surah + 1, ayah: 1)
+    }
+
+    /// Turns to the ayah's page unless it is already on screen.
+    private func showPage(of ayah: Ayah) {
+        guard let layout else { return }
+        let page = layout.page(forSurah: ayah.surah, ayah: ayah.ayah)
+        let onScreen = showsSpread ? layout.spreadPages(forPage: currentPage) : [currentPage]
+        guard !onScreen.contains(page) else { return }
+        scrolledPage = page
+    }
+
+    private func play(_ ayah: Ayah) {
+        recitationTask?.cancel()
+        recitationTask = Task { [weak self] in
+            guard let self else { return }
+            let urls = await self.audioURLs(forSurah: ayah.surah)
+            guard !Task.isCancelled, self.recitingAyah == ayah else { return }
+            guard let url = urls?[ayah.ayah] else {
+                self.stopRecitation()
+                self.recitationFailed = true
+                return
+            }
+            let player = self.audioPlayer ?? self.makeAudioPlayer()
+            self.audioPlayer = player
+            player.play(url) { [weak self] in
+                self?.recitationDidFinishAyah()
+            }
+        }
+    }
+
+    private func audioURLs(forSurah surah: Int) async -> [Int: URL]? {
+        if let cached = audioURLs[surah] { return cached }
+        guard let recitation else { return nil }
+
+        isLoadingRecitation = true
+        defer { isLoadingRecitation = false }
+        guard let urls = try? await recitation.audioURLs(
+            surah: surah,
+            recitationId: Self.recitationId
+        ), !urls.isEmpty else {
+            return nil
+        }
+        audioURLs[surah] = urls
+        return urls
+    }
+
+    /// The reciter chosen in List mode, Alafasy until one is.
+    private static var recitationId: String {
+        let selected: EditionResponse? = Storage.loadObject(key: .selectedRecitation)
+        return selected?.identifier ?? "ar.alafasy"
     }
 
     func surahs(onPage page: Int) -> [Int] {

@@ -947,3 +947,14 @@
 "quran_mushaf_add_note" = "Tambah catatan ke halaman";
 "quran_mushaf_edit_note" = "Edit catatan halaman";
 "search_note_section_title" = "Catatan";
+
+/* Mushaf ayah actions */
+"quran_mushaf_ayah_title_format" = "%1$@ · Ayat %2$d";
+"quran_mushaf_ayah_play" = "Putar dari ayat ini";
+"quran_mushaf_ayah_close" = "Tutup";
+"quran_mushaf_play_page" = "Putar bacaan";
+"quran_mushaf_recitation_pause" = "Jeda bacaan";
+"quran_mushaf_recitation_resume" = "Lanjutkan bacaan";
+"quran_mushaf_recitation_stop" = "Hentikan bacaan";
+"quran_mushaf_recitation_failed_title" = "Bacaan tidak tersedia";
+"quran_mushaf_recitation_failed" = "Bacaan tidak dapat dimuat. Periksa koneksi internet Anda dan coba lagi.";

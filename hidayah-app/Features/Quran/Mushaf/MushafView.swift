@@ -66,6 +66,9 @@ struct MushafView: View {
             ZStack(alignment: .top) {
                 content(isSpread: isSpread)
                     .padding(.top, hidesChrome ? 0 : Self.toolbarReserve)
+                    .onChange(of: isSpread, initial: true) { _, isSpread in
+                        viewModel.showsSpread = isSpread
+                    }
 
                 if !hidesChrome {
                     toolbar(isSpread: isSpread)
@@ -76,6 +79,12 @@ struct MushafView: View {
                         .ignoresSafeArea(.container, edges: isSpread ? .horizontal : [])
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
+            }
+            .overlay(alignment: .bottom) {
+                ayahBar
+                    .padding(.bottom, 12)
+                    .animation(.easeInOut(duration: 0.2), value: viewModel.selectedAyah)
+                    .animation(.easeInOut(duration: 0.2), value: viewModel.recitingAyah == nil)
             }
             .background(isSpread ? MushafSpreadView.canvas : Color.appBackground)
         }
@@ -117,6 +126,48 @@ struct MushafView: View {
         }
         .onChange(of: showTajweed) { _, isOn in
             viewModel.showsTajweed = isOn
+        }
+        .onDisappear {
+            viewModel.stopRecitation()
+            viewModel.clearSelection()
+        }
+        .alert(
+            NSLocalizedString("quran_mushaf_recitation_failed_title", comment: ""),
+            isPresented: $viewModel.recitationFailed
+        ) {
+            Button(NSLocalizedString("common_ok", comment: ""), role: .cancel) {}
+        } message: {
+            Text(NSLocalizedString("quran_mushaf_recitation_failed", comment: ""))
+        }
+    }
+
+    /// The selected ayah's actions, or the recitation's controls while it
+    /// plays.
+    @ViewBuilder
+    private var ayahBar: some View {
+        if let ayah = viewModel.selectedAyah {
+            MushafAyahBar(
+                title: viewModel.title(for: ayah),
+                isBookmarked: viewModel.isBookmarked(ayah),
+                hasNote: viewModel.hasNote(ayah),
+                onPlay: { viewModel.startRecitation(from: ayah) },
+                onBookmark: { viewModel.toggleBookmark(ayah) },
+                onNote: {
+                    noteTarget = viewModel.noteTarget(for: ayah)
+                    viewModel.clearSelection()
+                },
+                onClose: { viewModel.clearSelection() }
+            )
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        } else if let ayah = viewModel.recitingAyah {
+            MushafRecitationBar(
+                title: viewModel.title(for: ayah),
+                isPaused: viewModel.isRecitationPaused,
+                isLoading: viewModel.isLoadingRecitation,
+                onPauseResume: { viewModel.toggleRecitationPause() },
+                onStop: { viewModel.stopRecitation() }
+            )
+            .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }
 

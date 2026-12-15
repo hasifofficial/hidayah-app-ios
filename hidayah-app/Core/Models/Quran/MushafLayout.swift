@@ -22,7 +22,7 @@ enum QuranReadingMode: String, CaseIterable, Sendable {
 
 /// Where surahs, ayahs and juz fall in the 604-page Madani Mushaf.
 struct MushafLayout: Equatable, Sendable {
-    struct AyahReference: Comparable, Sendable {
+    struct AyahReference: Comparable, Hashable, Sendable {
         let surah: Int
         let ayah: Int
 

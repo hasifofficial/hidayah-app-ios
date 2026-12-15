@@ -438,7 +438,8 @@ struct SurahDetailScreen: View {
             initialValue: MushafViewModel(
                 surahNumber: surahNumber,
                 ayahNumber: bookmarkedAyah,
-                loader: mushafLoader
+                loader: mushafLoader,
+                recitation: SurahRecitationSource(service: surahService)
             )
         )
     }

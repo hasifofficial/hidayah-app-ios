@@ -18,6 +18,8 @@ enum SurahEndpoints {
         translationId: String,
         includeTajweed: Bool = false
     )
+    /// Only the recitation, for each ayah's audio.
+    case getSurahRecitation(surahNo: Int, recitationId: String)
 }
 
 extension SurahEndpoints: Endpoint {
@@ -32,26 +34,28 @@ extension SurahEndpoints: Endpoint {
                 ? [recitationId, TajweedText.editionIdentifier, translationId]
                 : [recitationId, translationId]
             return "/v1/surah/\(surahNo)/editions/\(editions.joined(separator: ","))"
+        case .getSurahRecitation(let surahNo, let recitationId):
+            return "/v1/surah/\(surahNo)/editions/\(recitationId)"
         }
     }
 
     var method: RequestMethod {
         switch self {
-        case .getSurahEdition, .getSurahList, .getSurahDetail:
+        case .getSurahEdition, .getSurahList, .getSurahDetail, .getSurahRecitation:
             return .get
         }
     }
     
     var header: [String: String]? {
         switch self {
-        case .getSurahEdition, .getSurahList, .getSurahDetail:
+        case .getSurahEdition, .getSurahList, .getSurahDetail, .getSurahRecitation:
             return nil
         }
     }
     
     var body: [String: String]? {
         switch self {
-        case .getSurahEdition, .getSurahList, .getSurahDetail:
+        case .getSurahEdition, .getSurahList, .getSurahDetail, .getSurahRecitation:
             return nil
         }
     }

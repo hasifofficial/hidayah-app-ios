@@ -947,3 +947,14 @@
 "quran_mushaf_add_note" = "Add note to page";
 "quran_mushaf_edit_note" = "Edit page note";
 "search_note_section_title" = "Notes";
+
+/* Mushaf ayah actions */
+"quran_mushaf_ayah_title_format" = "%1$@ · Ayah %2$d";
+"quran_mushaf_ayah_play" = "Play from this ayah";
+"quran_mushaf_ayah_close" = "Close";
+"quran_mushaf_play_page" = "Play recitation";
+"quran_mushaf_recitation_pause" = "Pause recitation";
+"quran_mushaf_recitation_resume" = "Resume recitation";
+"quran_mushaf_recitation_stop" = "Stop recitation";
+"quran_mushaf_recitation_failed_title" = "Recitation unavailable";
+"quran_mushaf_recitation_failed" = "The recitation couldn't load. Check your internet connection and try again.";
