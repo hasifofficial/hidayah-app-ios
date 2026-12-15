@@ -142,7 +142,7 @@ hidayah-app-widget/
     QuickSurah/    Quick Surahs widget, configuration intent, provider and view
     Prayer/        Prayer Times widget (Home and Lock Screen), provider and view
   Shared/          WidgetFontLoader
-  Resources/       Assets, Fonts.bundle, {en,ms,id}.lproj/Localizable.strings
+  Resources/       Assets, Fonts.bundle, {en,ms,zh-Hans,ta,id}.lproj/Localizable.strings
   HidayahAppWidgetBundle.swift
   Info.plist
 ```
@@ -164,7 +164,7 @@ hidayah-app-watch/
   Qibla/       Compass
   Prayer/      Prayer times
   Rakaat/      Mirrors the iPhone's live rakaat count and plays its cues
-  Resources/   Assets, {en,ms,id}.lproj (Localizable.strings, InfoPlist.strings)
+  Resources/   Assets, {en,ms,zh-Hans,ta,id}.lproj (Localizable.strings, InfoPlist.strings)
   HidayahWatchApp.swift
   WatchRootView.swift
   PrivacyInfo.xcprivacy
@@ -295,21 +295,22 @@ Changing a model without a new version makes the on-disk store fail to open.
 
 ## Localization
 
-The app ships in English (`en`, the development language), Bahasa Melayu (`ms`) and Bahasa Indonesia (`id`). It follows the device language, or the per-app language in Settings › Hidayah › Language; any other language falls back to English. There is no in-app language picker.
+The app ships in English (`en`, the development language), Bahasa Melayu (`ms`), Simplified Chinese (`zh-Hans`), Tamil (`ta`) and Bahasa Indonesia (`id`), so Malay, Chinese and Indian Malaysians can each use their own language. It follows the device language unless the reader picks one in Settings › General › Language (`AppLanguage`, `AppLanguageStore`). The picker writes `AppleLanguages` in the app's own defaults, the same value as Settings › Hidayah › Language, so it takes effect at the next launch and the app asks the reader to reopen it. Any other language falls back to English. A new language needs its `.lproj` folders in all four targets, an entry in the project's `knownRegions` and a case in `AppLanguage`, named in its own script.
 
 - App UI: `hidayah-app/Resources/<lang>.lproj/Localizable.strings`
 - Widget UI: `hidayah-app-widget/Resources/<lang>.lproj/Localizable.strings`
 - Watch UI: `hidayah-app-watch/Resources/<lang>.lproj/Localizable.strings`. It repeats the keys the shared view models and default category names use (`tasbih_`, `qibla_`, `default_category_`; the iPhone-only `qibla_ar_` keys are not repeated); keep their text the same as the app's, except where the Watch deliberately uses shorter wording (`tasbih_vibrate_every_format`, `rakaat_header_title`, `rakaat_tashahhud_prompt`).
 - Watch widget UI: `hidayah-app-watch-widget/Resources/<lang>.lproj/Localizable.strings`
 - Permission prompts: `InfoPlist.strings` in `hidayah-app/Resources/<lang>.lproj` (from `Info.plist`) and `hidayah-app-watch/Resources/<lang>.lproj` (the Watch sets its prompt in build settings).
-- Every key added to an `en.lproj` file must also be added to the matching `ms.lproj` and `id.lproj` file, with the same format specifiers (positional `%1$d` where the order changes). Keep Malay to Malaysian usage (Subuh, Zohor, Isyak, solat, Kiblat) and Indonesian to Indonesian usage (Zuhur, Magrib, Isya, salat, Kakbah).
+- Every key added to an `en.lproj` file must also be added to the matching `ms.lproj`, `zh-Hans.lproj`, `ta.lproj` and `id.lproj` file, with the same format specifiers (positional `%1$d` where the order changes). Keep Malay to Malaysian usage (Subuh, Zohor, Isyak, solat, Kiblat) and Indonesian to Indonesian usage (Zuhur, Magrib, Isya, salat, Kakbah).
+- Chinese and Tamil follow the words Malaysian Chinese and Tamil Muslims use. Chinese: 真主, 古兰经, 章 (surah), 节 (ayah), 礼拜, 晨礼, 晌礼, 晡礼, 昏礼, 宵礼, 朝向 (Qibla), 祈祷词 (du'a), 赞念 (dhikr), 念珠 (tasbih), 斋戒, 斋月, 补斋 (Qada fasting), 拜 (rakaat), with full-width punctuation. Tamil: அல்லாஹ், குர்ஆன், சூரா, வசனம், தொழுகை, சுப்ஹ், லுஹர், அஸர், மஃரிப், இஷா, கிப்லா, துஆ, திக்ர், தஸ்பீஹ், நோன்பு, ரமழான், களா, ரக்அத். Keep Hidayah, Al-Mathurat, Hisnul Muslim, Istiqamah, surah and reciter names in Latin letters; Tamil joins case endings with a hyphen (`Hidayah-வில்`).
 - When text must match the language the strings are shown in, use `Locale.appLanguage` (`Shared/Services/AppLocale.swift`), not `Locale.current` or a fixed `"en"`. Hijri month names and the on-device tracker reflection use it; the reflection is only offered when Apple's model supports that language.
-- Website links go through `Constants.websiteUrl(path:)`, which opens the `/ms/` or `/id/` page for those languages.
+- Website links go through `Constants.websiteUrl(path:)`, which opens the `/ms/` or `/id/` page for those languages; Chinese and Tamil open the English pages.
 - Never rely on the app’s localization bundle from inside the widget or the Watch app; each target has its own bundle.
 - Use feature-prefixed keys (`setting_`, `tracker_`, `tasbih_`, `mathurat_`, `hisn_`, `widget_`, `watch_`).
 - Arabic Quran/dhikr content, user-created names, and numeric values are data, not UI chrome.
 - Localize default category names when they are shown, not when they are saved. Day records keep the category name as it was saved (a record saved from the widget holds the raw key), so look default names up from the category ID.
-- Known gap: the default tracker tasks (`TaskManager.loadDefaultTasks`) are saved as English names, so they stay English in every language. Text from the Quran API (surah meanings, translations) is also not localized by the app.
+- Known gap: the default tracker tasks (`TaskManager.loadDefaultTasks`) are saved as English names, so they stay English in every language. Text from the Quran API (surah meanings, translations) is also not localized by the app. Hisnul Muslim's du'as have English, Malay and Indonesian translations only, so Chinese and Tamil show English.
 
 ## Concurrency
 
@@ -362,7 +363,7 @@ When code starts using another required-reason API (file timestamps, system boot
 3. Put feature-only views in `Features/<Feature>/Components`.
 4. Put cross-feature UI in `Shared/UI`.
 5. Inject services from the composition root or parent screen.
-6. Add localization keys under the feature prefix, and translate them in `ms.lproj` and `id.lproj`.
+6. Add localization keys under the feature prefix, and translate them in `ms.lproj`, `zh-Hans.lproj`, `ta.lproj` and `id.lproj`.
 7. If the feature has a widget, add a dedicated folder under `hidayah-app-widget/Widgets`.
 8. If the feature shares a `Core` file with the widget, add it to both widget exception sets. If it comes to the Watch, add the shared files to the `hidayah-app-watch` exception set and the Watch view under `hidayah-app-watch/`.
 9. Add tests in the matching folder under `hidayah-app-tests/` (or `hidayah-app-widget-tests/`).
