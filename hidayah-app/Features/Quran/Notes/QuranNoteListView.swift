@@ -83,6 +83,8 @@ struct QuranNoteListView: View {
                             systemImage: "trash"
                         )
                     }
+                    // Red, not the app's green tint.
+                    .tint(.red)
 
                     Button {
                         editingItem = item

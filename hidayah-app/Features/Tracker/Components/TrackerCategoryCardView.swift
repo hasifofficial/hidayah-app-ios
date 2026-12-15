@@ -102,6 +102,8 @@ struct TrackerCategoryCardView: View {
                             } label: {
                                 Label(NSLocalizedString("common_delete", comment: ""), systemImage: "trash")
                             }
+                            // Red, not the app's green tint.
+                            .tint(.red)
                         }
                 }
             }
