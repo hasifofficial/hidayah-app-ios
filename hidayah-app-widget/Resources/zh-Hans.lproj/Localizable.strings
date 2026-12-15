@@ -1,0 +1,38 @@
+"widget_upcoming_title" = "即将到来";
+"widget_complete_title" = "所有任务已完成";
+"widget_no_upcoming_title" = "暂无待办任务";
+"widget_no_tasks_title" = "尚无任务";
+"widget_remaining_format" = "剩余%d项";
+"widget_add_tasks_hint" = "请在App中添加任务";
+"widget_completion_1" = "感赞真主，今天的任务全部完成。";
+"widget_completion_2" = "真主意欲！充满Istiqamah的一天。";
+"widget_completion_3" = "太棒了！愿真主接受你的努力。";
+"widget_completion_4" = "赞颂真主，你今天全部完成了。";
+"widget_completion_5" = "做得好——继续坚持Istiqamah。";
+
+"widget_tasks_count_format" = "%d/%d项任务";
+"widget_configuration_title" = "Istiqamah 追踪";
+"widget_configuration_description" = "查看每日进度和待办任务。";
+"widget_toggle_task_title" = "将所选任务标记为完成";
+"widget_task_id_parameter" = "任务ID";
+
+"widget_quick_access_title" = "快速访问";
+"widget_quick_access_display_name" = "常读章";
+"widget_quick_access_description" = "打开常读的章。";
+
+"widget_surah_type" = "章";
+"widget_quick_access_configuration_description" = "最多选择三章。";
+"widget_quick_access_surahs_parameter" = "章";
+
+"widget_prayer_title" = "礼拜时间";
+"widget_prayer_description" = "查看下一次礼拜和今天的礼拜时间。";
+"widget_prayer_empty" = "请在Hidayah中设置礼拜时间。";
+"widget_prayer_stale" = "打开Hidayah以更新礼拜时间。";
+"prayer_name_fajr" = "晨礼";
+"prayer_name_sunrise" = "日出";
+"prayer_name_israk" = "伊什拉格";
+"prayer_name_dhuha" = "杜哈拜";
+"prayer_name_dhuhr" = "晌礼";
+"prayer_name_asr" = "晡礼";
+"prayer_name_maghrib" = "昏礼";
+"prayer_name_isha" = "宵礼";

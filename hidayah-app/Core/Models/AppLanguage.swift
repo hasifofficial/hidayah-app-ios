@@ -11,6 +11,8 @@ enum AppLanguage: String, CaseIterable, Sendable {
     case system
     case english = "en"
     case malay = "ms"
+    case chinese = "zh-Hans"
+    case tamil = "ta"
     case indonesian = "id"
 
     /// Each language by its own name, so it can be found whatever language
@@ -23,6 +25,10 @@ enum AppLanguage: String, CaseIterable, Sendable {
             return "English"
         case .malay:
             return "Bahasa Melayu"
+        case .chinese:
+            return "简体中文"
+        case .tamil:
+            return "தமிழ்"
         case .indonesian:
             return "Bahasa Indonesia"
         }

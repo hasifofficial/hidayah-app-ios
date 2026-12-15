@@ -515,6 +515,8 @@
 				Base,
 				ms,
 				id,
+				"zh-Hans",
+				ta,
 			);
 			mainGroup = 1B78EB08260B327E004E07CD;
 			packageReferences = (

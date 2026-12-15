@@ -72,12 +72,39 @@ final class AppLanguageTests: XCTestCase {
 
     func test_title_should_nameEachLanguageInItself() {
         // Arrange
-        let languages: [AppLanguage] = [.english, .malay, .indonesian]
+        let languages: [AppLanguage] = [.english, .malay, .chinese, .tamil, .indonesian]
 
         // Act
         let titles = languages.map(\.title)
 
         // Assert
-        XCTAssertEqual(titles, ["English", "Bahasa Melayu", "Bahasa Indonesia"])
+        XCTAssertEqual(titles, ["English", "Bahasa Melayu", "简体中文", "தமிழ்", "Bahasa Indonesia"])
+    }
+
+    func test_language_should_beChinese_when_settingsChoseChineseForMalaysia() {
+        // Arrange
+        UserDefaults(suiteName: domain)?.set(["zh-Hans-MY"], forKey: "AppleLanguages")
+        let store = AppLanguageStore(domain: domain)
+
+        // Act
+        let language = store.language
+
+        // Assert
+        XCTAssertEqual(language, .chinese)
+    }
+
+    func test_setLanguage_should_keepTamilCode() {
+        // Arrange
+        let store = AppLanguageStore(domain: domain)
+
+        // Act
+        store.setLanguage(.tamil)
+
+        // Assert
+        XCTAssertEqual(store.language, .tamil)
+        XCTAssertEqual(
+            UserDefaults(suiteName: domain)?.persistentDomain(forName: domain)?["AppleLanguages"] as? [String],
+            ["ta"]
+        )
     }
 }

@@ -1,0 +1,23 @@
+/* Hidayah Watch widgets. Keys shared with the Watch app keep the same text. */
+
+/* Prayer Times */
+"watch_widget_prayer_title" = "礼拜时间";
+"watch_widget_prayer_description" = "下一次礼拜及距开始还有多久。";
+"watch_widget_prayer_setup" = "请在iPhone上设置";
+"watch_widget_prayer_off" = "礼拜时间已关闭";
+"watch_widget_prayer_off_message" = "iPhone上的Hidayah已关闭礼拜时间。";
+"watch_widget_prayer_stale" = "打开iPhone App";
+"watch_widget_prayer_day_title" = "今日礼拜时间";
+"watch_widget_prayer_day_description" = "当天五次礼拜时间，并标出下一次礼拜。";
+"watch_prayer_setup_message" = "请在iPhone上的Hidayah中设置礼拜时间，即可在此查看。";
+"watch_prayer_stale_message" = "打开iPhone上的Hidayah以更新礼拜时间。";
+
+/* Prayer names */
+"prayer_name_fajr" = "晨礼";
+"prayer_name_sunrise" = "日出";
+"prayer_name_israk" = "伊什拉格";
+"prayer_name_dhuha" = "杜哈拜";
+"prayer_name_dhuhr" = "晌礼";
+"prayer_name_asr" = "晡礼";
+"prayer_name_maghrib" = "昏礼";
+"prayer_name_isha" = "宵礼";
