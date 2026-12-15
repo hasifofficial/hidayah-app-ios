@@ -38,6 +38,8 @@ final class SettingsViewTests: ViewsTestCase {
         _ viewModel: SettingsViewModel,
         onOpenTrackerSettings: (() -> Void)? = nil,
         onOpenWidgetGuide: (() -> Void)? = nil,
+        onOpenQuranSettings: (() -> Void)? = nil,
+        onOpenHisnSettings: (() -> Void)? = nil,
         rakaatFocusMode: Binding<Bool>? = nil,
         languageStore: AppLanguageStore = AppLanguageStore(domain: SettingsViewTests.languageDomain)
     ) -> ViewHost<some View> {
@@ -47,6 +49,8 @@ final class SettingsViewTests: ViewsTestCase {
                     viewModel: viewModel,
                     onOpenTrackerSettings: onOpenTrackerSettings,
                     onOpenWidgetGuide: onOpenWidgetGuide,
+                    onOpenQuranSettings: onOpenQuranSettings,
+                    onOpenHisnSettings: onOpenHisnSettings,
                     rakaatFocusMode: rakaatFocusMode,
                     languageStore: languageStore
                 )
@@ -61,14 +65,13 @@ final class SettingsViewTests: ViewsTestCase {
 
         // Act
         let host = makeHost(viewModel)
-        await waitUntil(timeout: 5) { !viewModel.recitationItems.isEmpty }
         host.pump()
 
         // Assert
         for text in [
             "General", "Theme", "Follow Device", "Language",
-            "Quran", "Recitation", "Alafasy", "Translation", "English",
-            "Reading Settings", "Istiqamah Tracker", "Tracker Settings",
+            "Reading", "Quran Settings", "Al-Mathurat Settings",
+            "Hisnul Muslim Settings", "Istiqamah Tracker", "Tracker Settings",
             "Widgets", "Widget Guide", "Notification", "Al-Kahf Reminder",
             "Istiqamah Reminders", "Support", "Feedback", "What’s New",
             "About Us", "Privacy Policy", "Terms & Condition", "Version "
@@ -82,7 +85,6 @@ final class SettingsViewTests: ViewsTestCase {
         ViewsFixtures.route()
         let viewModel = makeViewModel()
         let host = makeHost(viewModel)
-        await waitUntil(timeout: 5) { !viewModel.recitationItems.isEmpty }
         host.pump()
 
         // Act
@@ -92,46 +94,6 @@ final class SettingsViewTests: ViewsTestCase {
         // Assert
         XCTAssertTrue(host.contains("Faster and More Reliable"))
         XCTAssertTrue(host.contains("Feature 1 of \(WhatsNewRelease.current.features.count)"))
-    }
-
-    func test_settingsView_should_chooseRecitationFromSheet() async {
-        // Arrange
-        ViewsFixtures.route()
-        let viewModel = makeViewModel()
-        let host = makeHost(viewModel)
-        await waitUntil(timeout: 5) { !viewModel.recitationItems.isEmpty }
-
-        // Act
-        host.tap("Recitation")
-        host.pump(0.6)
-        let sheetShown = host.contains("Choose recitation")
-        host.tap("Husary")
-        host.pump(0.6)
-
-        // Assert
-        XCTAssertTrue(sheetShown)
-        XCTAssertEqual(viewModel.selectedRecitationName, "Husary")
-        XCTAssertTrue(host.contains("Husary"))
-    }
-
-    func test_settingsView_should_chooseTranslationFromSheet() async {
-        // Arrange
-        ViewsFixtures.route()
-        let viewModel = makeViewModel()
-        let host = makeHost(viewModel)
-        await waitUntil(timeout: 5) { !viewModel.translationItems.isEmpty }
-
-        // Act
-        host.tap("Translation")
-        host.pump(0.6)
-        let sheetShown = host.contains("Choose translation")
-        host.tap("Urdu - Jalandhry")
-        host.pump(0.6)
-
-        // Assert
-        XCTAssertTrue(sheetShown)
-        XCTAssertEqual(viewModel.selectedTranslationValue, "ur.jalandhry")
-        XCTAssertEqual(viewModel.selectedTranslationName, "Urdu")
     }
 
     func test_settingsView_should_chooseThemeFromSheet() async {
@@ -178,35 +140,40 @@ final class SettingsViewTests: ViewsTestCase {
         XCTAssertTrue(host.contains("Bahasa Melayu"))
     }
 
-    func test_settingsView_should_notOpenSelectionWithoutEditions() async {
+    func test_settingsView_should_openReadingPages_when_rowsTapped() {
         // Arrange
-        ViewsFixtures.route(editions: nil)
-        let viewModel = makeViewModel()
-        var errors: [String] = []
-        viewModel.onError = { errors.append($0) }
-        let host = makeHost(viewModel)
-        await waitUntil(timeout: 5) { !errors.isEmpty }
+        ViewsFixtures.route()
+        var quranOpened = 0
+        var hisnOpened = 0
+        let host = makeHost(
+            makeViewModel(),
+            onOpenQuranSettings: { quranOpened += 1 },
+            onOpenHisnSettings: { hisnOpened += 1 }
+        )
 
         // Act
-        host.tap("Recitation")
-        host.pump(0.4)
+        host.tap("Quran Settings")
+        host.tap("Hisnul Muslim Settings")
 
         // Assert
-        XCTAssertNil(host.controller.presentedViewController)
-        XCTAssertFalse(host.contains("Choose recitation"))
+        XCTAssertEqual(quranOpened, 1)
+        XCTAssertEqual(hisnOpened, 1)
     }
 
-    func test_settingsView_should_openReadingSettingsSheet() {
+    func test_settingsView_should_openMathuratReadingSettings_when_rowTapped() {
         // Arrange
         ViewsFixtures.route()
         let host = makeHost(makeViewModel())
 
         // Act
-        host.tap("Reading Settings")
+        host.tap("Al-Mathurat Settings")
         host.pump(0.6)
 
         // Assert
         XCTAssertTrue(host.contains("Arabic Text Size"))
+        XCTAssertTrue(host.contains("Show Translation"))
+        XCTAssertFalse(host.contains("Show Notes"))
+        XCTAssertFalse(host.contains("Reading Mode"))
     }
 
     func test_settingsView_should_callNavigationHandlers() {

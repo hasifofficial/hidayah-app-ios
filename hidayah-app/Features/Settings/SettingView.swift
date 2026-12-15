@@ -14,6 +14,8 @@ struct SettingsView: View {
     var onOpenWidgetGuide: (() -> Void)? = nil
     var onOpenHomeShortcuts: (() -> Void)? = nil
     var onOpenPrayerSettings: (() -> Void)? = nil
+    var onOpenQuranSettings: (() -> Void)? = nil
+    var onOpenHisnSettings: (() -> Void)? = nil
     /// The Rakaat counter's focus mode. The Rakaat section is left out when
     /// nil.
     var rakaatFocusMode: Binding<Bool>? = nil
@@ -27,10 +29,9 @@ struct SettingsView: View {
     @Environment(\.featureAvailability) private var availability
     @Environment(\.whatsNewRelease) private var whatsNewRelease
 
-    @State private var activeSelection: SettingsSelection?
     @State private var safariURL: URL?
     @State private var showingMail = false
-    @State private var showingQuranReadingSettings = false
+    @State private var showingMathuratReadingSettings = false
     @State private var showingWhatsNew = false
     @State private var showingAppearanceSelection = false
     @State private var showingLanguageSelection = false
@@ -108,44 +109,48 @@ struct SettingsView: View {
                 }
             }
 
-            if availability.isEnabled(.quran) {
+            if showsReadingSection {
                 SettingsSectionHeader(
                     title: NSLocalizedString(
-                        "setting_quran_section_title",
+                        "setting_reading_section_title",
                         comment: ""
                     )
                 )
 
-                SettingsActionRow(
-                    icon: "speaker.wave.2.bubble",
-                    title: NSLocalizedString(
-                        "setting_quran_recitation_title",
-                        comment: ""
-                    ),
-                    value: viewModel.selectedRecitationName
-                ) {
-                    openSelection(.recitation)
+                if availability.isEnabled(.quran) {
+                    SettingsActionRow(
+                        icon: "book.closed",
+                        title: NSLocalizedString(
+                            "setting_reading_quran_title",
+                            comment: ""
+                        )
+                    ) {
+                        onOpenQuranSettings?()
+                    }
                 }
 
-                SettingsActionRow(
-                    icon: "globe",
-                    title: NSLocalizedString(
-                        "setting_quran_translation_title",
-                        comment: ""
-                    ),
-                    value: viewModel.selectedTranslationName
-                ) {
-                    openSelection(.translation)
+                if availability.isEnabled(.mathurat) {
+                    SettingsActionRow(
+                        icon: "sun.horizon",
+                        title: NSLocalizedString(
+                            "setting_reading_mathurat_title",
+                            comment: ""
+                        )
+                    ) {
+                        showingMathuratReadingSettings = true
+                    }
                 }
 
-                SettingsActionRow(
-                    icon: "text.book.closed",
-                    title: NSLocalizedString(
-                        "setting_quran_font_size_title",
-                        comment: ""
-                    )
-                ) {
-                    showingQuranReadingSettings = true
+                if availability.isEnabled(.hisn) {
+                    SettingsActionRow(
+                        icon: "hands.and.sparkles",
+                        title: NSLocalizedString(
+                            "setting_reading_hisn_title",
+                            comment: ""
+                        )
+                    ) {
+                        onOpenHisnSettings?()
+                    }
                 }
             }
 
@@ -306,19 +311,6 @@ struct SettingsView: View {
         .safeAreaInset(edge: .bottom) {
             versionLabel
         }
-        .task {
-            viewModel.loadEditionsIfNeeded()
-        }
-        .sheet(item: $activeSelection) { selection in
-            SelectionView(
-                title: selection.title,
-                items: viewModel.items(for: selection),
-                selectedValue: viewModel.selectedValue(for: selection),
-                onSelect: { item in
-                    viewModel.select(item, for: selection)
-                }
-            )
-        }
         .sheet(isPresented: $showingAppearanceSelection) {
             SelectionView(
                 title: NSLocalizedString(
@@ -386,8 +378,8 @@ struct SettingsView: View {
                 )
             )
         }
-        .sheet(isPresented: $showingQuranReadingSettings) {
-            ReadingSettingsView(showsReadingMode: true)
+        .sheet(isPresented: $showingMathuratReadingSettings) {
+            ReadingSettingsView(book: .mathurat)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
@@ -422,6 +414,12 @@ struct SettingsView: View {
         }
     }
 
+    private var showsReadingSection: Bool {
+        availability.isEnabled(.quran)
+            || availability.isEnabled(.mathurat)
+            || availability.isEnabled(.hisn)
+    }
+
     private var currentLanguage: AppLanguage {
         appLanguage ?? languageStore.language
     }
@@ -448,12 +446,6 @@ struct SettingsView: View {
             appVersion,
             buildNumber
         )
-    }
-
-    private func openSelection(_ selection: SettingsSelection) {
-        guard !viewModel.items(for: selection).isEmpty else { return }
-
-        activeSelection = selection
     }
 
     private func openSafari(_ urlString: String) {

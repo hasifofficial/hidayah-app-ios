@@ -47,6 +47,8 @@ class AppController: NSObject {
 
         super.init()
 
+        // Before any screen reads the reading settings.
+        ReadingBook.splitReadingSettingsIfNeeded()
         // The flags saved last time, so a link opened at launch already
         // respects them; RootView applies each download after that.
         router.apply(featureFlags.availability)

@@ -25,12 +25,12 @@ struct MathuratView: View {
     @State private var isHeaderHidden = false
 
     @AppStorage(
-        Storage.StorageKey.quranArabicFontSize.rawValue,
+        Storage.StorageKey.mathuratArabicFontSize.rawValue,
         store: Storage.userDefaults
     ) private var arabicFontSize = 22.0
 
     @AppStorage(
-        Storage.StorageKey.quranShowTranslation.rawValue,
+        Storage.StorageKey.mathuratShowTranslation.rawValue,
         store: Storage.userDefaults
     ) private var showTranslation = true
 
@@ -154,7 +154,7 @@ struct MathuratView: View {
             viewModel.refreshTime()
         }
         .sheet(isPresented: $showingReadingSettings) {
-            ReadingSettingsView()
+            ReadingSettingsView(book: .mathurat)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }

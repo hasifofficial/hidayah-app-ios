@@ -98,7 +98,7 @@ struct MushafView: View {
         .toolbar(.hidden, for: .tabBar)
         .statusBarHidden(hidesChrome)
         .sheet(isPresented: $showingReadingSettings) {
-            ReadingSettingsView(showsReadingMode: true)
+            ReadingSettingsView(book: .quran)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }

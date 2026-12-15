@@ -65,7 +65,10 @@
 "setting_appearance_dark" = "Dark";
 "setting_home_section_title" = "Home";
 "setting_home_shortcuts_title" = "Home Shortcuts";
-"setting_quran_section_title" = "Quran";
+"setting_reading_section_title" = "Reading";
+"setting_reading_quran_title" = "Quran Settings";
+"setting_reading_mathurat_title" = "Al-Mathurat Settings";
+"setting_reading_hisn_title" = "Hisnul Muslim Settings";
 "setting_quran_recitation_title" = "Recitation";
 "setting_quran_translation_title" = "Translation";
 "setting_tracker_section_title" = "Istiqamah Tracker";

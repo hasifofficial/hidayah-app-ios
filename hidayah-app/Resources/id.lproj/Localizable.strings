@@ -65,7 +65,10 @@
 "setting_appearance_dark" = "Gelap";
 "setting_home_section_title" = "Beranda";
 "setting_home_shortcuts_title" = "Pintasan Beranda";
-"setting_quran_section_title" = "Al-Qur'an";
+"setting_reading_section_title" = "Bacaan";
+"setting_reading_quran_title" = "Pengaturan Al-Quran";
+"setting_reading_mathurat_title" = "Pengaturan Al-Mathurat";
+"setting_reading_hisn_title" = "Pengaturan Hisnul Muslim";
 "setting_quran_recitation_title" = "Bacaan";
 "setting_quran_translation_title" = "Terjemahan";
 "setting_tracker_section_title" = "Pelacak Istiqamah";

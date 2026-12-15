@@ -160,7 +160,7 @@ struct SurahDetailView: View {
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingReadingSettings) {
-            ReadingSettingsView(showsReadingMode: true)
+            ReadingSettingsView(book: .quran)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
