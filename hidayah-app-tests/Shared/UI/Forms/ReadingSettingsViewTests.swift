@@ -53,7 +53,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         let state = SheetState()
 
         // Act
-        let host = present(state) { ReadingSettingsView() }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
 
         // Assert
         XCTAssertTrue(host.contains("Reading Settings"))
@@ -68,7 +68,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
     func test_quranReadingSettingsView_should_hidePreviewTranslationWhenToggledOff() {
         // Arrange
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView() }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
 
         // Act
         host.toggleSwitch()
@@ -82,7 +82,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
     func test_quranReadingSettingsView_should_hidePreviewNote_when_notesToggledOff() {
         // Arrange
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView() }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
         let before = host.contains("A reminder to stay patient.")
 
         // Act
@@ -99,7 +99,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
     func test_quranReadingSettingsView_should_changeFontSizeWithSlider() {
         // Arrange
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView() }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
 
         // Act
         host.slide(toFraction: 7.0 / 44.0)
@@ -113,7 +113,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
     func test_quranReadingSettingsView_should_offerLargePrint() {
         // Arrange
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView() }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
 
         // Act
         host.slide(toFraction: 1)
@@ -130,7 +130,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         Storage.save(.quranShowTranslation, false)
         Storage.save(.quranShowNotes, false)
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView() }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
         let before = host.contains("30 pt")
 
         // Act
@@ -145,22 +145,73 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         XCTAssertEqual(Storage.load(key: .quranShowNotes) as? Bool, true)
     }
 
-    func test_quranReadingSettingsView_should_hideReadingMode_byDefault() {
+    func test_mathuratReadingSettingsView_should_hideQuranOnlyOptions() {
         // Arrange
         let state = SheetState()
 
         // Act
-        let host = present(state) { ReadingSettingsView() }
+        let host = present(state) { ReadingSettingsView(book: .mathurat) }
 
         // Assert
         XCTAssertFalse(host.contains("Reading Mode"))
+        XCTAssertFalse(host.contains("Show Notes"))
+        XCTAssertFalse(host.contains("A reminder to stay patient."))
         XCTAssertTrue(host.contains("Preview"))
+        XCTAssertTrue(host.contains("Show Translation"))
+    }
+
+    func test_mathuratReadingSettingsView_should_saveOwnFontSize_when_slid() {
+        // Arrange
+        Storage.save(.quranArabicFontSize, 30.0)
+        let state = SheetState()
+        let host = present(state) { ReadingSettingsView(book: .mathurat) }
+
+        // Act
+        host.slide(toFraction: 7.0 / 44.0)
+        host.pump(0.3)
+
+        // Assert
+        XCTAssertEqual(Storage.load(key: .mathuratArabicFontSize) as? Double, 23)
+        XCTAssertEqual(Storage.load(key: .quranArabicFontSize) as? Double, 30)
+    }
+
+    func test_hisnReadingSettingsView_should_saveOwnTranslationSwitch_when_toggled() {
+        // Arrange
+        let state = SheetState()
+        let host = present(state) { ReadingSettingsView(book: .hisn) }
+
+        // Act
+        host.toggleSwitch()
+        host.pump(0.3)
+
+        // Assert
+        XCTAssertEqual(Storage.load(key: .hisnShowTranslation) as? Bool, false)
+        XCTAssertNil(Storage.load(key: .quranShowTranslation))
+        XCTAssertNil(Storage.load(key: .mathuratShowTranslation))
+    }
+
+    func test_hisnReadingSettingsView_should_resetOnlyItsOwnSettings() {
+        // Arrange
+        Storage.save(.hisnArabicFontSize, 40.0)
+        Storage.save(.quranArabicFontSize, 30.0)
+        Storage.save(.quranShowNotes, false)
+        let state = SheetState()
+        let host = present(state) { ReadingSettingsView(book: .hisn) }
+
+        // Act
+        host.tap("Reset")
+        host.pump(0.3)
+
+        // Assert
+        XCTAssertEqual(Storage.load(key: .hisnArabicFontSize) as? Double, 22)
+        XCTAssertEqual(Storage.load(key: .quranArabicFontSize) as? Double, 30)
+        XCTAssertEqual(Storage.load(key: .quranShowNotes) as? Bool, false)
     }
 
     func test_quranReadingSettingsView_should_saveMushafMode_when_chosen() {
         // Arrange
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
         let showedPicker = host.contains("Reading Mode")
 
         // Act
@@ -182,7 +233,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         // Arrange
         Storage.save(.quranReadingMode, "mushaf")
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
         let showedChoice = host.contains("On Wide Screens")
 
         // Act
@@ -200,7 +251,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         // Arrange
         Storage.save(.quranReadingMode, "mushaf")
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
         let showedChoice = host.contains("Page Turning")
 
         // Act
@@ -224,7 +275,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         let state = SheetState()
 
         // Act
-        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
 
         // Assert
         XCTAssertFalse(host.contains("On Wide Screens"))
@@ -235,7 +286,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         Storage.save(.quranReadingMode, "mushaf")
         Storage.save(.mushafShowsSpread, false)
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
 
         // Act
         host.tap("Reset")
@@ -247,25 +298,25 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         XCTAssertTrue(host.contains("Preview"))
     }
 
-    func test_quranReadingSettingsView_should_ignoreMushafMode_when_pickerIsHidden() {
+    func test_mathuratReadingSettingsView_should_ignoreQuranMushafMode() {
         // Arrange
         Storage.save(.quranReadingMode, "mushaf")
         let state = SheetState()
 
         // Act
-        let host = present(state) { ReadingSettingsView() }
+        let host = present(state) { ReadingSettingsView(book: .mathurat) }
 
         // Assert
         XCTAssertTrue(host.contains("Preview"))
         XCTAssertFalse(host.contains("Mushaf pages are shown as printed"))
     }
 
-    func test_quranReadingSettingsView_should_hideTajweedOption_outsideQuran() {
+    func test_mathuratReadingSettingsView_should_hideTajweedOption() {
         // Arrange
         let state = SheetState()
 
         // Act
-        let host = present(state) { ReadingSettingsView() }
+        let host = present(state) { ReadingSettingsView(book: .mathurat) }
 
         // Assert
         XCTAssertFalse(host.contains("Tajweed Colors"))
@@ -276,7 +327,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         let state = SheetState()
 
         // Act
-        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
 
         // Assert
         XCTAssertTrue(host.contains("Qalqalah"), "tajweed colours are on by default")
@@ -286,7 +337,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         // Arrange
         Storage.save(.quranShowTajweed, false)
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
         let showedOption = host.contains("Tajweed Colors")
         let showedKeyBefore = host.contains("Qalqalah")
 
@@ -307,7 +358,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         Storage.save(.quranReadingMode, "mushaf")
         Storage.save(.quranShowTajweed, false)
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
         let showedOption = host.contains("Tajweed Colors")
 
         // Act
@@ -324,7 +375,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         // Arrange
         Storage.save(.quranShowTajweed, false)
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
 
         // Act
         host.tap("Reset")
@@ -338,7 +389,7 @@ final class ReadingSettingsViewTests: ViewsTestCase {
     func test_quranReadingSettingsView_should_dismissWhenDoneTapped() {
         // Arrange
         let state = SheetState()
-        let host = present(state) { ReadingSettingsView() }
+        let host = present(state) { ReadingSettingsView(book: .quran) }
 
         // Act
         host.tap("Done")

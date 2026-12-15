@@ -52,6 +52,12 @@ class Storage {
         case quranShowNotes
         case quranShowTajweed
         case hisnTranslationLanguage
+        case appAppearance
+        case mathuratArabicFontSize
+        case mathuratShowTranslation
+        case hisnArabicFontSize
+        case hisnShowTranslation
+        case hasSplitReadingSettings
 
         // Written only by Simple Quran 1.0–1.2. Read once by
         // HidayahStore's legacy import, then removed.

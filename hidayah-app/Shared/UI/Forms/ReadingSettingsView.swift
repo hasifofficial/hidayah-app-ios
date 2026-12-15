@@ -8,9 +8,9 @@
 import SwiftUI
 
 struct ReadingSettingsView: View {
-    /// Shows the List / Mushaf choice; only the Quran reader and Settings
-    /// offer it.
-    var showsReadingMode = false
+    /// Whose settings these are. The Quran also offers the List / Mushaf
+    /// choice, notes and tajweed colours.
+    let book: ReadingBook
 
     @AppStorage(
         Storage.StorageKey.quranReadingMode.rawValue,
@@ -27,15 +27,8 @@ struct ReadingSettingsView: View {
         store: Storage.userDefaults
     ) private var scrollsVertically = false
 
-    @AppStorage(
-        Storage.StorageKey.quranArabicFontSize.rawValue,
-        store: Storage.userDefaults
-    ) private var arabicFontSize = 22.0
-
-    @AppStorage(
-        Storage.StorageKey.quranShowTranslation.rawValue,
-        store: Storage.userDefaults
-    ) private var showTranslation = true
+    @AppStorage private var arabicFontSize: Double
+    @AppStorage private var showTranslation: Bool
 
     @AppStorage(
         Storage.StorageKey.quranShowNotes.rawValue,
@@ -48,6 +41,24 @@ struct ReadingSettingsView: View {
     ) private var showTajweed = Storage.showsTajweedByDefault
 
     @Environment(\.dismiss) private var dismiss
+
+    init(book: ReadingBook) {
+        self.book = book
+        _arabicFontSize = AppStorage(
+            wrappedValue: ReadingBook.defaultArabicFontSize,
+            book.arabicFontSizeKey.rawValue,
+            store: Storage.userDefaults
+        )
+        _showTranslation = AppStorage(
+            wrappedValue: ReadingBook.showsTranslationByDefault,
+            book.showTranslationKey.rawValue,
+            store: Storage.userDefaults
+        )
+    }
+
+    private var showsReadingMode: Bool {
+        book == .quran
+    }
 
     /// The Arabic text sizes on offer, in points, up to large print for
     /// reading at arm's length or with low vision.
@@ -106,8 +117,10 @@ struct ReadingSettingsView: View {
                             comment: ""
                         )
                     ) {
-                        arabicFontSize = 22
-                        showTranslation = true
+                        arabicFontSize = ReadingBook.defaultArabicFontSize
+                        showTranslation = ReadingBook.showsTranslationByDefault
+                        guard book == .quran else { return }
+
                         showNotes = true
                         showTajweed = Storage.showsTajweedByDefault
                         readingMode = .list
@@ -220,7 +233,7 @@ struct ReadingSettingsView: View {
                     .padding(.top, 12)
             }
 
-            if showNotes {
+            if book == .quran && showNotes {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "note.text")
                         .font(.system(size: 13, weight: .semibold))
@@ -449,29 +462,31 @@ struct ReadingSettingsView: View {
             }
             .padding(16)
 
-            Divider()
-                .overlay(Color.textGray.opacity(0.08))
-                .padding(.horizontal, 16)
+            if book == .quran {
+                Divider()
+                    .overlay(Color.textGray.opacity(0.08))
+                    .padding(.horizontal, 16)
 
-            // Hides the note cards under each ayah. The note button stays,
-            // so notes can still be opened and written.
-            HStack(spacing: 8) {
-                Image(systemName: "note.text")
-                    .font(.system(size: 17))
-                    .foregroundColor(.primary)
-                    .frame(width: 28)
+                // Hides the note cards under each ayah. The note button stays,
+                // so notes can still be opened and written.
+                HStack(spacing: 8) {
+                    Image(systemName: "note.text")
+                        .font(.system(size: 17))
+                        .foregroundColor(.primary)
+                        .frame(width: 28)
 
-                Text(NSLocalizedString("quran_reading_show_notes", comment: ""))
-                    .font(.system(size: 14))
-                    .foregroundColor(.title)
+                    Text(NSLocalizedString("quran_reading_show_notes", comment: ""))
+                        .font(.system(size: 14))
+                        .foregroundColor(.title)
 
-                Spacer()
+                    Spacer()
 
-                Toggle("", isOn: $showNotes)
-                    .labelsHidden()
-                    .tint(.lightGreen)
+                    Toggle("", isOn: $showNotes)
+                        .labelsHidden()
+                        .tint(.lightGreen)
+                }
+                .padding(16)
             }
-            .padding(16)
 
             if showsTajweedOption && !isMushaf {
                 Divider()

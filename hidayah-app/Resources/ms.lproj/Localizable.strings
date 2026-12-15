@@ -52,9 +52,23 @@
 "surah_scroll_to_ayah_out_of_range_error" = "Nombor ayat %@ tidak sah. Surah ini hanya mempunyai %@ ayat";
 
 "setting_header_title" = "Tetapan";
+"setting_general_section_title" = "Umum";
+"setting_appearance_title" = "Tema";
+"setting_appearance_drawer_title" = "Pilih tema";
+"setting_language_title" = "Bahasa";
+"setting_language_system" = "Ikut Peranti";
+"setting_language_drawer_title" = "Pilih bahasa";
+"setting_language_restart_title" = "Bahasa Ditukar";
+"setting_language_restart_message" = "Tutup dan buka semula Hidayah untuk melihatnya dalam bahasa baharu.";
+"setting_appearance_system" = "Ikut Peranti";
+"setting_appearance_light" = "Cerah";
+"setting_appearance_dark" = "Gelap";
 "setting_home_section_title" = "Utama";
 "setting_home_shortcuts_title" = "Pintasan Utama";
-"setting_quran_section_title" = "Al-Quran";
+"setting_reading_section_title" = "Bacaan";
+"setting_reading_quran_title" = "Tetapan Al-Quran";
+"setting_reading_mathurat_title" = "Tetapan Al-Mathurat";
+"setting_reading_hisn_title" = "Tetapan Hisnul Muslim";
 "setting_quran_recitation_title" = "Bacaan";
 "setting_quran_translation_title" = "Terjemahan";
 "setting_tracker_section_title" = "Penjejak Istiqamah";

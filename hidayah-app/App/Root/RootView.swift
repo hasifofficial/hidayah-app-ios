@@ -244,6 +244,7 @@ struct RootView: View {
                 taskManager: taskManager,
                 rakaatFocusMode: $rakaatViewModel.usesFocusScreen,
                 prayerManager: prayerManager,
+                hisnViewModel: hisnViewModel,
                 initialPath: router.settingsPath
             )
             .presentationBackground(.sheetBackground)
@@ -815,6 +816,7 @@ private struct SettingsSheet: View {
     /// at once on a counter screen open behind the sheet.
     @Binding var rakaatFocusMode: Bool
     let prayerManager: PrayerTimesManager
+    let hisnViewModel: HisnulMuslimViewModel
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.featureAvailability) private var availability
@@ -828,9 +830,11 @@ private struct SettingsSheet: View {
         taskManager: TaskManager,
         rakaatFocusMode: Binding<Bool>,
         prayerManager: PrayerTimesManager,
+        hisnViewModel: HisnulMuslimViewModel,
         initialPath: [SettingsRoute] = []
     ) {
         self.taskManager = taskManager
+        self.hisnViewModel = hisnViewModel
         _rakaatFocusMode = rakaatFocusMode
         self.prayerManager = prayerManager
         _path = State(initialValue: initialPath)
@@ -859,6 +863,12 @@ private struct SettingsSheet: View {
                 },
                 onOpenPrayerSettings: {
                     path.append(.prayerSettings)
+                },
+                onOpenQuranSettings: {
+                    path.append(.quranSettings)
+                },
+                onOpenHisnSettings: {
+                    path.append(.hisnSettings)
                 },
                 rakaatFocusMode: $rakaatFocusMode
             )
@@ -926,6 +936,10 @@ private struct SettingsSheet: View {
                     PrayerAdjustmentsView(viewModel: prayerSettingsViewModel)
                 case .prayerPlace:
                     PrayerPlaceView(viewModel: prayerSettingsViewModel)
+                case .quranSettings:
+                    QuranSettingsView(viewModel: viewModel)
+                case .hisnSettings:
+                    HisnSettingsView(viewModel: hisnViewModel)
                 case .manageCategories:
                     ManageCategoryView(
                         taskManager: taskManager

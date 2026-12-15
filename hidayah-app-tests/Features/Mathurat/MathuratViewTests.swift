@@ -116,7 +116,7 @@ final class MathuratViewTests: ViewsTestCase {
 
     func test_mathuratView_should_hideTranslation_when_preferenceIsOff() {
         // Arrange
-        Storage.save(.quranShowTranslation, false)
+        Storage.save(.mathuratShowTranslation, false)
         let viewModel = makeViewModel()
 
         // Act

@@ -15,12 +15,12 @@ struct HisnChapterView: View {
     @State private var showingReadingSettings = false
 
     @AppStorage(
-        Storage.StorageKey.quranArabicFontSize.rawValue,
+        Storage.StorageKey.hisnArabicFontSize.rawValue,
         store: Storage.userDefaults
     ) private var arabicFontSize = 22.0
 
     @AppStorage(
-        Storage.StorageKey.quranShowTranslation.rawValue,
+        Storage.StorageKey.hisnShowTranslation.rawValue,
         store: Storage.userDefaults
     ) private var showTranslation = true
 
@@ -70,7 +70,7 @@ struct HisnChapterView: View {
             viewModel.loadIfNeeded()
         }
         .sheet(isPresented: $showingReadingSettings) {
-            ReadingSettingsView()
+            ReadingSettingsView(book: .hisn)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
