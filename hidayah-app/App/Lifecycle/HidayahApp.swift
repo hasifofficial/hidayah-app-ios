@@ -14,6 +14,10 @@ struct HidayahApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     @State private var hasLoadedTracker = false
+    @AppStorage(
+        Storage.StorageKey.appAppearance.rawValue,
+        store: Storage.userDefaults
+    ) private var appearance = AppAppearance.system
 
     var body: some Scene {
         WindowGroup {
@@ -24,6 +28,7 @@ struct HidayahApp: App {
                 featureFlags: appDelegate.appController.featureFlags,
                 prayerManager: appDelegate.appController.prayerManager
             )
+            .windowAppearance(appearance)
             .onOpenURL { url in
                 appDelegate.appController.deeplinkManager.handleDeepLink(url: url)
             }
