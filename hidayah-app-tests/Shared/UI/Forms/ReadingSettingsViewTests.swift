@@ -246,6 +246,51 @@ final class ReadingSettingsViewTests: ViewsTestCase {
         XCTAssertFalse(host.contains("Mushaf pages are shown as printed"))
     }
 
+    func test_quranReadingSettingsView_should_hideTajweedOption_outsideQuran() {
+        // Arrange
+        let state = SheetState()
+
+        // Act
+        let host = present(state) { ReadingSettingsView() }
+
+        // Assert
+        XCTAssertFalse(host.contains("Tajweed Colors"))
+    }
+
+    func test_quranReadingSettingsView_should_saveTajweedAndShowKey_when_turnedOn() {
+        // Arrange
+        let state = SheetState()
+        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+        let showedOption = host.contains("Tajweed Colors")
+        let showedKeyBefore = host.contains("Qalqalah")
+
+        // Act
+        host.toggleSwitch(at: 2)
+        host.pump(0.3)
+
+        // Assert
+        XCTAssertTrue(showedOption)
+        XCTAssertFalse(showedKeyBefore)
+        XCTAssertEqual(Storage.load(key: .quranShowTajweed) as? Bool, true)
+        XCTAssertTrue(host.contains("Qalqalah"))
+        XCTAssertTrue(host.contains("Not pronounced"))
+    }
+
+    func test_quranReadingSettingsView_should_turnTajweedOff_when_reset() {
+        // Arrange
+        Storage.save(.quranShowTajweed, true)
+        let state = SheetState()
+        let host = present(state) { ReadingSettingsView(showsReadingMode: true) }
+
+        // Act
+        host.tap("Reset")
+        host.pump(0.3)
+
+        // Assert
+        XCTAssertEqual(Storage.load(key: .quranShowTajweed) as? Bool, false)
+        XCTAssertFalse(host.contains("Qalqalah"))
+    }
+
     func test_quranReadingSettingsView_should_dismissWhenDoneTapped() {
         // Arrange
         let state = SheetState()

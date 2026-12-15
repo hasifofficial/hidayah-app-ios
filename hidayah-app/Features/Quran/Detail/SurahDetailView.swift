@@ -12,6 +12,7 @@ struct SurahDetailView: View {
 
     @State private var activeSelection: DetailSelection?
     @State private var showingReadingSettings = false
+    @State private var showingTajweedGuide = false
     @State private var noteTarget: QuranNoteTarget?
 
     @AppStorage(
@@ -28,6 +29,11 @@ struct SurahDetailView: View {
         Storage.StorageKey.quranShowNotes.rawValue,
         store: Storage.userDefaults
     ) private var showNotes = true
+
+    @AppStorage(
+        Storage.StorageKey.quranShowTajweed.rawValue,
+        store: Storage.userDefaults
+    ) private var showTajweed = false
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -79,6 +85,9 @@ struct SurahDetailView: View {
             viewModel.loadIfNeeded()
             viewModel.refreshNotes()
         }
+        .onChange(of: showTajweed) { _, isOn in
+            viewModel.showTajweedChanged(isOn)
+        }
         .navigationDestination(item: $noteTarget) { target in
             QuranNoteEditorView(
                 target: target,
@@ -114,6 +123,22 @@ struct SurahDetailView: View {
         .navigationTitle(viewModel.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // Only while the colours are on, so the key is one tap away
+            // while reading.
+            if showTajweed {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingTajweedGuide = true
+                    } label: {
+                        Image(systemName: "info.circle")
+                            .foregroundColor(.primary)
+                    }
+                    .accessibilityLabel(
+                        NSLocalizedString("tajweed_guide_title", comment: "")
+                    )
+                }
+            }
+
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showingReadingSettings = true
@@ -128,6 +153,11 @@ struct SurahDetailView: View {
                     )
                 )
             }
+        }
+        .sheet(isPresented: $showingTajweedGuide) {
+            TajweedGuideView()
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingReadingSettings) {
             ReadingSettingsView(showsReadingMode: true)
@@ -266,7 +296,8 @@ struct SurahDetailView: View {
                 arabic: ayah.arabic,
                 translation: showTranslation ? ayah.translation : nil,
                 translationIsRTL: ayah.translationIsRTL,
-                arabicFontSize: arabicFontSize
+                arabicFontSize: arabicFontSize,
+                tajweed: showTajweed ? ayah.tajweed : nil
             )
 
             if showNotes, let note = viewModel.note(for: ayah) {

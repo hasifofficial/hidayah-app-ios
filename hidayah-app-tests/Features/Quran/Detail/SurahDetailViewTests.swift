@@ -240,6 +240,35 @@ final class SurahDetailViewTests: ViewsTestCase {
         XCTAssertTrue(host.contains("Show Translation"))
     }
 
+    func test_surahDetailView_should_hideTajweedGuideButton_byDefault() async {
+        // Arrange
+        ViewsFixtures.route()
+        let viewModel = makeViewModel()
+
+        // Act
+        let host = await loadedHost(viewModel)
+
+        // Assert
+        XCTAssertFalse(host.contains("Tajweed Guide"))
+    }
+
+    func test_surahDetailView_should_openTajweedGuide_when_colorsAreOn() async {
+        // Arrange
+        Storage.save(.quranShowTajweed, true)
+        ViewsFixtures.route()
+        let viewModel = makeViewModel()
+        let host = await loadedHost(viewModel)
+
+        // Act
+        host.tap("Tajweed Guide")
+        host.pump(0.6)
+
+        // Assert
+        XCTAssertTrue(host.contains("Each color marks the letters"))
+        XCTAssertTrue(host.contains("Qalqalah"))
+        XCTAssertTrue(host.contains("Stretch for 6 counts."))
+    }
+
     func test_surahDetailView_should_showErrorAlertAndClearItOnOK() async {
         // Arrange
         ViewsFixtures.route(detail: nil)

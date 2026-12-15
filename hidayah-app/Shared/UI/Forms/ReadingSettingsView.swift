@@ -42,7 +42,23 @@ struct ReadingSettingsView: View {
         store: Storage.userDefaults
     ) private var showNotes = true
 
+    @AppStorage(
+        Storage.StorageKey.quranShowTajweed.rawValue,
+        store: Storage.userDefaults
+    ) private var showTajweed = false
+
     @Environment(\.dismiss) private var dismiss
+
+    /// Al-'Asr 2 as the `quran-tajweed` edition marks it.
+    private static let previewTajweed = TajweedText(
+        markup: "إِ[g[نّ]َ [h:7137[ٱ]لْإِ[f:5969[نس]َ[n[ـٰ]نَ لَفِى خُسْرٍ"
+    )
+
+    /// Tajweed colours apply to the Quran only, where the reading mode
+    /// choice is offered.
+    private var showsTajweedOption: Bool {
+        showsReadingMode
+    }
 
     var body: some View {
         NavigationStack {
@@ -86,6 +102,7 @@ struct ReadingSettingsView: View {
                         arabicFontSize = 22
                         showTranslation = true
                         showNotes = true
+                        showTajweed = false
                         readingMode = .list
                         showsSpread = true
                         scrollsVertically = false
@@ -163,8 +180,7 @@ struct ReadingSettingsView: View {
             .padding(.horizontal, 16)
             .padding(.top, 8)
 
-            Text(arabic)
-                .font(.kitabRegular(size: CGFloat(arabicFontSize)))
+            previewArabic(arabic)
                 .foregroundColor(.primary)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -206,6 +222,14 @@ struct ReadingSettingsView: View {
         }
         .padding(.bottom, 16)
         .padding(.top, 6)
+    }
+
+    private func previewArabic(_ arabic: String) -> Text {
+        let font = Font.kitabRegular(size: CGFloat(arabicFontSize))
+        if showsTajweedOption && showTajweed {
+            return Text(Self.previewTajweed.attributed(font: font))
+        }
+        return Text(arabic).font(font)
     }
 
     private func previewAction(icon: String) -> some View {
@@ -292,6 +316,33 @@ struct ReadingSettingsView: View {
         .padding(16)
         .background(Color.backgroundGray)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private var tajweedRow: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: "paintpalette")
+                    .font(.system(size: 17))
+                    .foregroundColor(.primary)
+                    .frame(width: 28)
+
+                Text(NSLocalizedString("quran_reading_show_tajweed", comment: ""))
+                    .font(.system(size: 14))
+                    .foregroundColor(.title)
+
+                Spacer()
+
+                Toggle("", isOn: $showTajweed)
+                    .labelsHidden()
+                    .tint(.lightGreen)
+            }
+
+            if showTajweed {
+                TajweedLegendView()
+                    .padding(.leading, 36)
+            }
+        }
+        .padding(16)
     }
 
     private var settingsCard: some View {
@@ -388,6 +439,14 @@ struct ReadingSettingsView: View {
                     .tint(.lightGreen)
             }
             .padding(16)
+
+            if showsTajweedOption {
+                Divider()
+                    .overlay(Color.textGray.opacity(0.08))
+                    .padding(.horizontal, 16)
+
+                tajweedRow
+            }
         }
         .background(Color.backgroundGray)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))

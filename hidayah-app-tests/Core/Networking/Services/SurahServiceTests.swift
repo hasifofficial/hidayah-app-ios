@@ -76,6 +76,25 @@ final class SurahServiceTests: XCTestCase {
         XCTAssertEqual(surah.data?.first?.edition?.direction, .rightToLeft)
     }
 
+    func test_getSurahDetail_should_requestTajweedBetweenRecitationAndTranslation() async throws {
+        // Arrange
+        StubURLProtocol.respond(json: #"{"code":200,"status":"OK","data":[]}"#)
+
+        // Act
+        _ = try await sut.getSurahDetail(
+            surahNo: 103,
+            recitationId: "ar.alafasy",
+            translationId: "en.sahih",
+            includeTajweed: true
+        )
+
+        // Assert
+        XCTAssertEqual(
+            StubURLProtocol.requests.first?.url?.absoluteString,
+            "https://api.alquran.cloud/v1/surah/103/editions/ar.alafasy,quran-tajweed,en.sahih"
+        )
+    }
+
     func test_getSurahList_should_propagateServerError() async {
         // Arrange
         StubURLProtocol.respond(status: 500, json: "{}")

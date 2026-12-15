@@ -10,7 +10,12 @@ import Foundation
 protocol SurahServiceable: Sendable {
     func getSurahEdition() async throws -> Edition
     func getSurahList() async throws -> SurahList
-    func getSurahDetail(surahNo: Int, recitationId: String, translationId: String) async throws -> Surah
+    func getSurahDetail(
+        surahNo: Int,
+        recitationId: String,
+        translationId: String,
+        includeTajweed: Bool
+    ) async throws -> Surah
 }
 
 final class SurahService: SurahServiceable {
@@ -39,13 +44,15 @@ final class SurahService: SurahServiceable {
     func getSurahDetail(
         surahNo: Int,
         recitationId: String,
-        translationId: String
+        translationId: String,
+        includeTajweed: Bool = false
     ) async throws -> Surah {
         try await apiClientService.request(
             endpoint: SurahEndpoints.getSurahDetail(
                 surahNo: surahNo,
                 recitationId: recitationId,
-                translationId: translationId
+                translationId: translationId,
+                includeTajweed: includeTajweed
             ),
             type: Surah.self
         )

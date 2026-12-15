@@ -39,9 +39,13 @@ enum VMFixtures {
     static func detailPath(
         surahNo: Int,
         recitation: String = "ar.alafasy",
-        translation: String = "en.asad"
+        translation: String = "en.asad",
+        includeTajweed: Bool = false
     ) -> String {
-        "/v1/surah/\(surahNo)/editions/\(recitation),\(translation)"
+        let editions = includeTajweed
+            ? "\(recitation),quran-tajweed,\(translation)"
+            : "\(recitation),\(translation)"
+        return "/v1/surah/\(surahNo)/editions/\(editions)"
     }
 
     static func surah(
@@ -227,14 +231,26 @@ enum VMFixtures {
         )
     }
 
-    /// A two-edition detail payload: recitation first, translation last.
+    static let tajweedEdition = edition(
+        "quran-tajweed",
+        language: "ar",
+        name: "Tajweed",
+        englishName: "Tajweed",
+        format: .text,
+        type: "quran",
+        direction: nil
+    )
+
+    /// A detail payload: recitation first, translation last, and the
+    /// tajweed text between them when `tajweed` is given.
     static func detailJSON(
         surahNo: Int = 18,
         englishName: String? = "Al-Kahf",
         revelationType: String = "Meccan",
         arabic: [Ayah]? = nil,
         translation: [Ayah]? = nil,
-        translationEdition: EditionResponse = asad
+        translationEdition: EditionResponse = asad,
+        tajweed: [Ayah]? = nil
     ) -> String {
         let arabicAyahs = arabic ?? [
             ayah(1, text: bismillah + "ٱلْحَمْدُ لِلَّهِ", audio: "https://cdn.example.com/1.mp3"),
@@ -246,6 +262,17 @@ enum VMFixtures {
             ayah(2, text: "Unerringly straight"),
             ayah(3, text: "Therein to dwell")
         ]
+        let tajweedEditions = tajweed.map {
+            [
+                surahResponse(
+                    number: surahNo,
+                    englishName: englishName,
+                    revelationType: revelationType,
+                    ayahs: $0,
+                    edition: tajweedEdition
+                )
+            ]
+        } ?? []
         let surah = Surah(
             code: 200,
             status: "OK",
@@ -256,7 +283,8 @@ enum VMFixtures {
                     revelationType: revelationType,
                     ayahs: arabicAyahs,
                     edition: alafasy
-                ),
+                )
+            ] + tajweedEditions + [
                 surahResponse(
                     number: surahNo,
                     englishName: englishName,

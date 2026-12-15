@@ -16,6 +16,9 @@ struct ReaderTextBlock: View {
     /// When set, ayah numbers in the Arabic (Arabic-Indic digits) use this
     /// font while the words stay in Kitab.
     var numberFont: ((CGFloat) -> Font)?
+    /// When set, the Arabic is drawn from this, with each tajweed rule in
+    /// its colour, in place of `arabic`.
+    var tajweed: TajweedText?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -60,7 +63,9 @@ extension ReaderTextBlock {
     @ViewBuilder
     private var arabicText: some View {
         let size = CGFloat(arabicFontSize)
-        if let numberFont {
+        if let tajweed {
+            Text(tajweed.attributed(font: .kitabRegular(size: size)))
+        } else if let numberFont {
             Text(Self.styledArabic(arabic, size: size, numberFont: numberFont))
         } else {
             Text(arabic)

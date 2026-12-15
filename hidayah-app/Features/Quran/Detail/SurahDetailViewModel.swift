@@ -16,6 +16,9 @@ struct SurahDetailAyah: Identifiable {
     let translation: String
     let audioURL: URL?
     let translationIsRTL: Bool
+    /// The ayah with tajweed marks, for display only: it spells some marks
+    /// differently from `arabic`, which sharing and notes keep using.
+    var tajweed: TajweedText? = nil
 }
 
 @MainActor
@@ -127,6 +130,7 @@ final class SurahDetailViewModel {
             key: .selectedTranslation
         )
         let translationId = selectedTranslationData?.identifier ?? "en.asad"
+        let includeTajweed = Self.showsTajweed
 
         Task { @MainActor [weak self] in
             guard let self else { return }
@@ -135,7 +139,8 @@ final class SurahDetailViewModel {
                 let surah = try await self.surahService.getSurahDetail(
                     surahNo: selectedSurahNo,
                     recitationId: recitationId,
-                    translationId: translationId
+                    translationId: translationId,
+                    includeTajweed: includeTajweed
                 )
                 self.isLoading = false
                 self.handleSurahDetail(surah)
@@ -147,6 +152,23 @@ final class SurahDetailViewModel {
                 )
             }
         }
+    }
+
+    /// The reader's Tajweed Colors setting; off until turned on.
+    static var showsTajweed: Bool {
+        Storage.load(key: .quranShowTajweed) as? Bool ?? false
+    }
+
+    /// Fetches the tajweed text when the setting is turned on after the
+    /// surah loaded without it. Turning it off needs no request.
+    func showTajweedChanged(_ isOn: Bool) {
+        guard isOn,
+              !ayahs.isEmpty,
+              ayahs.allSatisfy({ $0.tajweed == nil }) else {
+            return
+        }
+
+        reload()
     }
 
     private func handleSurahDetail(_ surah: Surah) {
@@ -201,6 +223,18 @@ final class SurahDetailViewModel {
         )
 
         let translationIsRTL = translationEdition.direction == .rightToLeft
+        // The tajweed edition leaves the bismillah out of each first ayah
+        // but Al-Fatiha's, so it needs no stripping.
+        let tajweedByAyah: [Int: TajweedText] = Dictionary(
+            (surahEditions.first {
+                $0.edition?.identifier == TajweedText.editionIdentifier
+            }?.ayahs ?? []).compactMap { ayah in
+                guard let number = ayah.numberInSurah,
+                      let text = ayah.text else { return nil }
+                return (number, TajweedText(markup: text))
+            },
+            uniquingKeysWith: { first, _ in first }
+        )
         var loadedAyahs = [SurahDetailAyah]()
 
         for (index, ayah) in surahAyahs.enumerated() {
@@ -228,7 +262,8 @@ final class SurahDetailViewModel {
                     arabic: displayArabic,
                     translation: translationVerse,
                     audioURL: ayah.audio.flatMap(URL.init(string:)),
-                    translationIsRTL: translationIsRTL
+                    translationIsRTL: translationIsRTL,
+                    tajweed: tajweedByAyah[numberInSurah]
                 )
             )
         }
