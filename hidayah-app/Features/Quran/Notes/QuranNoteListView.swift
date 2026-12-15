@@ -79,7 +79,7 @@ struct QuranNoteListView: View {
                         viewModel.delete(item)
                     } label: {
                         Label(
-                            NSLocalizedString("quran_note_delete_button", comment: ""),
+                            NSLocalizedString("common_delete", comment: ""),
                             systemImage: "trash"
                         )
                     }
@@ -90,7 +90,7 @@ struct QuranNoteListView: View {
                         editingItem = item
                     } label: {
                         Label(
-                            NSLocalizedString("quran_note_edit_title", comment: ""),
+                            NSLocalizedString("common_edit", comment: ""),
                             systemImage: "pencil"
                         )
                     }
@@ -101,7 +101,7 @@ struct QuranNoteListView: View {
                         editingItem = item
                     } label: {
                         Label(
-                            NSLocalizedString("quran_note_edit_title", comment: ""),
+                            NSLocalizedString("common_edit", comment: ""),
                             systemImage: "pencil"
                         )
                     }
@@ -110,7 +110,7 @@ struct QuranNoteListView: View {
                         viewModel.delete(item)
                     } label: {
                         Label(
-                            NSLocalizedString("quran_note_delete_button", comment: ""),
+                            NSLocalizedString("common_delete", comment: ""),
                             systemImage: "trash"
                         )
                     }

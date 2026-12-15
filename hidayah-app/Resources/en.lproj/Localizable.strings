@@ -345,6 +345,7 @@
 
 "common_ok" = "OK";
 "common_delete" = "Delete";
+"common_edit" = "Edit";
 "quran_font_size_value_format" = "%d pt";
 "quran_revelation_makkan" = "Makkiyah";
 "quran_revelation_madani" = "Madaniyah";
