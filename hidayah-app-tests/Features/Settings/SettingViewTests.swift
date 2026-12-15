@@ -57,6 +57,7 @@ final class SettingsViewTests: ViewsTestCase {
 
         // Assert
         for text in [
+            "Appearance", "Theme", "Follow Device",
             "Quran", "Recitation", "Alafasy", "Translation", "English",
             "Reading Settings", "Istiqamah Tracker", "Tracker Settings",
             "Widgets", "Widget Guide", "Notification", "Al-Kahf Reminder",
@@ -122,6 +123,29 @@ final class SettingsViewTests: ViewsTestCase {
         XCTAssertTrue(sheetShown)
         XCTAssertEqual(viewModel.selectedTranslationValue, "ur.jalandhry")
         XCTAssertEqual(viewModel.selectedTranslationName, "Urdu")
+    }
+
+    func test_settingsView_should_chooseThemeFromSheet() async {
+        // Arrange
+        ViewsFixtures.route()
+        let viewModel = makeViewModel()
+        let host = makeHost(viewModel)
+        host.pump()
+
+        // Act
+        host.tap("Theme")
+        host.pump(0.6)
+        let sheetShown = host.contains("Choose theme")
+        host.tap("Dark")
+        host.pump(0.6)
+
+        // Assert
+        XCTAssertTrue(sheetShown)
+        XCTAssertEqual(
+            Storage.load(key: .appAppearance) as? String,
+            AppAppearance.dark.rawValue
+        )
+        XCTAssertTrue(host.contains("Dark"))
     }
 
     func test_settingsView_should_notOpenSelectionWithoutEditions() async {

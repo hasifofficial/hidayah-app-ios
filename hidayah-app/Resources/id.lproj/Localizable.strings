@@ -52,6 +52,12 @@
 "surah_scroll_to_ayah_out_of_range_error" = "Nomor ayat %@ tidak valid. Surah ini hanya memiliki %@ ayat";
 
 "setting_header_title" = "Pengaturan";
+"setting_appearance_section_title" = "Tampilan";
+"setting_appearance_title" = "Tema";
+"setting_appearance_drawer_title" = "Pilih tema";
+"setting_appearance_system" = "Ikuti Perangkat";
+"setting_appearance_light" = "Terang";
+"setting_appearance_dark" = "Gelap";
 "setting_home_section_title" = "Beranda";
 "setting_home_shortcuts_title" = "Pintasan Beranda";
 "setting_quran_section_title" = "Al-Qur'an";

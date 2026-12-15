@@ -18,6 +18,11 @@ struct SettingsView: View {
     /// nil.
     var rakaatFocusMode: Binding<Bool>? = nil
 
+    @AppStorage(
+        Storage.StorageKey.appAppearance.rawValue,
+        store: Storage.userDefaults
+    ) private var appearance = AppAppearance.system
+
     @Environment(\.featureAvailability) private var availability
     @Environment(\.whatsNewRelease) private var whatsNewRelease
 
@@ -26,15 +31,34 @@ struct SettingsView: View {
     @State private var showingMail = false
     @State private var showingQuranReadingSettings = false
     @State private var showingWhatsNew = false
+    @State private var showingAppearanceSelection = false
 
     var body: some View {
         List {
             SettingsSectionHeader(
                 title: NSLocalizedString(
-                    "setting_home_section_title",
+                    "setting_appearance_section_title",
                     comment: ""
                 ),
                 topPadding: 16
+            )
+
+            SettingsActionRow(
+                icon: appearance.icon,
+                title: NSLocalizedString(
+                    "setting_appearance_title",
+                    comment: ""
+                ),
+                value: NSLocalizedString(appearance.titleKey, comment: "")
+            ) {
+                showingAppearanceSelection = true
+            }
+
+            SettingsSectionHeader(
+                title: NSLocalizedString(
+                    "setting_home_section_title",
+                    comment: ""
+                )
             )
 
             SettingsActionRow(
@@ -274,6 +298,27 @@ struct SettingsView: View {
                 selectedValue: viewModel.selectedValue(for: selection),
                 onSelect: { item in
                     viewModel.select(item, for: selection)
+                }
+            )
+        }
+        .sheet(isPresented: $showingAppearanceSelection) {
+            SelectionView(
+                title: NSLocalizedString(
+                    "setting_appearance_drawer_title",
+                    comment: ""
+                ),
+                items: AppAppearance.allCases.map {
+                    ItemSelector(
+                        title: NSLocalizedString($0.titleKey, comment: ""),
+                        value: $0.rawValue,
+                        item: nil
+                    )
+                },
+                selectedValue: appearance.rawValue,
+                onSelect: { item in
+                    guard let choice = AppAppearance(rawValue: item.value) else { return }
+
+                    appearance = choice
                 }
             )
         }
