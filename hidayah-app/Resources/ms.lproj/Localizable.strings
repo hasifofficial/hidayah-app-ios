@@ -245,6 +245,7 @@
 "tajweed_rule_madd_permissible" = "Mad ‘Aridh Lissukun (2, 4, 6)";
 "tajweed_rule_madd_obligatory" = "Mad Wajib dan Jaiz Munfasil (4–5)";
 "tajweed_rule_madd_necessary" = "Mad Lazim (6)";
+"tajweed_rule_heavy_letters" = "Huruf Tebal (Tafkhim)";
 "tajweed_rule_not_pronounced" = "Tidak dibaca";
 "tajweed_guide_title" = "Panduan Tajwid";
 "tajweed_guide_intro" = "Setiap warna menandakan huruf yang terlibat dengan hukum tajwid.";
@@ -260,6 +261,7 @@
 "tajweed_rule_madd_permissible_description" = "Sebelum huruf yang diwaqafkan, panjang 2, 4 atau 6 harakat.";
 "tajweed_rule_madd_obligatory_description" = "Sebelum hamzah, dalam kalimah yang sama atau berikutnya, panjang 4 atau 5 harakat.";
 "tajweed_rule_madd_necessary_description" = "Panjang 6 harakat.";
+"tajweed_rule_heavy_letters_description" = "Dibaca dengan bunyi tebal. Diwarnakan dalam Mushaf sahaja.";
 "tajweed_rule_not_pronounced_description" = "Ditulis tetapi tidak dibaca.";
 "quran_reading_preview_note" = "Peringatan untuk terus bersabar.";
 "quran_reading_reset" = "Set Semula";

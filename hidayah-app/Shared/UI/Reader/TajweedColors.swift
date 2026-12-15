@@ -23,6 +23,8 @@ extension TajweedSwatch {
             return Self.adaptive(light: 0x09B000, dark: 0x26B55D)
         case .qalqalah:
             return Self.adaptive(light: 0x2FADFF, dark: 0x00DEFF)
+        case .heavyLetters:
+            return Self.adaptive(light: 0x3F48E6, dark: 0x3C84D5)
         case .notPronounced:
             return Self.adaptive(light: 0xA5A5A5, dark: 0x9D9999)
         }
@@ -68,39 +70,42 @@ extension TajweedText {
     }
 }
 
-/// The colour key: a dot and the rule's name for each colour, two to a
-/// row.
+/// The colour key: a dot for each colour and the names of the rules that
+/// share it.
 struct TajweedLegendView: View {
-    private static let rows: [[TajweedLegendItem]] = stride(
-        from: 0,
-        to: TajweedLegendItem.allCases.count,
-        by: 2
-    ).map { start in
-        Array(TajweedLegendItem.allCases[start..<min(start + 2, TajweedLegendItem.allCases.count)])
+    /// Heavy letters are coloured in the Mushaf only.
+    var includesHeavyLetters = false
+
+    private var rows: [(swatch: TajweedSwatch, items: [TajweedLegendItem])] {
+        let items = TajweedLegendItem.items(includingHeavyLetters: includesHeavyLetters)
+        return TajweedSwatch.allCases.compactMap { swatch in
+            let shared = items.filter { $0.swatch == swatch }
+            return shared.isEmpty ? nil : (swatch, shared)
+        }
     }
 
     var body: some View {
-        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
-            ForEach(Self.rows, id: \.self) { row in
-                GridRow {
-                    ForEach(row, id: \.self) { item in
-                        entry(item)
-                    }
-                }
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(rows, id: \.swatch) { row in
+                entry(row.swatch, row.items)
             }
         }
     }
 
-    private func entry(_ item: TajweedLegendItem) -> some View {
-        HStack(spacing: 8) {
+    private func entry(_ swatch: TajweedSwatch, _ items: [TajweedLegendItem]) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             Circle()
-                .fill(item.color)
+                .fill(swatch.color)
                 .frame(width: 10, height: 10)
 
-            Text(NSLocalizedString(item.titleKey, comment: ""))
-                .font(.system(size: 12))
-                .foregroundColor(.title)
-                .fixedSize(horizontal: false, vertical: true)
+            Text(
+                items
+                    .map { NSLocalizedString($0.titleKey, comment: "") }
+                    .joined(separator: ", ")
+            )
+            .font(.system(size: 12))
+            .foregroundColor(.title)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

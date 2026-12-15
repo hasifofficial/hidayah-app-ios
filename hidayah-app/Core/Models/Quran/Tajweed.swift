@@ -31,7 +31,7 @@ enum TajweedRule: String, CaseIterable, Sendable {
 /// pronounced share one grey row.
 ///
 /// Listed in the order of the Mushaf's colour key: the madd reds and
-/// golds, the ghunnah green, the qalqalah blue, then grey.
+/// golds, the ghunnah greens, the blues, then grey.
 enum TajweedLegendItem: CaseIterable, Sendable {
     case maddNecessary
     case maddObligatory
@@ -45,7 +45,16 @@ enum TajweedLegendItem: CaseIterable, Sendable {
     case idghamShafawi
     case iqlab
     case qalqalah
+    /// Heavy letters. The Mushaf colours them; the List mode text doesn't
+    /// mark them.
+    case heavyLetters
     case notPronounced
+
+    /// The rows for a key or guide; heavy letters only where they are
+    /// coloured.
+    static func items(includingHeavyLetters: Bool) -> [TajweedLegendItem] {
+        allCases.filter { includingHeavyLetters || $0 != .heavyLetters }
+    }
 
     /// The Mushaf colour the rule shares with other rows.
     var swatch: TajweedSwatch {
@@ -58,6 +67,7 @@ enum TajweedLegendItem: CaseIterable, Sendable {
              .idghamShafawi, .iqlab:
             return .ghunnah
         case .qalqalah: return .qalqalah
+        case .heavyLetters: return .heavyLetters
         // The merged noon isn't heard, so it is grey as in the Mushaf.
         case .idghamWithoutGhunnah, .notPronounced: return .notPronounced
         }
@@ -77,6 +87,7 @@ enum TajweedLegendItem: CaseIterable, Sendable {
         case .maddPermissible: return "tajweed_rule_madd_permissible"
         case .maddObligatory: return "tajweed_rule_madd_obligatory"
         case .maddNecessary: return "tajweed_rule_madd_necessary"
+        case .heavyLetters: return "tajweed_rule_heavy_letters"
         case .notPronounced: return "tajweed_rule_not_pronounced"
         }
     }
@@ -96,6 +107,7 @@ enum TajweedSwatch: CaseIterable, Sendable {
     case maddNatural
     case ghunnah
     case qalqalah
+    case heavyLetters
     case notPronounced
 }
 

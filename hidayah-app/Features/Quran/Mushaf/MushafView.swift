@@ -115,7 +115,7 @@ struct MushafView: View {
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingTajweedGuide) {
-            TajweedGuideView()
+            TajweedGuideView(includesHeavyLetters: true)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }

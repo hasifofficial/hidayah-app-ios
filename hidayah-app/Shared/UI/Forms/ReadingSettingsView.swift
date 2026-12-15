@@ -371,7 +371,7 @@ struct ReadingSettingsView: View {
             }
 
             if showTajweed {
-                TajweedLegendView()
+                TajweedLegendView(includesHeavyLetters: isMushaf)
                     .padding(.leading, 36)
             }
         }

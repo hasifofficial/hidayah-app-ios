@@ -9,6 +9,9 @@ import SwiftUI
 struct TajweedGuideView: View {
     @Environment(\.dismiss) private var dismiss
 
+    /// Heavy letters are coloured in the Mushaf only.
+    var includesHeavyLetters = false
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -20,7 +23,11 @@ struct TajweedGuideView: View {
 
                     VStack(spacing: 0) {
                         ForEach(
-                            Array(TajweedLegendItem.allCases.enumerated()),
+                            Array(
+                                TajweedLegendItem
+                                    .items(includingHeavyLetters: includesHeavyLetters)
+                                    .enumerated()
+                            ),
                             id: \.element
                         ) { index, item in
                             if index > 0 {

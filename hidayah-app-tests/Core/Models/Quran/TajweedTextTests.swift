@@ -134,7 +134,7 @@ final class TajweedTextTests: XCTestCase {
         XCTAssertEqual(items, [.notPronounced])
     }
 
-    func test_legendItem_should_coverEveryLegendRow() {
+    func test_legendItem_should_coverEveryRowButHeavyLetters() {
         // Arrange
         let rules = TajweedRule.allCases
 
@@ -142,7 +142,17 @@ final class TajweedTextTests: XCTestCase {
         let items = Set(rules.map(\.legendItem))
 
         // Assert
-        XCTAssertEqual(items, Set(TajweedLegendItem.allCases))
+        XCTAssertEqual(items, Set(TajweedLegendItem.items(includingHeavyLetters: false)))
+    }
+
+    func test_legendItems_should_offerHeavyLettersOnlyWhenAsked() {
+        // Arrange & Act
+        let list = TajweedLegendItem.items(includingHeavyLetters: false)
+        let mushaf = TajweedLegendItem.items(includingHeavyLetters: true)
+
+        // Assert
+        XCTAssertFalse(list.contains(.heavyLetters))
+        XCTAssertEqual(mushaf, TajweedLegendItem.allCases)
     }
 
     func test_swatch_should_shareTheMushafGreenForEveryGhunnah() {
