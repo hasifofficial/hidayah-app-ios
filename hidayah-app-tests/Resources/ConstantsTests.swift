@@ -53,6 +53,28 @@ final class ConstantsTests: XCTestCase {
         XCTAssertEqual(url, "https://hidayah.hasifofficial.com/id/")
     }
 
+    func test_websiteUrl_should_useChineseFolder_when_languageIsSimplifiedChinese() {
+        // Arrange
+        let chinese = Locale(identifier: "zh-Hans")
+
+        // Act
+        let url = Constants.websiteUrl(path: "privacy_policy.html", language: chinese)
+
+        // Assert
+        XCTAssertEqual(url, "https://hidayah.hasifofficial.com/zh/privacy_policy.html")
+    }
+
+    func test_websiteUrl_should_useTamilFolder_when_languageIsTamil() {
+        // Arrange
+        let tamil = Locale(identifier: "ta")
+
+        // Act
+        let url = Constants.websiteUrl(path: "term_condition.html", language: tamil)
+
+        // Assert
+        XCTAssertEqual(url, "https://hidayah.hasifofficial.com/ta/term_condition.html")
+    }
+
     func test_websiteUrl_should_fallBackToEnglish_when_languageHasNoPages() {
         // Arrange
         let french = Locale(identifier: "fr")
