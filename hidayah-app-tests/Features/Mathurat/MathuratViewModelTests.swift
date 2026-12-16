@@ -115,6 +115,30 @@ final class MathuratViewModelTests: XCTestCase {
         XCTAssertEqual(seconds, 5 * 60 * 60, accuracy: 1)
     }
 
+    func test_refreshTime_should_switchAtAsr_when_prayerTimesKnown() {
+        // Arrange
+        let clock = TestClock(PrayerFixtures.date(10, 16, 0))
+        let viewModel = MathuratViewModel(
+            loader: FakeMathuratLoader(),
+            defaultLanguage: .english,
+            now: { clock.now },
+            calendar: PrayerSchedule.calendar(in: PrayerFixtures.timeZone),
+            prayers: { PrayerFixtures.schedule() }
+        )
+        viewModel.loadIfNeeded()
+        let morning = viewModel.time
+        let secondsToAsr = viewModel.secondsUntilTimeChange
+        clock.now = PrayerFixtures.date(10, 16, 26)
+
+        // Act
+        viewModel.refreshTime()
+
+        // Assert
+        XCTAssertEqual(morning, .morning)
+        XCTAssertEqual(secondsToAsr, 26 * 60, accuracy: 1)
+        XCTAssertEqual(viewModel.time, .evening)
+    }
+
     // MARK: Loading
 
     func test_loadIfNeeded_should_loadMorningEntriesOnce() {

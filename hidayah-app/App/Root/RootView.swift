@@ -147,7 +147,8 @@ struct RootView: View {
         let searchViewModel = SearchViewModel(
             surahService: surahService,
             mathuratLoader: mathuratLoader,
-            hisnLoader: hisnLoader
+            hisnLoader: hisnLoader,
+            prayers: { prayerManager.activeSchedule }
         )
 
         quranViewModel.onError = { [router] message in
@@ -206,7 +207,10 @@ struct RootView: View {
         _bookmarkViewModel = State(initialValue: bookmarkViewModel)
         _searchViewModel = State(initialValue: searchViewModel)
         _mathuratViewModel = State(
-            initialValue: MathuratViewModel(loader: mathuratLoader)
+            initialValue: MathuratViewModel(
+                loader: mathuratLoader,
+                prayers: { prayerManager.activeSchedule }
+            )
         )
         _hisnViewModel = State(
             initialValue: HisnulMuslimViewModel(loader: hisnLoader)

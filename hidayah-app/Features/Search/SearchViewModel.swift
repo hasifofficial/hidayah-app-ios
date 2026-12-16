@@ -87,6 +87,9 @@ final class SearchViewModel {
     private let calendar: Calendar
 
     @ObservationIgnored
+    private let prayers: () -> PrayerSchedule?
+
+    @ObservationIgnored
     private var mathuratEntries: [String: [MathuratEntry]] = [:]
 
     /// Read on the first search in each language.
@@ -106,7 +109,8 @@ final class SearchViewModel {
         mathuratEdition: @escaping () -> MathuratEdition = { MathuratEdition.saved() },
         mathuratLanguage: @escaping () -> MathuratLanguage = { MathuratLanguage.saved() },
         now: @escaping () -> Date = Date.init,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        prayers: @escaping () -> PrayerSchedule? = { nil }
     ) {
         self.surahService = surahService
         self.catalog = catalog
@@ -118,6 +122,7 @@ final class SearchViewModel {
         self.mathuratLanguage = mathuratLanguage
         self.now = now
         self.calendar = calendar
+        self.prayers = prayers
     }
 
     func loadIfNeeded() {
@@ -248,7 +253,7 @@ final class SearchViewModel {
     /// day. A load failure is logged by the loader and just leaves the
     /// section empty.
     private func currentMathuratEntries() -> [MathuratEntry] {
-        let time = MathuratTime.current(at: now(), calendar: calendar)
+        let time = MathuratTime.current(at: now(), prayers: prayers(), calendar: calendar)
         let edition = mathuratEdition()
         let language = mathuratLanguage()
         let key = "\(edition.rawValue)-\(language.rawValue)-\(time.rawValue)"

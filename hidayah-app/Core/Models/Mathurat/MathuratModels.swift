@@ -9,24 +9,35 @@ enum MathuratTime: String, CaseIterable, Sendable {
     case morning
     case evening
 
-    /// Evening starts at 15:00 local time; everything before it, from
-    /// midnight, is morning.
+    /// Without prayer times, evening starts at 15:00 local time and
+    /// everything before it, from midnight, is morning.
     static let eveningStartHour = 15
 
+    /// Morning runs from Fajr until Asr, and evening from Asr until the next
+    /// Fajr, by `prayers` when they cover `date`; otherwise by the clock.
     static func current(
         at date: Date,
+        prayers: PrayerSchedule? = nil,
         calendar: Calendar = .current
     ) -> MathuratTime {
-        calendar.component(.hour, from: date) < eveningStartHour
+        if let start = boundaries(of: prayers, covering: date).last(where: { $0.date <= date }) {
+            return start.prayer == .fajr ? .morning : .evening
+        }
+        return calendar.component(.hour, from: date) < eveningStartHour
             ? .morning
             : .evening
     }
 
-    /// The next moment the time of day changes: 15:00 today, or midnight.
+    /// The next moment the time of day changes: the next Fajr or Asr, or
+    /// without prayer times 15:00 today, or midnight.
     static func nextChange(
         after date: Date,
+        prayers: PrayerSchedule? = nil,
         calendar: Calendar = .current
     ) -> Date {
+        if let next = boundaries(of: prayers, covering: date).first(where: { $0.date > date }) {
+            return next.date
+        }
         let startOfDay = calendar.startOfDay(for: date)
         let eveningStart = calendar.date(
             byAdding: .hour,
@@ -37,6 +48,15 @@ enum MathuratTime: String, CaseIterable, Sendable {
             return eveningStart
         }
         return calendar.date(byAdding: .day, value: 1, to: startOfDay) ?? date
+    }
+
+    /// The Fajr and Asr times of `prayers`, when it has the day of `date`.
+    private static func boundaries(
+        of prayers: PrayerSchedule?,
+        covering date: Date
+    ) -> [PrayerMoment] {
+        guard let prayers, prayers.day(at: date) != nil else { return [] }
+        return prayers.moments.filter { $0.prayer == .fajr || $0.prayer == .asr }
     }
 
     var titleKey: String {

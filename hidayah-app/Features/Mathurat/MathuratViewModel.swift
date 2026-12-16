@@ -26,6 +26,10 @@ final class MathuratViewModel {
     @ObservationIgnored
     private let calendar: Calendar
 
+    /// The reader's prayer times, which set when morning and evening start.
+    @ObservationIgnored
+    private let prayers: () -> PrayerSchedule?
+
     @ObservationIgnored
     private let store: UserDefaults?
 
@@ -60,13 +64,15 @@ final class MathuratViewModel {
         store: UserDefaults? = Storage.userDefaults,
         defaultLanguage: @autoclosure () -> MathuratLanguage = .english,
         now: @escaping () -> Date = Date.init,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        prayers: @escaping () -> PrayerSchedule? = { nil }
     ) {
         self.loader = loader
         self.store = store
         self.now = now
         self.calendar = calendar
-        time = MathuratTime.current(at: now(), calendar: calendar)
+        self.prayers = prayers
+        time = MathuratTime.current(at: now(), prayers: prayers(), calendar: calendar)
         edition = MathuratEdition.saved(in: store)
         language = MathuratLanguage.saved(in: store, fallback: defaultLanguage())
     }
@@ -89,7 +95,7 @@ final class MathuratViewModel {
     /// Seconds until the time of day next changes, so the view can switch
     /// on its own while open.
     var secondsUntilTimeChange: TimeInterval {
-        let next = MathuratTime.nextChange(after: now(), calendar: calendar)
+        let next = MathuratTime.nextChange(after: now(), prayers: prayers(), calendar: calendar)
         return max(next.timeIntervalSince(now()), 1)
     }
 
@@ -106,7 +112,7 @@ final class MathuratViewModel {
     /// Re-reads the clock and switches between morning and evening when the
     /// time of day has changed.
     func refreshTime() {
-        let current = MathuratTime.current(at: now(), calendar: calendar)
+        let current = MathuratTime.current(at: now(), prayers: prayers(), calendar: calendar)
         guard current != time else { return }
         time = current
         load()
