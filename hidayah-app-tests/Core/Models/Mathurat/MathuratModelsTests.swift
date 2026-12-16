@@ -101,4 +101,54 @@ final class MathuratModelsTests: XCTestCase {
         XCTAssertEqual(morning[2].reading, .morning)
         XCTAssertEqual(morning[2].repeatCount, 3)
     }
+
+    func test_decoding_should_pickTranslationAndTitleInLanguage() throws {
+        // Arrange
+        let json = #"""
+        {"entries":[
+          {"id":1,"order":1,"title":{"ms":"Ikrar","en":"Declaration of Faith","id":"Ikrar"},"repeat":3,"time":"both","arabic":"رضيت","translation":{"ms":"Aku telah redha","en":"I am pleased","id":"Aku rida"}}
+        ]}
+        """#
+        let file = try JSONDecoder().decode(MathuratFileDTO.self, from: Data(json.utf8))
+
+        // Act
+        let english = file.entries(for: .morning, in: .english)
+        let indonesian = file.entries(for: .morning, in: .indonesian)
+
+        // Assert
+        XCTAssertEqual(english.first?.title, "Declaration of Faith")
+        XCTAssertEqual(english.first?.translation, "I am pleased")
+        XCTAssertEqual(indonesian.first?.translation, "Aku rida")
+    }
+
+    func test_decoding_should_fallBackToMalay_when_languageMissingOrBlank() throws {
+        // Arrange
+        let json = #"""
+        {"entries":[
+          {"id":1,"order":1,"title":"Ikrar","repeat":1,"time":"both","arabic":"رضيت","translation":{"ms":"Aku telah redha","en":" "}}
+        ]}
+        """#
+        let file = try JSONDecoder().decode(MathuratFileDTO.self, from: Data(json.utf8))
+
+        // Act
+        let english = file.entries(for: .evening, in: .english)
+        let indonesian = file.entries(for: .evening, in: .indonesian)
+
+        // Assert
+        XCTAssertEqual(english.first?.translation, "Aku telah redha")
+        XCTAssertEqual(indonesian.first?.translation, "Aku telah redha")
+        XCTAssertEqual(english.first?.title, "Ikrar")
+    }
+
+    func test_language_should_beEnglish_when_noneSaved() {
+        // Arrange
+        let store = UserDefaults(suiteName: #function)!
+        store.removePersistentDomain(forName: #function)
+
+        // Act
+        let language = MathuratLanguage.saved(in: store)
+
+        // Assert
+        XCTAssertEqual(language, .english)
+    }
 }

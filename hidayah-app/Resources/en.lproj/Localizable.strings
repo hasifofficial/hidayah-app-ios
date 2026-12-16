@@ -459,8 +459,12 @@
 "mathurat_header_title" = "Al-Mathurat";
 "mathurat_time_morning" = "Morning";
 "mathurat_time_evening" = "Evening";
-"mathurat_label_morning" = "Al-Mathurat Sughra · Morning dhikr";
-"mathurat_label_evening" = "Al-Mathurat Sughra · Evening dhikr";
+"mathurat_label_morning" = "%@ · Morning dhikr";
+"mathurat_label_evening" = "%@ · Evening dhikr";
+"mathurat_edition_sughra" = "Al-Mathurat Sughra";
+"mathurat_edition_kubra" = "Al-Mathurat Kubra";
+"mathurat_choose_edition" = "Choose edition";
+"mathurat_translation_language" = "Choose translation";
 "mathurat_progress_completed_format" = "%d%% completed";
 "mathurat_banner_accessibility" = "%@ session, %d%% completed";
 "mathurat_about" = "Al-Ma'thurat is a collection of dhikr and wird taken from the Prophet Muhammad SAW. The texts from the Quran and the Sunnah of the Prophet SAW. These dhikr and wird were taught by him to his companions, then to the tabi'in, tabi' at-tabi'in, and as-salaf as-salih.\n\nTime to recite al-Mathurat:\nAl-Mathurat can be recited twice daily:\n• In the morning (usually recited after Fajr prayer)\n• In the evening (usually recited after Asr prayer).";

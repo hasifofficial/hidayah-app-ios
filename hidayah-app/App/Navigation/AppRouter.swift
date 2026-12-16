@@ -17,6 +17,9 @@ final class AppRouter {
     var trackerPath: [AppRoute] = []
     /// The order of the Al-Mathurat entry a deep link asked to show.
     var mathuratFocusOrder: Int?
+    /// The edition a deep link's entry belongs to, switched to before
+    /// scrolling to it.
+    var mathuratFocusEdition: MathuratEdition?
 
     var savedHomePath: [AppRoute] = []
     var savedReadingPath: [AppRoute] = []
@@ -149,16 +152,18 @@ final class AppRouter {
 
         if !availability.isEnabled(.mathurat) {
             mathuratFocusOrder = nil
+            mathuratFocusEdition = nil
         }
         if !availability.isVisible(selectedTab) {
             selectTab(.home)
         }
     }
 
-    /// Opens Al-Mathurat in the Reading tab, scrolled to the entry with
-    /// `focusOrder` when given.
-    func openMathurat(focusOrder: Int? = nil) {
+    /// Opens Al-Mathurat in the Reading tab, switched to `edition` and
+    /// scrolled to the entry with `focusOrder` when given.
+    func openMathurat(edition: MathuratEdition? = nil, focusOrder: Int? = nil) {
         openReading([.mathurat])
+        mathuratFocusEdition = edition
         mathuratFocusOrder = focusOrder
     }
 

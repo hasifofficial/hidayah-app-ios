@@ -72,6 +72,14 @@ final class SearchViewModel {
     @ObservationIgnored
     private let hisnLanguage: () -> HisnLanguage
 
+    /// The Al-Mathurat edition and translation chosen, read on each
+    /// search so a change made in Al-Mathurat applies here too.
+    @ObservationIgnored
+    private let mathuratEdition: () -> MathuratEdition
+
+    @ObservationIgnored
+    private let mathuratLanguage: () -> MathuratLanguage
+
     @ObservationIgnored
     private let now: () -> Date
 
@@ -79,7 +87,7 @@ final class SearchViewModel {
     private let calendar: Calendar
 
     @ObservationIgnored
-    private var mathuratEntries: [MathuratTime: [MathuratEntry]] = [:]
+    private var mathuratEntries: [String: [MathuratEntry]] = [:]
 
     /// Read on the first search in each language.
     @ObservationIgnored
@@ -95,6 +103,8 @@ final class SearchViewModel {
         mathuratLoader: MathuratLoading = BundleMathuratLoader(),
         hisnLoader: HisnLoading = BundleHisnLoader(),
         hisnLanguage: @escaping () -> HisnLanguage = { HisnLanguage.saved() },
+        mathuratEdition: @escaping () -> MathuratEdition = { MathuratEdition.saved() },
+        mathuratLanguage: @escaping () -> MathuratLanguage = { MathuratLanguage.saved() },
         now: @escaping () -> Date = Date.init,
         calendar: Calendar = .current
     ) {
@@ -104,6 +114,8 @@ final class SearchViewModel {
         self.mathuratLoader = mathuratLoader
         self.hisnLoader = hisnLoader
         self.hisnLanguage = hisnLanguage
+        self.mathuratEdition = mathuratEdition
+        self.mathuratLanguage = mathuratLanguage
         self.now = now
         self.calendar = calendar
     }
@@ -232,16 +244,24 @@ final class SearchViewModel {
         return chapters
     }
 
-    /// The bundled entries for the current time of day. A load failure is
-    /// logged by the loader and just leaves the section empty.
+    /// The bundled entries of the chosen edition for the current time of
+    /// day. A load failure is logged by the loader and just leaves the
+    /// section empty.
     private func currentMathuratEntries() -> [MathuratEntry] {
         let time = MathuratTime.current(at: now(), calendar: calendar)
-        if let entries = mathuratEntries[time] {
+        let edition = mathuratEdition()
+        let language = mathuratLanguage()
+        let key = "\(edition.rawValue)-\(language.rawValue)-\(time.rawValue)"
+        if let entries = mathuratEntries[key] {
             return entries
         }
 
-        let entries = (try? mathuratLoader.entries(for: time)) ?? []
-        mathuratEntries[time] = entries
+        let entries = (try? mathuratLoader.entries(
+            for: time,
+            edition: edition,
+            language: language
+        )) ?? []
+        mathuratEntries[key] = entries
         return entries
     }
 }

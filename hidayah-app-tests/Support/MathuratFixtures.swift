@@ -11,18 +11,28 @@ import Foundation
 final class FakeMathuratLoader: MathuratLoading, @unchecked Sendable {
     var entries: [MathuratEntry]
     var error: Error?
+    /// Entries served for one edition instead of `entries`.
+    var entriesByEdition: [MathuratEdition: [MathuratEntry]] = [:]
     private(set) var requests: [MathuratTime] = []
+    private(set) var editionRequests: [MathuratEdition] = []
+    private(set) var languageRequests: [MathuratLanguage] = []
 
     init(entries: [MathuratEntry] = MathuratFixtures.entries()) {
         self.entries = entries
     }
 
-    func entries(for time: MathuratTime) throws -> [MathuratEntry] {
+    func entries(
+        for time: MathuratTime,
+        edition: MathuratEdition,
+        language: MathuratLanguage
+    ) throws -> [MathuratEntry] {
         requests.append(time)
+        editionRequests.append(edition)
+        languageRequests.append(language)
         if let error {
             throw error
         }
-        return entries.filter { $0.reading.includes(time) }
+        return (entriesByEdition[edition] ?? entries).filter { $0.reading.includes(time) }
     }
 }
 

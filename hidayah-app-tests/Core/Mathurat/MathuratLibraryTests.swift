@@ -96,8 +96,8 @@ final class MathuratLibraryTests: XCTestCase {
         let morning = try loader.entries(for: .morning)
 
         // Assert
-        XCTAssertTrue(morning[0].arabic.hasPrefix("اَعُوذُ بِٱللهِ"))
-        XCTAssertEqual(morning[0].title, "Isti'adah (Seeking Refuge)")
+        XCTAssertEqual(morning[0].arabic, "اَعُوذُ بِٱللهِ السَّمِيْعِ الْعَلِيْمِ مِنَ الشَّيْطَانِ الرَّجِيْمِ")
+        XCTAssertEqual(morning[0].title, "Isti'azah (Memohon Perlindungan)")
         XCTAssertEqual(morning[1].title, "Al-Faatiha (1-7)")
     }
 
@@ -112,8 +112,11 @@ final class MathuratLibraryTests: XCTestCase {
         // Assert
         XCTAssertEqual(morningOnly.count, 4)
         XCTAssertEqual(eveningOnly.count, 5)
-        XCTAssertTrue(morningOnly.allSatisfy { $0.translation.contains("Pagi") || $0.arabic.contains("أَصْبَح") })
-        XCTAssertTrue(eveningOnly.contains { $0.arabic.contains("أَمْسَيْنَا") })
+        XCTAssertTrue(morningOnly.allSatisfy { $0.translation.contains("pagi") })
+        XCTAssertTrue(eveningOnly.allSatisfy {
+            !$0.translation.contains("pagi")
+                && ($0.translation.contains("petang") || $0.translation.contains("malam"))
+        })
     }
 
     func test_bundledSughra_should_titleEveryEntry() throws {
@@ -155,5 +158,65 @@ final class MathuratLibraryTests: XCTestCase {
 
         // Assert
         XCTAssertTrue(incomplete.isEmpty, "\(incomplete.map(\.id))")
+    }
+
+    func test_bundledKubra_should_haveExpectedEntriesPerSession() throws {
+        // Arrange
+        let loader = BundleMathuratLoader()
+
+        // Act
+        let morning = try loader.entries(for: .morning, edition: .kubra, language: .malay)
+        let evening = try loader.entries(for: .evening, edition: .kubra, language: .malay)
+
+        // Assert
+        XCTAssertEqual(morning.count, 44)
+        XCTAssertEqual(evening.count, 45)
+        XCTAssertEqual(morning.first?.arabic, "اَعُوذُ بِٱللهِ السَّمِيْعِ الْعَلِيْمِ مِنَ الشَّيْطَانِ الرَّجِيْمِ")
+        XCTAssertEqual(morning.map(\.order), morning.map(\.order).sorted())
+        XCTAssertEqual(Set(morning.map(\.order)).count, morning.count)
+        XCTAssertEqual(Set(evening.map(\.order)).count, evening.count)
+    }
+
+    func test_bundledEditions_should_haveTitleAndTranslationInEveryLanguage() throws {
+        // Arrange
+        let loader = BundleMathuratLoader()
+
+        // Act
+        let languages: [MathuratLanguage] = [.malay, .english, .indonesian]
+        let byLanguage = try languages.map { language in
+            try MathuratEdition.allCases.flatMap { edition in
+                try MathuratTime.allCases.flatMap {
+                    try loader.entries(for: $0, edition: edition, language: language)
+                }
+            }
+        }
+        let incomplete = byLanguage.flatMap { $0 }.filter {
+            $0.title == nil
+                || $0.arabic.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                || $0.translation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        let malay = byLanguage[0].map(\.translation)
+        let english = byLanguage[1].map(\.translation)
+        let indonesian = byLanguage[2].map(\.translation)
+        let untranslated = zip(malay, zip(english, indonesian)).filter {
+            $0 == $1.0 || $0 == $1.1 || $1.0 == $1.1
+        }
+
+        // Assert
+        XCTAssertTrue(incomplete.isEmpty, "\(incomplete.map(\.id))")
+        XCTAssertTrue(untranslated.isEmpty, "\(untranslated.map(\.0))")
+    }
+
+    func test_bundledKubra_should_onlyUseKnownRepeatCounts() throws {
+        // Arrange
+        let loader = BundleMathuratLoader()
+
+        // Act
+        let repeats = try Set(MathuratTime.allCases.flatMap {
+            try loader.entries(for: $0, edition: .kubra, language: .malay).map(\.repeatCount)
+        })
+
+        // Assert
+        XCTAssertEqual(repeats, [1, 3, 100])
     }
 }

@@ -10,6 +10,9 @@ import Observation
 @Observable
 final class MathuratViewModel {
     private(set) var time: MathuratTime
+    private(set) var edition: MathuratEdition
+    /// The translation shown.
+    private(set) var language: MathuratLanguage
     private(set) var entries: [MathuratEntry] = []
     private(set) var isLoaded = false
     private(set) var loadError: MathuratLoadError?
@@ -24,24 +27,63 @@ final class MathuratViewModel {
     private let calendar: Calendar
 
     @ObservationIgnored
-    private var loaded: [MathuratTime: [MathuratEntry]] = [:]
+    private let store: UserDefaults?
+
+    /// One session of one edition: progress is kept apart for each.
+    private struct Session: Hashable {
+        let edition: MathuratEdition
+        let time: MathuratTime
+    }
+
+    private struct LoadKey: Hashable {
+        let session: Session
+        let language: MathuratLanguage
+    }
+
+    @ObservationIgnored
+    private var loaded: [LoadKey: [MathuratEntry]] = [:]
 
     /// Counts per session and entry id. Kept in memory only, so switching
-    /// from morning to evening keeps the morning's progress for the day.
-    private var counts: [MathuratTime: [Int: Int]] = [:]
+    /// from morning to evening, or to the other edition, keeps the progress
+    /// for the day.
+    private var counts: [Session: [Int: Int]] = [:]
 
     /// How far down each session is scrolled, from 0 to 1.
-    private var readFractions: [MathuratTime: Double] = [:]
+    private var readFractions: [Session: Double] = [:]
+
+    private var session: Session {
+        Session(edition: edition, time: time)
+    }
 
     init(
         loader: MathuratLoading = BundleMathuratLoader(),
+        store: UserDefaults? = Storage.userDefaults,
+        defaultLanguage: @autoclosure () -> MathuratLanguage = .english,
         now: @escaping () -> Date = Date.init,
         calendar: Calendar = .current
     ) {
         self.loader = loader
+        self.store = store
         self.now = now
         self.calendar = calendar
         time = MathuratTime.current(at: now(), calendar: calendar)
+        edition = MathuratEdition.saved(in: store)
+        language = MathuratLanguage.saved(in: store, fallback: defaultLanguage())
+    }
+
+    /// Switches to `edition`, keeping each edition's progress apart.
+    func setEdition(_ edition: MathuratEdition) {
+        guard edition != self.edition else { return }
+        self.edition = edition
+        edition.save(to: store)
+        reloadIfStarted()
+    }
+
+    func setLanguage(_ language: MathuratLanguage) {
+        guard language != self.language else { return }
+        self.language = language
+        language.save(to: store)
+        reloadIfStarted()
     }
 
     /// Seconds until the time of day next changes, so the view can switch
@@ -70,8 +112,16 @@ final class MathuratViewModel {
         load()
     }
 
+    /// Shows the new edition or language at once when the screen has been
+    /// opened; otherwise the first `loadIfNeeded` reads it.
+    private func reloadIfStarted() {
+        guard isLoaded || loadError != nil else { return }
+        loadError = nil
+        load()
+    }
+
     func count(for entry: MathuratEntry) -> Int {
-        counts[time]?[entry.id] ?? 0
+        counts[session]?[entry.id] ?? 0
     }
 
     func isComplete(_ entry: MathuratEntry) -> Bool {
@@ -83,12 +133,12 @@ final class MathuratViewModel {
     func increment(_ entry: MathuratEntry) {
         let current = count(for: entry)
         guard current < entry.repeatCount else {
-            counts[time, default: [:]][entry.id] = 0
+            counts[session, default: [:]][entry.id] = 0
             AppHaptics.tap()
             return
         }
 
-        counts[time, default: [:]][entry.id] = current + 1
+        counts[session, default: [:]][entry.id] = current + 1
 
         if current + 1 == entry.repeatCount {
             AppHaptics.success()
@@ -101,12 +151,12 @@ final class MathuratViewModel {
     /// scroll position both ways, so scrolling back up lowers it.
     func updateReadFraction(_ fraction: Double) {
         guard isLoaded else { return }
-        readFractions[time] = min(max(fraction, 0), 1)
+        readFractions[session] = min(max(fraction, 0), 1)
     }
 
     /// How far down the current session is scrolled, from 0 to 1.
     var progress: Double {
-        readFractions[time] ?? 0
+        readFractions[session] ?? 0
     }
 
     var progressPercent: Int {
@@ -114,7 +164,8 @@ final class MathuratViewModel {
     }
 
     private func load() {
-        if let cached = loaded[time] {
+        let key = LoadKey(session: session, language: language)
+        if let cached = loaded[key] {
             entries = cached
             isLoaded = true
             loadError = nil
@@ -122,8 +173,12 @@ final class MathuratViewModel {
         }
 
         do {
-            let result = try loader.entries(for: time)
-            loaded[time] = result
+            let result = try loader.entries(
+                for: time,
+                edition: edition,
+                language: language
+            )
+            loaded[key] = result
             entries = result
             isLoaded = true
             loadError = nil
@@ -139,8 +194,11 @@ final class MathuratViewModel {
     }
 
     func shareText(for entry: MathuratEntry) -> String {
-        let reference = entry.title.map { "Al-Mathurat · \($0)" } ?? "Al-Mathurat"
+        let book = edition == .kubra ? "Al-Mathurat Kubra" : "Al-Mathurat"
+        let reference = entry.title.map { "\(book) · \($0)" } ?? book
+        // Sughra keeps the link it has always had, so old shares still work.
+        let path = edition == .kubra ? "kubra/\(entry.order)" : "\(entry.order)"
 
-        return "\(entry.arabic)\n\(entry.translation) [\(reference)]\n\nShared from Hidayah App\nhidayahapp://inAppDeeplink/mathurat/\(entry.order)"
+        return "\(entry.arabic)\n\(entry.translation) [\(reference)]\n\nShared from Hidayah App\nhidayahapp://inAppDeeplink/mathurat/\(path)"
     }
 }
