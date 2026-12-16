@@ -22,7 +22,7 @@ class DeeplinkManager: NSObject {
         case quranDetail(surahNumber: Int, selectedAyahNumber: Int?)
         case bookmark
         case tracker
-        case mathurat(order: Int?)
+        case mathurat(edition: MathuratEdition?, order: Int?)
         case hisn(chapter: Int?)
         case qibla
         case qada
@@ -86,7 +86,14 @@ class DeeplinkManager: NSObject {
             case "tracker":
                 return .tracker
             case "mathurat":
-                return .mathurat(order: pathComponents[safe: 1].flatMap { Int($0) })
+                // `mathurat/<order>` is a Sughra entry, as links were before
+                // Kubra; `mathurat/kubra/<order>` names the edition.
+                let edition = pathComponents[safe: 1].flatMap(MathuratEdition.init(rawValue:))
+                let orderIndex = edition == nil ? 1 : 2
+                return .mathurat(
+                    edition: edition ?? (pathComponents.count > 1 ? .sughra : nil),
+                    order: pathComponents[safe: orderIndex].flatMap { Int($0) }
+                )
             case "hisn":
                 return .hisn(chapter: pathComponents[safe: 1].flatMap { Int($0) })
             case "qibla":
@@ -134,8 +141,8 @@ class DeeplinkManager: NSObject {
             router.openReading([.quranList, .bookmarkList])
         case .tracker:
             router.selectTab(.tracker)
-        case .mathurat(let order):
-            router.openMathurat(focusOrder: order)
+        case .mathurat(let edition, let order):
+            router.openMathurat(edition: edition, focusOrder: order)
         case .hisn(let chapter):
             router.openHisnulMuslim(chapter: chapter)
         case .qibla:

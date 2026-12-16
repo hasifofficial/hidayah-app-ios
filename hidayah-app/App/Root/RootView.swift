@@ -147,7 +147,8 @@ struct RootView: View {
         let searchViewModel = SearchViewModel(
             surahService: surahService,
             mathuratLoader: mathuratLoader,
-            hisnLoader: hisnLoader
+            hisnLoader: hisnLoader,
+            prayers: { prayerManager.activeSchedule }
         )
 
         quranViewModel.onError = { [router] message in
@@ -195,7 +196,7 @@ struct RootView: View {
         }
 
         searchViewModel.onSelectMathurat = { [router] entry in
-            router.openMathurat(focusOrder: entry.order)
+            router.openMathurat(edition: MathuratEdition.saved(), focusOrder: entry.order)
         }
 
         searchViewModel.onSelectHisn = { [router] chapter in
@@ -206,7 +207,10 @@ struct RootView: View {
         _bookmarkViewModel = State(initialValue: bookmarkViewModel)
         _searchViewModel = State(initialValue: searchViewModel)
         _mathuratViewModel = State(
-            initialValue: MathuratViewModel(loader: mathuratLoader)
+            initialValue: MathuratViewModel(
+                loader: mathuratLoader,
+                prayers: { prayerManager.activeSchedule }
+            )
         )
         _hisnViewModel = State(
             initialValue: HisnulMuslimViewModel(loader: hisnLoader)
@@ -596,6 +600,7 @@ struct RootView: View {
         MathuratView(
             viewModel: mathuratViewModel,
             focusOrder: $router.mathuratFocusOrder,
+            focusEdition: $router.mathuratFocusEdition,
             onOpenSettings: {
                 router.settingsPresented = true
             }

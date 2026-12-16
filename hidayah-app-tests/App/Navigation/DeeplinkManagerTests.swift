@@ -153,6 +153,33 @@ final class DeeplinkManagerTests: XCTestCase {
         XCTAssertEqual(router.selectedTab, .reading)
         XCTAssertEqual(router.readingPath, [.mathurat])
         XCTAssertEqual(router.mathuratFocusOrder, 13)
+        XCTAssertEqual(router.mathuratFocusEdition, .sughra)
+    }
+
+    func test_handleDeepLink_should_focusKubraEntry() {
+        // Arrange
+        let url = "hidayahapp://inAppDeeplink/mathurat/kubra/21"
+
+        // Act
+        let handled = handle(url)
+
+        // Assert
+        XCTAssertTrue(handled)
+        XCTAssertEqual(router.readingPath, [.mathurat])
+        XCTAssertEqual(router.mathuratFocusEdition, .kubra)
+        XCTAssertEqual(router.mathuratFocusOrder, 21)
+    }
+
+    func test_handleDeepLink_should_keepEdition_when_noEntryGiven() {
+        // Arrange
+        let url = "hidayahapp://inAppDeeplink/mathurat"
+
+        // Act
+        let handled = handle(url)
+
+        // Assert
+        XCTAssertTrue(handled)
+        XCTAssertNil(router.mathuratFocusEdition)
     }
 
     func test_handleDeepLink_should_ignoreNonNumericMathuratOrder() {

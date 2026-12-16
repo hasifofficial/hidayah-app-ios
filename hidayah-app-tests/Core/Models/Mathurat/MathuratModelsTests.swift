@@ -46,6 +46,64 @@ final class MathuratModelsTests: XCTestCase {
         XCTAssertEqual(fromEvening, date(hour: 24))
     }
 
+    func test_currentTime_should_runMorningFromFajrAndEveningFromAsr_when_prayerTimesKnown() {
+        // Arrange
+        let prayers = PrayerFixtures.schedule()
+        let klCalendar = PrayerSchedule.calendar(in: PrayerFixtures.timeZone)
+        let moments = [
+            PrayerFixtures.date(10, 5, 40),
+            PrayerFixtures.date(10, 5, 41),
+            PrayerFixtures.date(10, 16, 25),
+            PrayerFixtures.date(10, 16, 26),
+            PrayerFixtures.date(10, 23, 30)
+        ]
+
+        // Act
+        let times = moments.map {
+            MathuratTime.current(at: $0, prayers: prayers, calendar: klCalendar)
+        }
+
+        // Assert
+        XCTAssertEqual(times, [.evening, .morning, .morning, .evening, .evening])
+    }
+
+    func test_nextChange_should_beNextFajrOrAsr_when_prayerTimesKnown() {
+        // Arrange
+        let prayers = PrayerFixtures.schedule()
+        let klCalendar = PrayerSchedule.calendar(in: PrayerFixtures.timeZone)
+
+        // Act
+        let beforeFajr = MathuratTime.nextChange(
+            after: PrayerFixtures.date(10, 3), prayers: prayers, calendar: klCalendar
+        )
+        let morning = MathuratTime.nextChange(
+            after: PrayerFixtures.date(10, 9), prayers: prayers, calendar: klCalendar
+        )
+        let evening = MathuratTime.nextChange(
+            after: PrayerFixtures.date(10, 20), prayers: prayers, calendar: klCalendar
+        )
+
+        // Assert
+        XCTAssertEqual(beforeFajr, PrayerFixtures.date(10, 5, 41))
+        XCTAssertEqual(morning, PrayerFixtures.date(10, 16, 26))
+        XCTAssertEqual(evening, PrayerFixtures.date(11, 5, 41))
+    }
+
+    func test_currentTime_should_useClock_when_prayerTimesMissTheDay() {
+        // Arrange
+        let prayers = PrayerFixtures.schedule(days: 1...5)
+        let klCalendar = PrayerSchedule.calendar(in: PrayerFixtures.timeZone)
+        let afternoon = PrayerFixtures.date(10, 15, 30)
+
+        // Act
+        let time = MathuratTime.current(at: afternoon, prayers: prayers, calendar: klCalendar)
+        let next = MathuratTime.nextChange(after: afternoon, prayers: prayers, calendar: klCalendar)
+
+        // Assert
+        XCTAssertEqual(time, .evening)
+        XCTAssertEqual(next, PrayerFixtures.date(11, 0))
+    }
+
     func test_time_should_exposeKeysAndIcons() {
         // Arrange
         let times = MathuratTime.allCases
@@ -100,5 +158,55 @@ final class MathuratModelsTests: XCTestCase {
         XCTAssertEqual(morning[1].title, "Al Fatihah (1-7)")
         XCTAssertEqual(morning[2].reading, .morning)
         XCTAssertEqual(morning[2].repeatCount, 3)
+    }
+
+    func test_decoding_should_pickTranslationAndTitleInLanguage() throws {
+        // Arrange
+        let json = #"""
+        {"entries":[
+          {"id":1,"order":1,"title":{"ms":"Ikrar","en":"Declaration of Faith","id":"Ikrar"},"repeat":3,"time":"both","arabic":"رضيت","translation":{"ms":"Aku telah redha","en":"I am pleased","id":"Aku rida"}}
+        ]}
+        """#
+        let file = try JSONDecoder().decode(MathuratFileDTO.self, from: Data(json.utf8))
+
+        // Act
+        let english = file.entries(for: .morning, in: .english)
+        let indonesian = file.entries(for: .morning, in: .indonesian)
+
+        // Assert
+        XCTAssertEqual(english.first?.title, "Declaration of Faith")
+        XCTAssertEqual(english.first?.translation, "I am pleased")
+        XCTAssertEqual(indonesian.first?.translation, "Aku rida")
+    }
+
+    func test_decoding_should_fallBackToMalay_when_languageMissingOrBlank() throws {
+        // Arrange
+        let json = #"""
+        {"entries":[
+          {"id":1,"order":1,"title":"Ikrar","repeat":1,"time":"both","arabic":"رضيت","translation":{"ms":"Aku telah redha","en":" "}}
+        ]}
+        """#
+        let file = try JSONDecoder().decode(MathuratFileDTO.self, from: Data(json.utf8))
+
+        // Act
+        let english = file.entries(for: .evening, in: .english)
+        let indonesian = file.entries(for: .evening, in: .indonesian)
+
+        // Assert
+        XCTAssertEqual(english.first?.translation, "Aku telah redha")
+        XCTAssertEqual(indonesian.first?.translation, "Aku telah redha")
+        XCTAssertEqual(english.first?.title, "Ikrar")
+    }
+
+    func test_language_should_beEnglish_when_noneSaved() {
+        // Arrange
+        let store = UserDefaults(suiteName: #function)!
+        store.removePersistentDomain(forName: #function)
+
+        // Act
+        let language = MathuratLanguage.saved(in: store)
+
+        // Assert
+        XCTAssertEqual(language, .english)
     }
 }

@@ -54,6 +54,11 @@ final class PrayerTimesManager {
     /// but the settings are kept.
     private(set) var isEnabled = false
 
+    /// The schedule while the feature is on.
+    var activeSchedule: PrayerSchedule? {
+        isEnabled ? schedule : nil
+    }
+
     /// Called when the schedule or `isEnabled` changes, for the Watch.
     @ObservationIgnored var onChange: (() -> Void)?
 

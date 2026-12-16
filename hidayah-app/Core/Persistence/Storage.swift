@@ -55,6 +55,8 @@ class Storage {
         case appAppearance
         case mathuratArabicFontSize
         case mathuratShowTranslation
+        case mathuratEdition
+        case mathuratTranslationLanguage
         case hisnArabicFontSize
         case hisnShowTranslation
         case hasSplitReadingSettings

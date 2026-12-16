@@ -626,10 +626,10 @@ final class RootViewTests: ViewsTestCase {
         let (host, _) = makeHost()
         host.pump(0.3)
         host.search("Seeking Refuge")
-        host.pump(until: { host.contains("Isti'adah (Seeking Refuge)") })
+        host.pump(until: { host.contains("Isti'adhah (Seeking Refuge)") })
 
         // Act
-        host.tap("Isti'adah (Seeking Refuge)")
+        host.tap("Isti'adhah (Seeking Refuge)")
         host.pump(0.5)
 
         // Assert

@@ -15,11 +15,15 @@ struct MathuratView: View {
     /// The order of an entry to scroll to, set by a deep link and cleared
     /// once handled.
     var focusOrder: Binding<Int?> = .constant(nil)
+    /// The edition the deep-linked entry belongs to, switched to before
+    /// scrolling; cleared once handled.
+    var focusEdition: Binding<MathuratEdition?> = .constant(nil)
     let onOpenSettings: () -> Void
 
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var showingReadingSettings = false
+    @State private var activePicker: Picker?
     @State private var viewportHeight: CGFloat = 0
     @State private var contentFrame: CGRect = .zero
     @State private var isHeaderHidden = false
@@ -109,6 +113,11 @@ struct MathuratView: View {
                 }
             }
             .onAppear {
+                applyFocusedEdition()
+                scrollToFocusedEntry(proxy)
+            }
+            .onChange(of: focusEdition.wrappedValue) {
+                applyFocusedEdition()
                 scrollToFocusedEntry(proxy)
             }
             .onChange(of: focusOrder.wrappedValue) {
@@ -158,13 +167,19 @@ struct MathuratView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+        .sheet(item: $activePicker) { picker in
+            pickerSheet(picker)
+        }
     }
 
     private var header: some View {
         ReaderHeaderCard(
             icon: viewModel.time.icon,
             illustration: viewModel.time.illustration,
-            label: NSLocalizedString(viewModel.time.labelKey, comment: ""),
+            label: String(
+                format: NSLocalizedString(viewModel.time.labelKey, comment: ""),
+                NSLocalizedString(viewModel.edition.titleKey, comment: "")
+            ),
             title: NSLocalizedString(viewModel.time.titleKey, comment: "")
         ) {
             Text(NSLocalizedString("mathurat_about", comment: ""))
@@ -173,23 +188,24 @@ struct MathuratView: View {
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
 
-            VStack(alignment: .leading, spacing: 8) {
-                ProgressView(value: viewModel.progress)
-                    .tint(.lightGreen)
-                    .accessibilityHidden(true)
+            HStack(spacing: 8) {
+                ReaderSelectionButton(
+                    icon: "book.closed",
+                    title: NSLocalizedString(viewModel.edition.titleKey, comment: "")
+                ) {
+                    activePicker = .edition
+                }
+                .accessibilityHint(NSLocalizedString("mathurat_choose_edition", comment: ""))
 
-                Text(
-                    String(
-                        format: NSLocalizedString(
-                            "mathurat_progress_completed_format",
-                            comment: ""
-                        ),
-                        viewModel.progressPercent
-                    )
+                ReaderSelectionButton(
+                    icon: "globe",
+                    title: viewModel.language.nativeName
+                ) {
+                    activePicker = .language
+                }
+                .accessibilityHint(
+                    NSLocalizedString("mathurat_translation_language", comment: "")
                 )
-                .font(.system(size: 13, weight: .semibold))
-                .monospacedDigit()
-                .foregroundColor(.lightGreen)
             }
         }
     }
@@ -258,6 +274,55 @@ struct MathuratView: View {
             )
         )
         .accessibilityHint(NSLocalizedString("mathurat_banner_hint", comment: ""))
+    }
+
+    private enum Picker: String, Identifiable {
+        case edition
+        case language
+
+        var id: String { rawValue }
+    }
+
+    @ViewBuilder
+    private func pickerSheet(_ picker: Picker) -> some View {
+        switch picker {
+        case .edition:
+            SelectionView(
+                title: NSLocalizedString("mathurat_choose_edition", comment: ""),
+                items: MathuratEdition.allCases.map {
+                    ItemSelector(
+                        title: NSLocalizedString($0.titleKey, comment: ""),
+                        value: $0.rawValue,
+                        item: nil
+                    )
+                },
+                selectedValue: viewModel.edition.rawValue,
+                onSelect: { item in
+                    guard let edition = MathuratEdition(rawValue: item.value) else { return }
+                    viewModel.setEdition(edition)
+                }
+            )
+        case .language:
+            SelectionView(
+                title: NSLocalizedString("mathurat_translation_language", comment: ""),
+                items: MathuratLanguage.allCases.map {
+                    ItemSelector(title: $0.nativeName, value: $0.rawValue, item: nil)
+                },
+                selectedValue: viewModel.language.rawValue,
+                onSelect: { item in
+                    guard let language = MathuratLanguage(rawValue: item.value) else { return }
+                    viewModel.setLanguage(language)
+                }
+            )
+        }
+    }
+
+    /// Switches to the deep link's edition, if it named one.
+    private func applyFocusedEdition() {
+        guard let edition = focusEdition.wrappedValue else { return }
+        focusEdition.wrappedValue = nil
+        viewModel.setEdition(edition)
+        viewModel.loadIfNeeded()
     }
 
     private static func focusID(for entryID: Int) -> String {

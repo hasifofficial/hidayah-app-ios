@@ -91,7 +91,7 @@ final class MathuratViewTests: ViewsTestCase {
         // Assert
         XCTAssertTrue(host.contains("Al-Mathurat Sughra · Morning dhikr"))
         XCTAssertTrue(host.contains("Morning"))
-        XCTAssertTrue(host.contains("0% completed"))
+        XCTAssertFalse(host.contains("% completed"))
         XCTAssertTrue(host.contains("Al-Ma'thurat is a collection of dhikr and wird"))
         XCTAssertTrue(host.contains("In the evening (usually recited after Asr prayer)"))
         XCTAssertFalse(host.contains("Reset"))

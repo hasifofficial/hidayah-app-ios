@@ -12,14 +12,25 @@ enum MathuratLoadError: Error, Equatable {
 }
 
 protocol MathuratLoading: Sendable {
-    /// The entries read at `time`, in reading order.
-    func entries(for time: MathuratTime) throws -> [MathuratEntry]
+    /// The entries of `edition` read at `time`, in reading order, with
+    /// translations in `language` where the edition has it.
+    func entries(
+        for time: MathuratTime,
+        edition: MathuratEdition,
+        language: MathuratLanguage
+    ) throws -> [MathuratEntry]
 }
 
-/// Reads the bundled Al-Mathurat Sughra from `Mathurat.bundle/sughra.json`.
-struct BundleMathuratLoader: MathuratLoading {
-    static let fileName = "sughra.json"
+extension MathuratLoading {
+    /// The Sughra entries read at `time`, in Malay.
+    func entries(for time: MathuratTime) throws -> [MathuratEntry] {
+        try entries(for: time, edition: .sughra, language: .malay)
+    }
+}
 
+/// Reads the bundled Al-Mathurat editions from `Mathurat.bundle`:
+/// `sughra.json` and `kubra.json`.
+struct BundleMathuratLoader: MathuratLoading {
     private let directory: URL?
 
     private static let logger = Logger(
@@ -36,17 +47,21 @@ struct BundleMathuratLoader: MathuratLoading {
         self.directory = directory
     }
 
-    func entries(for time: MathuratTime) throws -> [MathuratEntry] {
-        guard let url = directory?.appendingPathComponent(Self.fileName),
+    func entries(
+        for time: MathuratTime,
+        edition: MathuratEdition,
+        language: MathuratLanguage
+    ) throws -> [MathuratEntry] {
+        guard let url = directory?.appendingPathComponent(edition.fileName),
               let data = try? Data(contentsOf: url) else {
-            Self.logger.error("Missing Al-Mathurat file")
+            Self.logger.error("Missing Al-Mathurat file \(edition.fileName, privacy: .public)")
             throw MathuratLoadError.missingResource
         }
 
         do {
             return try JSONDecoder()
                 .decode(MathuratFileDTO.self, from: data)
-                .entries(for: time)
+                .entries(for: time, in: language)
         } catch {
             Self.logger.error(
                 "Corrupt Al-Mathurat file: \(String(describing: error), privacy: .public)"
