@@ -207,25 +207,6 @@ struct MathuratView: View {
                     NSLocalizedString("mathurat_translation_language", comment: "")
                 )
             }
-
-            VStack(alignment: .leading, spacing: 8) {
-                ProgressView(value: viewModel.progress)
-                    .tint(.lightGreen)
-                    .accessibilityHidden(true)
-
-                Text(
-                    String(
-                        format: NSLocalizedString(
-                            "mathurat_progress_completed_format",
-                            comment: ""
-                        ),
-                        viewModel.progressPercent
-                    )
-                )
-                .font(.system(size: 13, weight: .semibold))
-                .monospacedDigit()
-                .foregroundColor(.lightGreen)
-            }
         }
     }
 
