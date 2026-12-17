@@ -26,8 +26,9 @@ free app, with no ads and no subscription.
 - **Prayer Times and Qibla**: times for your location (JAKIM and other
   calculation methods), azan notifications and a Qibla compass, with an AR
   view that lays a prayer mat on your floor facing the Qibla.
-- **Dhikr**: Al-Mathurat for morning and evening, Hisnul Muslim's du'as for
-  every occasion, a Tasbih counter with haptics, and a Rakaat Counter.
+- **Dhikr**: Al-Mathurat (Sughra or Kubra) for morning and evening, with an
+  English, Malay or Indonesian translation, Hisnul Muslim's du'as for every
+  occasion, a Tasbih counter with haptics, and a Rakaat Counter.
 - **Istiqamah Tracker**: a daily checklist of good deeds with streaks and levels.
 - **Qada Fasting** and **Haid & Nifas**: keep track of fasts to make up and of
   cycles.
