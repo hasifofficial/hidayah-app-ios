@@ -60,6 +60,8 @@ class Storage {
         case hisnArabicFontSize
         case hisnShowTranslation
         case hasSplitReadingSettings
+        /// Settings > Developer shown in a Release build (tap the version 10 times).
+        case developerMode
 
         // Written only by Simple Quran 1.0–1.2. Read once by
         // HidayahStore's legacy import, then removed.

@@ -41,6 +41,18 @@ struct SettingsView: View {
     @State private var languageChangedInSheet: AppLanguage?
     @State private var languageAwaitingRestart: AppLanguage?
 
+    /// Settings > Developer in a Release build; Debug builds always show it.
+    @AppStorage(
+        Storage.StorageKey.developerMode.rawValue,
+        store: Storage.userDefaults
+    ) private var developerModeOn = false
+    @State private var versionTaps = 0
+    @State private var lastVersionTap: Date?
+    /// Shown in place of the version for a moment after developer mode changes.
+    @State private var developerModeNotice: String?
+    @State private var copiedDeviceID = false
+    @State private var deviceID: String?
+
     var body: some View {
         List {
             SettingsSectionHeader(
@@ -304,6 +316,10 @@ struct SettingsView: View {
             ) {
                 openSafari(Constants.termConditionUrl)
             }
+
+            if showsDeveloperSection {
+                developerSection
+            }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
@@ -425,13 +441,97 @@ struct SettingsView: View {
     }
 
     private var versionLabel: some View {
-        Text(viewModel.versionText)
+        Text(developerModeNotice ?? viewModel.versionText)
             .font(.system(size: 14))
             .foregroundColor(.textGray)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
             .background(.sheetBackground)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: versionTapped)
+    }
+
+    private var showsDeveloperSection: Bool {
+        DeveloperMode.isAlwaysOn || developerModeOn
+    }
+
+    @ViewBuilder
+    private var developerSection: some View {
+        SettingsSectionHeader(
+            title: NSLocalizedString(
+                "setting_developer_section_title",
+                comment: ""
+            )
+        )
+
+        SettingsActionRow(
+            icon: "iphone",
+            title: NSLocalizedString(
+                "setting_developer_device_id_title",
+                comment: ""
+            ),
+            value: copiedDeviceID
+                ? NSLocalizedString("setting_developer_copied", comment: "")
+                : shortDeviceID,
+            showsDisclosure: false
+        ) {
+            copyDeviceID()
+        }
+        .onAppear { deviceID = DeviceID.current }
+
+        SettingsActionRow(
+            icon: "flag",
+            title: NSLocalizedString(
+                "setting_developer_flags_title",
+                comment: ""
+            ),
+            value: ExperimentsPortal.environmentName,
+            showsDisclosure: false
+        ) {}
+    }
+
+    /// The start of the ID, enough to recognise it; tapping copies all of it.
+    private var shortDeviceID: String {
+        guard let deviceID else {
+            return NSLocalizedString("setting_developer_device_id_unavailable", comment: "")
+        }
+        return String(deviceID.prefix(8)) + "…"
+    }
+
+    private func copyDeviceID() {
+        guard let deviceID = DeviceID.current else { return }
+        UIPasteboard.general.string = deviceID
+        copiedDeviceID = true
+        Task {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            copiedDeviceID = false
+        }
+    }
+
+    /// Ten quick taps on the version show or hide the Developer section in a
+    /// Release build. Debug builds always show it, so taps do nothing there.
+    private func versionTapped() {
+        guard !DeveloperMode.isAlwaysOn else { return }
+        let now = Date()
+        if let lastVersionTap, now.timeIntervalSince(lastVersionTap) > DeveloperMode.maxTapGap {
+            versionTaps = 0
+        }
+        lastVersionTap = now
+        versionTaps += 1
+        guard versionTaps >= DeveloperMode.tapsToToggle else { return }
+
+        versionTaps = 0
+        developerModeOn.toggle()
+        let notice = NSLocalizedString(
+            developerModeOn ? "setting_developer_mode_on" : "setting_developer_mode_off",
+            comment: ""
+        )
+        developerModeNotice = notice
+        Task {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            if developerModeNotice == notice { developerModeNotice = nil }
+        }
     }
 
     private var feedbackSubject: String {

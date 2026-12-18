@@ -5,11 +5,9 @@
 
 import Foundation
 
-/// The feature flag file as the backend serves it:
+/// The feature flags as the Experiments Portal serves them:
 ///
 ///     {
-///       "schemaVersion": 1,
-///       "updatedAt": "2026-11-28T00:00:00Z",
 ///       "flags": [
 ///         { "key": "isQuranEnabled", "type": "bool", "value": true },
 ///         { "key": "isQadaFastingEnabled", "type": "bool", "value": true,
@@ -18,10 +16,10 @@ import Foundation
 ///       ]
 ///     }
 ///
-/// `FeatureFlagConfig` checks it and keeps the flags that apply here.
+/// The portal leaves out `platforms` when the app sends its platform, since
+/// the values are already this platform's. Fields the app doesn't know are
+/// ignored. `FeatureFlagConfig` checks it and keeps the flags that apply here.
 struct FeatureFlagResponse: Codable, Equatable, Sendable {
-    let schemaVersion: Int
-    let updatedAt: String?
     let flags: [Flag]
 
     struct Flag: Codable, Equatable, Sendable {

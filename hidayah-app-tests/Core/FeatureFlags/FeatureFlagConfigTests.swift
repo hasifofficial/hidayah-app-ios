@@ -12,9 +12,9 @@ final class FeatureFlagConfigTests: XCTestCase {
         return try FeatureFlagConfig.resolve(response, appVersion: appVersion)
     }
 
-    private func file(_ flags: String, schemaVersion: Int = 1) -> String {
+    private func file(_ flags: String) -> String {
         """
-        { "schemaVersion": \(schemaVersion), "updatedAt": "2026-11-28T00:00:00Z", "flags": [\(flags)] }
+        { "flags": [\(flags)] }
         """
     }
 
@@ -29,7 +29,6 @@ final class FeatureFlagConfigTests: XCTestCase {
         let config = try decode(json)
 
         // Assert
-        XCTAssertEqual(config.updatedAt, "2026-11-28T00:00:00Z")
         XCTAssertEqual(config.flags, [
             "isQuranEnabled": .bool(true),
             "isQadaFastingEnabled": .bool(false)
@@ -146,14 +145,48 @@ final class FeatureFlagConfigTests: XCTestCase {
         }
     }
 
-    func test_resolve_should_rejectFile_when_schemaIsNewer() {
-        // Arrange
-        let json = file("", schemaVersion: 2)
+    func test_resolve_should_ignoreFieldsItDoesNotKnow_like_theOldFilesSchemaVersion() throws {
+        // Arrange: the old static file, and copies saved from it before this version
+        let json = """
+        { "schemaVersion": 1, "updatedAt": "2026-11-28T00:00:00Z",
+          "flags": [ { "key": "isQuranEnabled", "type": "bool", "value": true } ] }
+        """
 
         // Act & Assert
-        XCTAssertThrowsError(try decode(json)) { error in
-            XCTAssertEqual(error as? FeatureFlagConfig.ResolveFailure, .unsupportedSchema(2))
-        }
+        XCTAssertEqual(try decode(json).flags, ["isQuranEnabled": .bool(true)])
+    }
+
+    func test_resolve_should_readThePortalResponse() throws {
+        // Arrange: what the Experiments Portal sends when the app gives its platform
+        let json = """
+        { "flags": [
+            { "key": "isQiblaAREnabled", "type": "bool", "value": true },
+            { "key": "maxReminders", "type": "int", "value": 3 },
+            { "key": "quranQuickAccessSurahs", "type": "json", "value": [18, 36] }
+        ] }
+        """
+
+        // Act
+        let config = try decode(json)
+
+        // Assert
+        XCTAssertEqual(config.flags, [
+            "isQiblaAREnabled": .bool(true),
+            "maxReminders": .int(3),
+            "quranQuickAccessSurahs": .json(.array([.number(18), .number(36)]))
+        ])
+    }
+
+    func test_resolve_should_stillUseIOSValue_when_portalListsPlatforms() throws {
+        // Arrange: what the portal sends when the platform isn't given
+        let json = """
+        { "flags": [
+            { "key": "isQiblaAREnabled", "type": "bool", "value": false, "platforms": { "ios": { "value": true } } }
+        ] }
+        """
+
+        // Act & Assert
+        XCTAssertEqual(try decode(json).flags["isQiblaAREnabled"], .bool(true))
     }
 
     func test_appVersionCompare_should_compareEachPart() {

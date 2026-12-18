@@ -250,8 +250,6 @@ func makeHaidPeriod(
 func makeAllFeaturesEnabledFlags() -> FeatureFlags {
     let store = UserDefaults(suiteName: "AllFeaturesEnabled.\(UUID())")
     let response = FeatureFlagResponse(
-        schemaVersion: 1,
-        updatedAt: nil,
         flags: FeatureFlagKey.allCases
             .filter { $0.rawValue.hasPrefix("is") }
             .map { FeatureFlagResponse.Flag(key: $0.rawValue, type: "bool", value: .bool(true)) }

@@ -980,3 +980,12 @@
 "quran_mushaf_recitation_stop" = "ஓதுதலை நிறுத்து";
 "quran_mushaf_recitation_failed_title" = "ஓதுதல் கிடைக்கவில்லை";
 "quran_mushaf_recitation_failed" = "ஓதுதலை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்.";
+
+/* Settings > Developer (hidden in Release builds) */
+"setting_developer_section_title" = "டெவலப்பர்";
+"setting_developer_device_id_title" = "சாதன ஐடி";
+"setting_developer_device_id_unavailable" = "கிடைக்கவில்லை";
+"setting_developer_copied" = "நகலெடுக்கப்பட்டது";
+"setting_developer_flags_title" = "அம்சக் கொடிகள்";
+"setting_developer_mode_on" = "டெவலப்பர் பயன்முறை இயக்கப்பட்டது";
+"setting_developer_mode_off" = "டெவலப்பர் பயன்முறை முடக்கப்பட்டது";

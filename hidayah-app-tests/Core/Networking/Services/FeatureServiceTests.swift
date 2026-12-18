@@ -13,7 +13,10 @@ final class FeatureServiceTests: XCTestCase {
         super.setUp()
         StubURLProtocol.reset()
         sut = FeatureService(
-            apiClientService: APIClientService(session: StubURLProtocol.makeSession())
+            apiClientService: APIClientService(session: StubURLProtocol.makeSession()),
+            appVersion: "2.3",
+            osVersion: "17.4.1",
+            deviceID: "6f1c2a9e-0b7d-4c1e-9a52-3e8d7f4b1c20"
         )
     }
 
@@ -23,10 +26,10 @@ final class FeatureServiceTests: XCTestCase {
         super.tearDown()
     }
 
-    func test_getFeatureFlags_should_requestConfigFile_withoutHTTPCache() async throws {
+    func test_getFeatureFlags_should_requestPortal_withPlatformAndVersions_withoutHTTPCache() async throws {
         // Arrange
         StubURLProtocol.respond(json: """
-        {"schemaVersion":1,"updatedAt":"2026-11-28T00:00:00Z","flags":[{"key":"isQuranEnabled","type":"bool","value":true}]}
+        {"flags":[{"key":"isQuranEnabled","type":"bool","value":true}]}
         """)
 
         // Act
@@ -35,22 +38,62 @@ final class FeatureServiceTests: XCTestCase {
         // Assert
         let request = StubURLProtocol.requests.first
         #if DEBUG
-        let expectedURL = "https://hidayah.hasifofficial.com/experiments/staging/config.json"
+        let clientID = "hx_yf9k4jahyw"
         #else
-        let expectedURL = "https://hidayah.hasifofficial.com/experiments/config.json"
+        let clientID = "hx_dvqq9qetqn"
         #endif
-        XCTAssertEqual(request?.url?.absoluteString, expectedURL)
+        XCTAssertEqual(
+            request?.url?.absoluteString,
+            "https://experiments.hasifofficial.com/api/v1/clients/\(clientID)/flags?platform=ios&app_version=2.3&os_version=17.4.1&device_id=6f1c2a9e-0b7d-4c1e-9a52-3e8d7f4b1c20"
+        )
         XCTAssertEqual(request?.httpMethod, "GET")
         XCTAssertEqual(request?.cachePolicy, .reloadIgnoringLocalCacheData)
         XCTAssertEqual(request?.timeoutInterval, 10)
-        XCTAssertEqual(response.schemaVersion, 1)
         XCTAssertEqual(response.flags, [.init(key: "isQuranEnabled", type: "bool", value: .bool(true))])
+    }
+
+    func test_getFeatureFlags_should_leaveOutVersions_the_portal_would_reject() async throws {
+        // Arrange
+        sut = FeatureService(
+            apiClientService: APIClientService(session: StubURLProtocol.makeSession()),
+            appVersion: "2.3-beta",
+            osVersion: "17.4"
+        )
+        StubURLProtocol.respond(json: #"{"flags":[]}"#)
+
+        // Act
+        _ = try await sut.getFeatureFlags()
+
+        // Assert
+        XCTAssertEqual(StubURLProtocol.requests.first?.url?.query, "platform=ios&os_version=17.4")
+    }
+
+    func test_getFeatureFlags_should_ignoreFieldsItDoesNotKnow() async throws {
+        // Arrange: the old static file's extra fields
+        StubURLProtocol.respond(json: """
+        {"schemaVersion":1,"updatedAt":"2026-11-28T00:00:00Z","flags":[{"key":"isQuranEnabled","type":"bool","value":true}]}
+        """)
+
+        // Act
+        let response = try await sut.getFeatureFlags()
+
+        // Assert
+        XCTAssertEqual(response.flags, [.init(key: "isQuranEnabled", type: "bool", value: .bool(true))])
+    }
+
+    func test_isSendableVersion() {
+        XCTAssertTrue(ExperimentsPortal.isSendableVersion("2.3"))
+        XCTAssertTrue(ExperimentsPortal.isSendableVersion("17.4.1"))
+        XCTAssertTrue(ExperimentsPortal.isSendableVersion("26"))
+        XCTAssertFalse(ExperimentsPortal.isSendableVersion("2.3-beta"))
+        XCTAssertFalse(ExperimentsPortal.isSendableVersion(""))
+        XCTAssertFalse(ExperimentsPortal.isSendableVersion("1.2.3.4.5"))
     }
 
     func test_getFeatureFlags_should_readOptionalFields() async throws {
         // Arrange
         StubURLProtocol.respond(json: """
-        {"schemaVersion":1,"flags":[{"key":"isQadaFastingEnabled","type":"bool","value":true,"minVersion":{"ios":"2.1"},"platforms":{"android":{"value":false}}}]}
+        {"flags":[{"key":"isQadaFastingEnabled","type":"bool","value":true,"minVersion":{"ios":"2.1"},"platforms":{"android":{"value":false}}}]}
         """)
 
         // Act

@@ -46,7 +46,7 @@ final class FeatureFlags {
         store: Storage.userDefaults,
         service: AppEnvironment.isRunningUnitTests
             ? OfflineFeatureService()
-            : FeatureService(apiClientService: APIClientService())
+            : FeatureService(apiClientService: APIClientService(), deviceID: DeviceID.current)
     )
 
     private(set) var values: [String: FeatureFlagValue]

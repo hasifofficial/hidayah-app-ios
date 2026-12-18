@@ -978,3 +978,12 @@
 "quran_mushaf_recitation_stop" = "Stop recitation";
 "quran_mushaf_recitation_failed_title" = "Recitation unavailable";
 "quran_mushaf_recitation_failed" = "The recitation couldn't load. Check your internet connection and try again.";
+
+/* Settings > Developer (hidden in Release builds) */
+"setting_developer_section_title" = "Developer";
+"setting_developer_device_id_title" = "Device ID";
+"setting_developer_device_id_unavailable" = "Unavailable";
+"setting_developer_copied" = "Copied";
+"setting_developer_flags_title" = "Feature flags";
+"setting_developer_mode_on" = "Developer mode is on";
+"setting_developer_mode_off" = "Developer mode is off";
