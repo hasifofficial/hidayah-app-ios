@@ -978,3 +978,12 @@
 "quran_mushaf_recitation_stop" = "Henti bacaan";
 "quran_mushaf_recitation_failed_title" = "Bacaan tidak tersedia";
 "quran_mushaf_recitation_failed" = "Bacaan tidak dapat dimuatkan. Semak sambungan internet anda dan cuba lagi.";
+
+/* Settings > Developer (hidden in Release builds) */
+"setting_developer_section_title" = "Pembangun";
+"setting_developer_device_id_title" = "ID Peranti";
+"setting_developer_device_id_unavailable" = "Tidak tersedia";
+"setting_developer_copied" = "Disalin";
+"setting_developer_flags_title" = "Bendera ciri";
+"setting_developer_mode_on" = "Mod pembangun dihidupkan";
+"setting_developer_mode_off" = "Mod pembangun dimatikan";

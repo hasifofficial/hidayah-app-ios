@@ -40,7 +40,7 @@ final class FeatureFlagsTests: XCTestCase {
     }
 
     private func file(_ flags: String) -> String {
-        #"{ "schemaVersion": 1, "flags": ["# + flags + "] }"
+        #"{ "flags": ["# + flags + "] }"
     }
 
     func test_init_should_useBuiltInDefaults_when_nothingDownloadedYet() {
@@ -110,7 +110,9 @@ final class FeatureFlagsTests: XCTestCase {
         // Act
         service.result = .failure(URLError(.notConnectedToInternet))
         await sut.refresh()
-        service.result = Result { try StubFeatureService.response(#"{ "schemaVersion": 2, "flags": [] }"#) }
+        service.result = Result {
+            try StubFeatureService.response(#"{ "flags": [ { "key": "isQuranEnabled", "type": "bool", "value": true }, { "key": "isQuranEnabled", "type": "bool", "value": true } ] }"#)
+        }
         await sut.refresh()
 
         // Assert

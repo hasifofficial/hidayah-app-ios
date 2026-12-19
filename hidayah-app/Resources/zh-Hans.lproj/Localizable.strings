@@ -978,3 +978,12 @@
 "quran_mushaf_recitation_stop" = "停止诵读";
 "quran_mushaf_recitation_failed_title" = "诵读不可用";
 "quran_mushaf_recitation_failed" = "诵读无法加载。请检查网络连接后重试。";
+
+/* Settings > Developer (hidden in Release builds) */
+"setting_developer_section_title" = "开发者";
+"setting_developer_device_id_title" = "设备 ID";
+"setting_developer_device_id_unavailable" = "不可用";
+"setting_developer_copied" = "已复制";
+"setting_developer_flags_title" = "功能开关";
+"setting_developer_mode_on" = "开发者模式已开启";
+"setting_developer_mode_off" = "开发者模式已关闭";

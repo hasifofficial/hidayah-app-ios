@@ -18,27 +18,18 @@ enum FeatureFlagValue: Equatable, Sendable {
 ///
 /// A flag is left out, so the app's built-in default applies, when its type
 /// is unknown, its value doesn't match its type, or this app is older than
-/// its `minVersion.ios`. A file with a newer schema or a repeated key is
-/// rejected whole, so the last good copy stays in use.
+/// its `minVersion.ios`. A response with a repeated key is rejected whole,
+/// so the last good copy stays in use.
 struct FeatureFlagConfig: Equatable, Sendable {
-    /// The newest `schemaVersion` this app understands.
-    static let supportedSchemaVersion = 1
-
-    let updatedAt: String?
     let flags: [String: FeatureFlagValue]
 
     enum ResolveFailure: Error, Equatable {
-        case unsupportedSchema(Int)
         case duplicateKey(String)
     }
 
     /// Checks `response`, keeping the flags that apply to `appVersion`
     /// (such as "2.0") on iOS.
     static func resolve(_ response: FeatureFlagResponse, appVersion: String) throws -> FeatureFlagConfig {
-        guard response.schemaVersion <= supportedSchemaVersion else {
-            throw ResolveFailure.unsupportedSchema(response.schemaVersion)
-        }
-
         var flags: [String: FeatureFlagValue] = [:]
         var seenKeys: Set<String> = []
 
@@ -58,7 +49,7 @@ struct FeatureFlagConfig: Equatable, Sendable {
             }
         }
 
-        return FeatureFlagConfig(updatedAt: response.updatedAt, flags: flags)
+        return FeatureFlagConfig(flags: flags)
     }
 
     private static let platform = "ios"
@@ -103,6 +94,13 @@ enum AppVersion {
     /// This build's `CFBundleShortVersionString`.
     static var current: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    }
+
+    /// The OS version, such as "17.4" or "17.4.1".
+    static var currentOS: String {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        let base = "\(version.majorVersion).\(version.minorVersion)"
+        return version.patchVersion > 0 ? "\(base).\(version.patchVersion)" : base
     }
 
     private static func parts(_ version: String) -> [Int] {
