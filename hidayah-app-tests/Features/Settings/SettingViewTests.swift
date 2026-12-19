@@ -39,6 +39,7 @@ final class SettingsViewTests: ViewsTestCase {
         onOpenTrackerSettings: (() -> Void)? = nil,
         onOpenWidgetGuide: (() -> Void)? = nil,
         onOpenQuranSettings: (() -> Void)? = nil,
+        onOpenMathuratSettings: (() -> Void)? = nil,
         onOpenHisnSettings: (() -> Void)? = nil,
         rakaatFocusMode: Binding<Bool>? = nil,
         languageStore: AppLanguageStore = AppLanguageStore(domain: SettingsViewTests.languageDomain)
@@ -50,6 +51,7 @@ final class SettingsViewTests: ViewsTestCase {
                     onOpenTrackerSettings: onOpenTrackerSettings,
                     onOpenWidgetGuide: onOpenWidgetGuide,
                     onOpenQuranSettings: onOpenQuranSettings,
+                    onOpenMathuratSettings: onOpenMathuratSettings,
                     onOpenHisnSettings: onOpenHisnSettings,
                     rakaatFocusMode: rakaatFocusMode,
                     languageStore: languageStore
@@ -144,36 +146,24 @@ final class SettingsViewTests: ViewsTestCase {
         // Arrange
         ViewsFixtures.route()
         var quranOpened = 0
+        var mathuratOpened = 0
         var hisnOpened = 0
         let host = makeHost(
             makeViewModel(),
             onOpenQuranSettings: { quranOpened += 1 },
+            onOpenMathuratSettings: { mathuratOpened += 1 },
             onOpenHisnSettings: { hisnOpened += 1 }
         )
 
         // Act
         host.tap("Quran Settings")
+        host.tap("Al-Mathurat Settings")
         host.tap("Hisnul Muslim Settings")
 
         // Assert
         XCTAssertEqual(quranOpened, 1)
+        XCTAssertEqual(mathuratOpened, 1)
         XCTAssertEqual(hisnOpened, 1)
-    }
-
-    func test_settingsView_should_openMathuratReadingSettings_when_rowTapped() {
-        // Arrange
-        ViewsFixtures.route()
-        let host = makeHost(makeViewModel())
-
-        // Act
-        host.tap("Al-Mathurat Settings")
-        host.pump(0.6)
-
-        // Assert
-        XCTAssertTrue(host.contains("Arabic Text Size"))
-        XCTAssertTrue(host.contains("Show Translation"))
-        XCTAssertFalse(host.contains("Show Notes"))
-        XCTAssertFalse(host.contains("Reading Mode"))
     }
 
     func test_settingsView_should_callNavigationHandlers() {

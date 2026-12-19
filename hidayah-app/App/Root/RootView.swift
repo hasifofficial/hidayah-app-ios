@@ -248,6 +248,7 @@ struct RootView: View {
                 taskManager: taskManager,
                 rakaatFocusMode: $rakaatViewModel.usesFocusScreen,
                 prayerManager: prayerManager,
+                mathuratViewModel: mathuratViewModel,
                 hisnViewModel: hisnViewModel,
                 initialPath: router.settingsPath
             )
@@ -821,6 +822,7 @@ private struct SettingsSheet: View {
     /// at once on a counter screen open behind the sheet.
     @Binding var rakaatFocusMode: Bool
     let prayerManager: PrayerTimesManager
+    let mathuratViewModel: MathuratViewModel
     let hisnViewModel: HisnulMuslimViewModel
 
     @Environment(\.dismiss) private var dismiss
@@ -835,10 +837,12 @@ private struct SettingsSheet: View {
         taskManager: TaskManager,
         rakaatFocusMode: Binding<Bool>,
         prayerManager: PrayerTimesManager,
+        mathuratViewModel: MathuratViewModel,
         hisnViewModel: HisnulMuslimViewModel,
         initialPath: [SettingsRoute] = []
     ) {
         self.taskManager = taskManager
+        self.mathuratViewModel = mathuratViewModel
         self.hisnViewModel = hisnViewModel
         _rakaatFocusMode = rakaatFocusMode
         self.prayerManager = prayerManager
@@ -871,6 +875,9 @@ private struct SettingsSheet: View {
                 },
                 onOpenQuranSettings: {
                     path.append(.quranSettings)
+                },
+                onOpenMathuratSettings: {
+                    path.append(.mathuratSettings)
                 },
                 onOpenHisnSettings: {
                     path.append(.hisnSettings)
@@ -943,6 +950,8 @@ private struct SettingsSheet: View {
                     PrayerPlaceView(viewModel: prayerSettingsViewModel)
                 case .quranSettings:
                     QuranSettingsView(viewModel: viewModel)
+                case .mathuratSettings:
+                    MathuratSettingsView(viewModel: mathuratViewModel)
                 case .hisnSettings:
                     HisnSettingsView(viewModel: hisnViewModel)
                 case .manageCategories:

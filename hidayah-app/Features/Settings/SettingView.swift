@@ -15,6 +15,7 @@ struct SettingsView: View {
     var onOpenHomeShortcuts: (() -> Void)? = nil
     var onOpenPrayerSettings: (() -> Void)? = nil
     var onOpenQuranSettings: (() -> Void)? = nil
+    var onOpenMathuratSettings: (() -> Void)? = nil
     var onOpenHisnSettings: (() -> Void)? = nil
     /// The Rakaat counter's focus mode. The Rakaat section is left out when
     /// nil.
@@ -31,7 +32,6 @@ struct SettingsView: View {
 
     @State private var safariURL: URL?
     @State private var showingMail = false
-    @State private var showingMathuratReadingSettings = false
     @State private var showingWhatsNew = false
     @State private var showingAppearanceSelection = false
     @State private var showingLanguageSelection = false
@@ -149,7 +149,7 @@ struct SettingsView: View {
                             comment: ""
                         )
                     ) {
-                        showingMathuratReadingSettings = true
+                        onOpenMathuratSettings?()
                     }
                 }
 
@@ -393,11 +393,6 @@ struct SettingsView: View {
                     comment: ""
                 )
             )
-        }
-        .sheet(isPresented: $showingMathuratReadingSettings) {
-            ReadingSettingsView(book: .mathurat)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingWhatsNew) {
             if let whatsNewRelease {

@@ -211,5 +211,6 @@ enum SettingsRoute: Hashable {
     case prayerAdjustments
     case prayerPlace
     case quranSettings
+    case mathuratSettings
     case hisnSettings
 }
