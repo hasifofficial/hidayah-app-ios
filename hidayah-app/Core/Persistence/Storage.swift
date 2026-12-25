@@ -37,6 +37,7 @@ class Storage {
         case trackerActiveDayKey
         case trackerStartDayKey
         case trackerDayStartMinutes
+        case trackerCategoryOrder
         case hasMigratedToSwiftData
         case whatsNewLastSeenVersion
         case homeShortcuts

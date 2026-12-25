@@ -103,7 +103,7 @@ final class WidgetGuideViewModel {
     }
 
     var upcomingTasks: [TaskDetails] {
-        taskManager.tasks
+        taskManager.orderedTasks
             .filter { !$0.isCompleted }
             .prefix(3)
             .map { $0 }
