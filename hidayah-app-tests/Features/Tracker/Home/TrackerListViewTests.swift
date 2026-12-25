@@ -83,6 +83,38 @@ final class TrackerListViewTests: XCTestCase {
         XCTAssertFalse(taskManager.tasks.contains(where: \.isCompleted))
     }
 
+    func test_editMode_should_showReorderHandles() {
+        // Arrange
+        let (taskManager, _, _) = makeTrackerFixture(start: Date())
+        let host = makeHost(taskManager)
+        let shownBefore = host.contains("Reorder Dhikr")
+
+        // Act
+        host.tap("Edit")
+        host.pump(0.3)
+
+        // Assert
+        XCTAssertFalse(shownBefore)
+        XCTAssertTrue(host.contains("Reorder Dhikr"))
+    }
+
+    func test_moveActions_should_reorderTasksOnTheCard() {
+        // Arrange
+        let (taskManager, _, _) = makeTrackerFixture(start: Date())
+        let host = makeHost(taskManager)
+        host.tap("Edit")
+        host.pump(0.3)
+
+        // Act
+        host.performCustomAction("Move Up", on: "Reorder Recite Quran")
+        host.pump(0.3)
+        host.performCustomAction("Move Down", on: "Reorder Fajr prayer")
+        host.pump(0.3)
+
+        // Assert
+        XCTAssertEqual(taskManager.tasks.map(\.name), ["Recite Quran", "Fajr prayer", "Dhikr"])
+    }
+
     func test_tappingDone_should_leaveEditMode() {
         // Arrange
         let (taskManager, _, _) = makeTrackerFixture(start: Date())
