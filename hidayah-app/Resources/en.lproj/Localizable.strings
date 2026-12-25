@@ -181,6 +181,9 @@
 "tracker_edit_done" = "Done";
 "tracker_arrange_title" = "Rearrange";
 "tracker_arrange_categories_note" = "Drag to change the order of your categories. To rearrange tasks, tap the pencil on a category’s card.";
+"tracker_reorder_task_format" = "Reorder %@";
+"tracker_move_up" = "Move Up";
+"tracker_move_down" = "Move Down";
 "tracker_today_tasks_title" = "Today’s Tasks";
 "tracker_empty_title" = "No tracker tasks";
 "tracker_empty_subtitle" = "Add a task or category to start tracking your daily progress.";

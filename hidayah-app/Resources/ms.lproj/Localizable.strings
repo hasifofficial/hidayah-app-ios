@@ -181,6 +181,9 @@
 "tracker_edit_done" = "Selesai";
 "tracker_arrange_title" = "Susun Semula";
 "tracker_arrange_categories_note" = "Seret untuk mengubah susunan kategori. Untuk menyusun semula tugasan, ketik ikon pensel pada kad kategori.";
+"tracker_reorder_task_format" = "Susun semula %@";
+"tracker_move_up" = "Alih ke Atas";
+"tracker_move_down" = "Alih ke Bawah";
 "tracker_today_tasks_title" = "Tugasan Hari Ini";
 "tracker_empty_title" = "Tiada tugasan penjejak";
 "tracker_empty_subtitle" = "Tambah tugasan atau kategori untuk mula menjejak kemajuan harian anda.";
