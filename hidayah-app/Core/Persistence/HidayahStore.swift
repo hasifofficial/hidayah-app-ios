@@ -952,7 +952,14 @@ final class HidayahStore {
             let shouldWrite = changedIDs == nil
                 || changedIDs?.contains(task.id) == true
                 || remaining[task.id] == nil
-            guard shouldWrite else { continue }
+            guard shouldWrite else {
+                // Deleting or moving a task shifts the others, so keep every
+                // position in step with the list.
+                if let stored = remaining[task.id], stored.sortOrder != index {
+                    stored.sortOrder = index
+                }
+                continue
+            }
 
             if let stored = remaining.removeValue(forKey: task.id) {
                 stored.name = task.name

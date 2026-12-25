@@ -182,6 +182,20 @@ final class HidayahStoreTests: XCTestCase {
         XCTAssertEqual(loaded[2].category, .default(.isha))
     }
 
+    func test_saveTasks_should_keepOrderAfterADeletion() {
+        // Arrange
+        var tasks = [makeTask("A"), makeTask("B"), makeTask("C"), makeTask("D")]
+        sut.saveTasks(tasks)
+        let deleted = [tasks.removeFirst().id, tasks.removeFirst().id]
+        sut.saveTasks(tasks, changedIDs: [], deletedIDs: Set(deleted))
+
+        // Act
+        sut.saveTasks(tasks, changedIDs: [tasks[1].id])
+
+        // Assert
+        XCTAssertEqual(sut.loadTrackerData().tasks.map(\.name), ["C", "D"])
+    }
+
     func test_saveTasks_should_writeOnlyChangedAndNewTasks() {
         // Arrange
         var tasks = [makeTask("A"), makeTask("B")]
