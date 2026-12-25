@@ -305,7 +305,7 @@ struct HomeView: View {
     }
 
     private var trackerSnapshot: TrackerSnapshot {
-        let tasks = taskManager.tasks
+        let tasks = taskManager.orderedTasks
 
         return TrackerSnapshot(
             completed: tasks.filter(\.isCompleted).count,

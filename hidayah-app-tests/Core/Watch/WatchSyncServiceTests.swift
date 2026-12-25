@@ -56,6 +56,21 @@ final class WatchSyncServiceTests: XCTestCase {
         )
     }
 
+    func test_makeSnapshot_should_followTheArrangedCategoryOrder() {
+        // Arrange
+        let manager = makeManager(tasks: [
+            makeTask("Fajr prayer"),
+            makeTask("Before sleep", category: .default(.bedtime))
+        ])
+        manager.moveCategories(fromOffsets: [DefaultCategory.allCases.count - 1], toOffset: 0)
+
+        // Act
+        let snapshot = WatchSyncService.makeSnapshot(from: manager, now: clock.now)
+
+        // Assert
+        XCTAssertEqual(snapshot.tasks.map(\.name), ["Before sleep", "Fajr prayer"])
+    }
+
     // MARK: - Completions
 
     func test_handle_should_applyCompletionToTaskManager() {

@@ -121,7 +121,7 @@ final class WatchSyncService: NSObject {
         let nextDayStart = TrackerDayKey.nextDayStart(after: now)
         return WatchTrackerSnapshot(
             dayKey: taskManager.activeDayKey ?? TrackerDayKey.today(now: now),
-            tasks: taskManager.tasks,
+            tasks: taskManager.orderedTasks,
             currentStreak: taskManager.stats.currentStreak,
             nextDayStart: nextDayStart,
             nextDayKey: nextDayStart.map { TrackerDayKey.today(now: $0) },

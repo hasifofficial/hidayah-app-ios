@@ -763,6 +763,8 @@ final class StoredHisnBookmark {
 struct TrackerStorageSnapshot {
     let tasks: [TaskDetails]
     let customCategories: [CustomCategory]
+    /// Category IDs in the order the user arranged them; empty until then.
+    let categoryOrder: [String]
     let history: [TrackerDayRecord]
     let activeDayKey: String?
     let startDayKey: String?
@@ -926,6 +928,7 @@ final class HidayahStore {
         return TrackerStorageSnapshot(
             tasks: tasks,
             customCategories: customCategories,
+            categoryOrder: Storage.load(key: .trackerCategoryOrder) as? [String] ?? [],
             history: loadHistorySummaries(),
             activeDayKey: Storage.load(key: .trackerActiveDayKey) as? String,
             startDayKey: Storage.load(key: .trackerStartDayKey) as? String
@@ -1123,6 +1126,11 @@ final class HidayahStore {
         }
     }
 
+    func saveCategoryOrder(_ categoryIDs: [String]) {
+        guard isPersistent else { return }
+        Storage.save(.trackerCategoryOrder, categoryIDs)
+    }
+
     func resetTracker() {
         deleteAll(StoredTask.self)
         deleteAll(StoredCategory.self)
@@ -1133,6 +1141,7 @@ final class HidayahStore {
 
         Storage.delete(.trackerActiveDayKey)
         Storage.delete(.trackerStartDayKey)
+        Storage.delete(.trackerCategoryOrder)
     }
 
     // MARK: - Bookmarks

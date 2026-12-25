@@ -5,6 +5,7 @@
 //  Created by Mohammad Hasif Afiq on 02/11/2026.
 //
 
+import SwiftUI
 import WidgetKit
 import Observation
 
@@ -13,6 +14,8 @@ import Observation
 class TaskManager {
     var tasks: [TaskDetails] = []
     var customCategories: [CustomCategory] = []
+    /// Category IDs in the order the user arranged them; empty until then.
+    private(set) var categoryOrder: [String] = []
     var history: [TrackerDayRecord] = []
     var activeDayKey: String?
     var startDayKey: String?
@@ -236,12 +239,68 @@ class TaskManager {
         invalidateStats()
     }
 
+    /// Every category in the user's order. Ones not arranged yet, such as a
+    /// new custom category, come last in their usual order.
     func allCategories() -> [Category] {
         let defaultCategories = DefaultCategory.allCases.map { Category.default($0) }
         let customCategories = customCategories.map { Category.custom($0) }
-        return defaultCategories + customCategories
+        let categories = defaultCategories + customCategories
+        guard !categoryOrder.isEmpty else { return categories }
+
+        return Self.sorted(categories, by: categoryOrder, id: \.id)
     }
-    
+
+    /// Today's tasks in the order the tracker shows them: by category, then
+    /// by their place in it.
+    var orderedTasks: [TaskDetails] {
+        Self.sorted(tasks, by: allCategories().map(\.id), id: \.category.id)
+    }
+
+    /// Sorts `items` by where their ID is in `order`, unknown IDs last,
+    /// keeping the current order between equals.
+    private static func sorted<T>(
+        _ items: [T],
+        by order: [String],
+        id: (T) -> String
+    ) -> [T] {
+        let ranks = Dictionary(
+            zip(order, order.indices),
+            uniquingKeysWith: { first, _ in first }
+        )
+        return items.enumerated()
+            .map { (rank: ranks[id($0.element)] ?? .max, offset: $0.offset, item: $0.element) }
+            .sorted { ($0.rank, $0.offset) < ($1.rank, $1.offset) }
+            .map(\.item)
+    }
+
+    /// Moves categories, by their positions in `allCategories()`.
+    func moveCategories(fromOffsets source: IndexSet, toOffset destination: Int) {
+        var categoryIDs = allCategories().map(\.id)
+        categoryIDs.move(fromOffsets: source, toOffset: destination)
+        categoryOrder = categoryIDs
+        store.saveCategoryOrder(categoryIDs)
+        updateWidget()
+    }
+
+    /// Moves tasks within `category`, by their positions in `tasks(for:)`.
+    /// Tasks in other categories stay where they are.
+    func moveTasks(
+        in category: Category,
+        fromOffsets source: IndexSet,
+        toOffset destination: Int
+    ) {
+        let slots = tasks.indices.filter { tasks[$0].category.id == category.id }
+        var moved = slots.map { tasks[$0] }
+        moved.move(fromOffsets: source, toOffset: destination)
+
+        var reordered = tasks
+        for (slot, task) in zip(slots, moved) {
+            reordered[slot] = task
+        }
+        tasks = reordered
+        saveData()
+    }
+
     func tasks(for category: Category) -> [TaskDetails] {
         tasks.filter { $0.category.id == category.id }
     }
@@ -383,6 +442,7 @@ class TaskManager {
 
         tasks = []
         customCategories = []
+        categoryOrder = []
         history = []
         activeDayKey = todayKey
         startDayKey = activeDayKey
@@ -494,6 +554,7 @@ extension TaskManager {
         let snapshot = store.loadTrackerData()
         tasks = snapshot.tasks
         customCategories = snapshot.customCategories
+        categoryOrder = snapshot.categoryOrder
         history = snapshot.history
         activeDayKey = snapshot.activeDayKey
         startDayKey = snapshot.startDayKey
@@ -511,6 +572,7 @@ extension TaskManager {
 
         onTrackerChange?()
 
+        let tasks = orderedTasks
         let completed = tasks.filter { $0.isCompleted }.count
         let total = tasks.count
         let progress = total > 0
