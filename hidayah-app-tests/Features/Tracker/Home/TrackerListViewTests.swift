@@ -178,6 +178,19 @@ final class TrackerListViewTests: XCTestCase {
         XCTAssertTrue(host.contains("Add a New Task"))
     }
 
+    func test_rearrangeButton_should_pushArrangeScreen() {
+        // Arrange
+        let (taskManager, _, _) = makeTrackerFixture(start: Date())
+        let host = makeHost(taskManager)
+
+        // Act
+        host.tapButton("Rearrange")
+        host.pump(0.8)
+
+        // Assert
+        XCTAssertTrue(host.contains("Drag to change the order of your categories."))
+    }
+
     func test_addCategoryButton_should_pushAddCategory() {
         // Arrange
         let (taskManager, _, _) = makeTrackerFixture(start: Date())

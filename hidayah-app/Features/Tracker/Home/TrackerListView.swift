@@ -11,6 +11,7 @@ struct TrackerListContentView: View {
     @Environment(TaskManager.self) private var taskManager
     @State private var showingAddCategory = false
     @State private var showingAddTask = false
+    @State private var showingArrange = false
 
     let onOpenCalendar: () -> Void
     let onOpenAchievements: () -> Void
@@ -45,6 +46,10 @@ struct TrackerListContentView: View {
                     Text("\(completedCount)/\(taskManager.tasks.count)")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(.textGray)
+
+                    if !taskManager.tasks.isEmpty {
+                        arrangeButton
+                    }
                 }
                 .padding(.horizontal, 4)
                 .padding(.top, 4)
@@ -110,6 +115,9 @@ struct TrackerListContentView: View {
             AddTaskView()
                 .environment(taskManager)
         }
+        .navigationDestination(isPresented: $showingArrange) {
+            TrackerArrangeView(taskManager: taskManager)
+        }
         .onAppear {
             taskManager.loadTasks()
         }
@@ -133,6 +141,24 @@ struct TrackerListContentView: View {
                 showingAddCategory = true
             }
         }
+    }
+
+    private var arrangeButton: some View {
+        Button {
+            showingArrange = true
+        } label: {
+            Label(
+                NSLocalizedString("tracker_arrange_title", comment: ""),
+                systemImage: "arrow.up.arrow.down"
+            )
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundColor(.lightGreen)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(Color.lightGreen.opacity(0.12), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("trackerArrangeButton")
     }
 
     private var emptyState: some View {
