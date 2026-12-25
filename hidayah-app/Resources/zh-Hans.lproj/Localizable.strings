@@ -179,6 +179,8 @@
 "tracker_tasks_completed_format" = "已完成%d/%d";
 "tracker_edit" = "编辑";
 "tracker_edit_done" = "完成";
+"tracker_arrange_title" = "重新排序";
+"tracker_arrange_categories_note" = "拖动即可更改类别的顺序。如需重新排列任务，请点按类别卡片上的铅笔图标。";
 "tracker_today_tasks_title" = "今日任务";
 "tracker_empty_title" = "没有追踪任务";
 "tracker_empty_subtitle" = "添加任务或类别，开始追踪您的每日进度。";

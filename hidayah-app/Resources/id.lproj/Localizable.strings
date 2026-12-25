@@ -179,6 +179,8 @@
 "tracker_tasks_completed_format" = "%d dari %d selesai";
 "tracker_edit" = "Edit";
 "tracker_edit_done" = "Selesai";
+"tracker_arrange_title" = "Atur Ulang";
+"tracker_arrange_categories_note" = "Seret untuk mengubah urutan kategori. Untuk mengatur ulang tugas, ketuk ikon pensil pada kartu kategori.";
 "tracker_today_tasks_title" = "Tugas Hari Ini";
 "tracker_empty_title" = "Belum ada tugas pelacak";
 "tracker_empty_subtitle" = "Tambahkan tugas atau kategori untuk mulai melacak progres harian Anda.";
