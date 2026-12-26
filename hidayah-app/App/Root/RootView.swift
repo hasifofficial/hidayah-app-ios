@@ -80,6 +80,16 @@ struct RootView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var useSplitView = false
+    @State private var isSidebarOpen = false
+    /// Whether the window is wide enough for the sidebar to stay open.
+    @State private var keepsSidebarOpen = false
+    /// Whether the window has room for a list beside what is open from it.
+    @State private var fitsListAndDetail = true
+
+    @AppStorage(
+        Storage.StorageKey.quranReadingMode.rawValue,
+        store: Storage.userDefaults
+    ) private var readingMode = QuranReadingMode.list
     @State private var quranViewModel: SurahListViewModel
     @State private var bookmarkViewModel: BookmarkListViewModel
     @State private var noteListViewModel = QuranNoteListViewModel()
@@ -231,7 +241,8 @@ struct RootView: View {
         .tint(.lightGreen)
         .environment(router)
         .onAppear {
-            updateLayoutForCurrentTraits()        }
+            updateLayoutForCurrentTraits()
+        }
         .onChange(of: horizontalSizeClass) { _, _ in
             updateLayoutForCurrentTraits()
         }
@@ -316,31 +327,111 @@ struct RootView: View {
         useSplitView = horizontalSizeClass == .regular
     }
 
+    /// The sidebar beside the open screen, or beside a list and what is
+    /// open from it where both fit.
     private var splitView: some View {
-        NavigationSplitView {
-            List(selection: selectedTabBinding) {
-                ForEach(availability.visibleTabs) { tab in
-                    Label {
-                        Text(tab.title)
-                    } icon: {
-                        tabIcon(
-                            tab,
-                            selected: router.selectedTab == tab
-                        )
-                    }
-                    .tag(tab)
+        Group {
+            if fitsListAndDetail, let split = ListDetailPath(router.currentPath) {
+                listDetailSplitView(split)
+            } else {
+                NavigationSplitView(columnVisibility: sidebarVisibility(hidden: .detailOnly)) {
+                    sidebar
+                } detail: {
+                    selectedTabContent
                 }
             }
-            .listStyle(.sidebar)
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                sidebarLogo
-            }
-        } detail: {
-            selectedTabContent
         }
         .navigationSplitViewStyle(.balanced)
+        .onGeometryChange(for: Bool.self) { $0.size.width >= Self.minWidthForOpenSidebar } action: {
+            keepsSidebarOpen = $0
+        }
+        .onGeometryChange(for: Bool.self) { $0.size.width >= Self.minWidthForListAndDetail } action: {
+            fitsListAndDetail = $0
+        }
+        .onChange(of: keepsSidebarOpen, initial: true) { _, keepsOpen in
+            isSidebarOpen = keepsOpen
+        }
+    }
+
+    private func listDetailSplitView(_ split: ListDetailPath) -> some View {
+        let path = Binding(
+            get: { ListDetailPath(router.currentPath) ?? split },
+            set: { router.currentPath = $0.path }
+        )
+
+        return NavigationSplitView(columnVisibility: sidebarVisibility(hidden: .doubleColumn)) {
+            sidebar
+        } content: {
+            ReadingListColumn(
+                path: path,
+                // From the sidebar there is nowhere to go back to.
+                onLeave: router.selectedTab == .reading
+                    ? nil
+                    : { router.currentPath = split.before },
+                destination: { route in destination(for: route) }
+            )
+            .id([split.root] + split.before)
+            .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 400)
+        } detail: {
+            ReadingDetailColumn(
+                path: path,
+                destination: { route in destination(for: route) }
+            )
+        }
+    }
+
+    private var sidebar: some View {
+        SidebarView(
+            selection: router.sidebarItem,
+            onSelect: { item in
+                router.open(item)
+                // Where the sidebar would squeeze the screen, it only stays
+                // open to choose from.
+                if !keepsSidebarOpen {
+                    withAnimation { isSidebarOpen = false }
+                }
+            },
+            onOpenSettings: { router.settingsPresented = true }
+        )
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
+        .toolbar {
+            sidebarLogo
+        }
+    }
+
+    /// The columns to show: all of them with the sidebar open, `hidden`
+    /// without it, and only the page while the Mushaf is open.
+    private func sidebarVisibility(
+        hidden: NavigationSplitViewVisibility
+    ) -> Binding<NavigationSplitViewVisibility> {
+        Binding(
+            get: {
+                if isMushafOpen { return .detailOnly }
+                return isSidebarOpen ? .all : hidden
+            },
+            set: { visibility in
+                guard !isMushafOpen else { return }
+                isSidebarOpen = visibility != hidden && visibility != .detailOnly
+            }
+        )
+    }
+
+    /// The narrowest window that shows the sidebar beside its content from
+    /// the start: an iPad in landscape. An unfolded Duo and an iPad held
+    /// upright keep it behind its button.
+    private nonisolated static let minWidthForOpenSidebar: CGFloat = 1000
+
+    /// The narrowest window that shows a list beside a surah or chapter. In
+    /// a smaller iPad window the page opens over the list, as on a phone.
+    private nonisolated static let minWidthForListAndDetail: CGFloat = 700
+
+    /// Whether the screen on top is a surah shown as Mushaf pages, which
+    /// take the whole screen.
+    private var isMushafOpen: Bool {
+        guard case .surahDetail = router.currentPath.last else { return false }
+        return readingMode == .mushaf
     }
 
     @ToolbarContentBuilder
@@ -369,17 +460,6 @@ struct RootView: View {
         Binding(
             get: { router.selectedTab },
             set: { router.selectTab($0, clearingPaths: useSplitView) }
-        )
-    }
-
-    private var selectedTabBinding: Binding<AppTab?> {
-        Binding(
-            get: { router.selectedTab },
-            set: { selectedTab in
-                if let selectedTab {
-                    router.selectTab(selectedTab, clearingPaths: true)
-                }
-            }
         )
     }
 
@@ -556,6 +636,11 @@ struct RootView: View {
             )
             .navigationDestination(for: AppRoute.self) { route in
                 destination(for: route)
+                    // The sidebar opens a feature directly, so there is no
+                    // Reading page to go back to.
+                    .navigationBarBackButtonHidden(
+                        useSplitView && router.readingPath == [route] && router.sidebarItem != nil
+                    )
             }
         }
     }
@@ -713,6 +798,7 @@ struct RootView: View {
                 chapterID: id,
                 onOpenSettings: { router.settingsPresented = true }
             )
+            .id(route)
         case .tasbih:
             tasbihDestination
         case .qibla:
@@ -750,6 +836,8 @@ struct RootView: View {
                 title: title,
                 bookmarkedAyah: bookmarkedAyah
             )
+            // Another surah chosen beside the list is a new screen.
+            .id(route)
         case .trackerCalendar:
             TrackerCalendarView(
                 taskManager: taskManager,

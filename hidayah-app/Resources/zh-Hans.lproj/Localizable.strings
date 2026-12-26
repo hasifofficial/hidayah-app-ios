@@ -993,3 +993,12 @@
 "setting_developer_flags_title" = "功能开关";
 "setting_developer_mode_on" = "开发者模式已开启";
 "setting_developer_mode_off" = "开发者模式已关闭";
+
+/* Sidebar sections on iPad and an unfolded iPhone Duo */
+"sidebar_read_title" = "阅读";
+"sidebar_pray_title" = "礼拜";
+"sidebar_track_title" = "追踪";
+
+/* Shown beside a list until a surah or chapter is chosen */
+"list_detail_empty_title" = "选择要阅读的内容";
+"common_back" = "返回";

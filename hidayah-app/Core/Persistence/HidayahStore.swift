@@ -1162,6 +1162,8 @@ final class HidayahStore {
 
     @discardableResult
     func toggleBookmark(_ bookmark: SurahBookmark) -> [SurahBookmark] {
+        defer { NotificationCenter.default.post(name: .quranMarksDidChange, object: nil) }
+
         let key = "\(bookmark.surahNumber)-\(bookmark.numberInSurah)"
         var descriptor = FetchDescriptor<StoredBookmark>(
             predicate: #Predicate { $0.key == key }
@@ -1261,4 +1263,10 @@ final class HidayahStore {
             )
         }
     }
+}
+
+extension Notification.Name {
+    /// A Quran bookmark or note was added, edited or removed, so lists
+    /// showing them can catch up.
+    static let quranMarksDidChange = Notification.Name("quranMarksDidChange")
 }
