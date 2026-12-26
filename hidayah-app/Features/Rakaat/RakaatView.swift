@@ -19,6 +19,7 @@ struct RakaatView: View {
     @State private var showingTashahhudInfo = false
     /// When focus mode last went dark; the drift counts from here.
     @State private var darkSince: Date?
+    @State private var setupWidth: CGFloat = 0
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -111,17 +112,15 @@ struct RakaatView: View {
                     focusModeRow
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 16)
-            .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
+            .exactContentWidth { setupWidth = $0 }
         }
         .safeAreaInset(edge: .bottom) {
             startButton
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
                 .padding(.bottom, 12)
-                .frame(maxWidth: 560)
         }
         .sheet(isPresented: $showingGuide) {
             RakaatGuideView()
@@ -268,10 +267,14 @@ struct RakaatView: View {
         viewModel.prayer = .custom(rakaat: clamped)
     }
 
-    /// Every choice visible at once: two rows of three.
+    /// Every choice visible at once: two rows of three, or one row of six
+    /// on wide screens.
     private var prayerPills: some View {
         LazyVGrid(
-            columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
+            columns: Array(
+                repeating: GridItem(.flexible(), spacing: 8),
+                count: setupWidth >= ContentWidth.minForTwoColumns ? 6 : 3
+            ),
             spacing: 8
         ) {
             ForEach(RakaatPrayer.presets) { prayer in
