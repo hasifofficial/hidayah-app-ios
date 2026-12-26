@@ -443,6 +443,7 @@
 "home_shortcuts_selected_title" = "Di Utama";
 "home_shortcuts_available_title" = "Ciri Lain";
 "home_shortcuts_footer" = "Pilih sehingga %d pintasan. Seret untuk menyusun semula. Semua sentiasa di hujung.";
+"home_shortcuts_wide_footer" = "Pilih %1$d hingga %2$d pintasan. Seret untuk menyusun semula. Skrin sempit hanya memaparkan %3$d yang pertama. Semua sentiasa di hujung.";
 "home_shortcuts_full_footer" = "Buang satu pintasan untuk menambah yang lain.";
 "home_shortcuts_reset" = "Set Semula ke Asal";
 "home_shortcuts_add_accessibility" = "Tambah %@";

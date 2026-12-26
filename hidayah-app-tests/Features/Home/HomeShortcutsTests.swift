@@ -33,13 +33,13 @@ final class HomeShortcutsTests: XCTestCase {
 
     func test_decode_should_capAtLimit() {
         // Arrange
-        let raw = "tracker,tasbih,mathurat,quran"
+        let raw = "tracker,tasbih,mathurat,quran,qibla,hisn,qada"
 
         // Act
         let features = HomeShortcuts.decode(raw)
 
         // Assert
-        XCTAssertEqual(features, [.tracker, .tasbih, .mathurat])
+        XCTAssertEqual(features, [.tracker, .tasbih, .mathurat, .quran, .qibla, .hisn])
     }
 
     func test_saveAndLoad_should_roundTrip() throws {
@@ -53,5 +53,68 @@ final class HomeShortcutsTests: XCTestCase {
         // Assert
         XCTAssertEqual(loaded, [.tasbih, .tracker])
         XCTAssertEqual(store.string(forKey: "homeShortcuts"), "tasbih,tracker")
+    }
+
+    func test_features_should_showOnlyPicked_when_onIPhone() {
+        // Arrange
+        let widths: [CGFloat] = [0, 343, 370, 408]
+
+        // Act
+        let rows = widths.map { HomeShortcuts.features(picked: [.tracker, .tasbih], fitting: $0) }
+
+        // Assert
+        XCTAssertEqual(rows, Array(repeating: [.tracker, .tasbih], count: widths.count))
+    }
+
+    func test_features_should_addExtrasAfterPicked_when_wide() {
+        // Arrange
+        let picked: [AppFeature] = [.tracker, .tasbih]
+
+        // Act
+        let medium = HomeShortcuts.features(picked: picked, fitting: 700)
+        let wide = HomeShortcuts.features(picked: picked, fitting: 1000)
+
+        // Assert
+        XCTAssertEqual(medium, [.tracker, .tasbih, .quran, .mathurat, .hisn])
+        XCTAssertEqual(wide, medium + [.qibla])
+    }
+
+    func test_features_should_skipDisabledFeatures_when_wide() {
+        // Arrange
+        let disabled: Set<AppFeature> = [.quran, .hisn]
+
+        // Act
+        let features = HomeShortcuts.features(picked: HomeShortcuts.defaults, fitting: 802) {
+            !disabled.contains($0)
+        }
+
+        // Assert
+        XCTAssertEqual(features, [.mathurat, .tasbih, .qibla, .rakaat, .qada, .prayer])
+    }
+
+    func test_features_should_showExactlyPicked_when_enoughForWide() {
+        // Arrange
+        let picked: [AppFeature] = [.haid, .tracker, .qibla, .quran]
+
+        // Act
+        let wide = HomeShortcuts.features(picked: picked, fitting: 1000)
+        let narrow = HomeShortcuts.features(picked: picked, fitting: 370)
+
+        // Assert
+        XCTAssertEqual(wide, picked)
+        XCTAssertEqual(narrow, [.haid, .tracker, .qibla])
+    }
+
+    func test_features_should_leaveOutHaid_unlessPicked() {
+        // Arrange
+        let width: CGFloat = 3000
+
+        // Act
+        let automatic = HomeShortcuts.features(picked: HomeShortcuts.defaults, fitting: width)
+        let picked = HomeShortcuts.features(picked: [.haid], fitting: width)
+
+        // Assert
+        XCTAssertFalse(automatic.contains(.haid))
+        XCTAssertEqual(picked.first, .haid)
     }
 }

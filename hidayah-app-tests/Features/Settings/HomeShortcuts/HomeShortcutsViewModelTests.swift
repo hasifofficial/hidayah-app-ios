@@ -98,6 +98,52 @@ final class HomeShortcutsViewModelTests: XCTestCase {
         XCTAssertEqual(HomeShortcuts.load(from: store), [.quran, .mathurat, .tasbih])
     }
 
+    // MARK: Wide screens
+
+    func test_init_should_listWhatHomeShows_when_wide() {
+        // Arrange
+        // A fresh store with nothing saved.
+
+        // Act
+        let vm = HomeShortcutsViewModel(store: store, isWide: true)
+
+        // Assert
+        XCTAssertEqual(vm.selected, [.quran, .mathurat, .tasbih, .hisn, .qibla, .rakaat])
+        XCTAssertFalse(vm.canAdd)
+        XCTAssertTrue(vm.isDefault)
+    }
+
+    func test_remove_should_keepEnoughForRow_when_wide() {
+        // Arrange
+        let vm = HomeShortcutsViewModel(store: store, isWide: true)
+
+        // Act
+        vm.remove(.quran)
+        vm.remove(.tasbih)
+        vm.remove(.hisn)
+
+        // Assert
+        let kept: [AppFeature] = [.mathurat, .hisn, .qibla, .rakaat]
+        XCTAssertEqual(vm.selected, kept)
+        XCTAssertEqual(
+            HomeShortcuts.features(picked: HomeShortcuts.load(from: store), fitting: 1000),
+            kept
+        )
+    }
+
+    func test_init_should_keepWidePicks_when_folded() {
+        // Arrange
+        let picked: [AppFeature] = [.tracker, .qada, .quran, .hisn, .tasbih]
+        HomeShortcuts.save(picked, to: store)
+
+        // Act
+        let vm = HomeShortcutsViewModel(store: store, isWide: false)
+
+        // Assert
+        XCTAssertEqual(vm.selected, picked)
+        XCTAssertTrue(vm.isWide)
+    }
+
     // MARK: Feature flags
 
     func test_init_should_hideDisabledFeatures() {
@@ -121,7 +167,7 @@ final class HomeShortcutsViewModelTests: XCTestCase {
         vm.add(.qibla)
 
         // Assert
-        XCTAssertEqual(HomeShortcuts.load(from: store), [.quran, .tasbih, .qibla])
+        XCTAssertEqual(HomeShortcuts.load(from: store), [.quran, .tasbih, .qibla, .mathurat])
         XCTAssertEqual(
             store.string(forKey: Storage.StorageKey.homeShortcuts.rawValue),
             "quran,tasbih,qibla,mathurat"

@@ -261,6 +261,7 @@ struct RootView: View {
                 prayerManager: prayerManager,
                 mathuratViewModel: mathuratViewModel,
                 hisnViewModel: hisnViewModel,
+                isWide: useSplitView,
                 initialPath: router.settingsPath
             )
             .presentationBackground(.sheetBackground)
@@ -912,6 +913,8 @@ private struct SettingsSheet: View {
     let prayerManager: PrayerTimesManager
     let mathuratViewModel: MathuratViewModel
     let hisnViewModel: HisnulMuslimViewModel
+    /// Whether the window behind the sheet is wide. The sheet itself isn't.
+    let isWide: Bool
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.featureAvailability) private var availability
@@ -927,11 +930,13 @@ private struct SettingsSheet: View {
         prayerManager: PrayerTimesManager,
         mathuratViewModel: MathuratViewModel,
         hisnViewModel: HisnulMuslimViewModel,
+        isWide: Bool,
         initialPath: [SettingsRoute] = []
     ) {
         self.taskManager = taskManager
         self.mathuratViewModel = mathuratViewModel
         self.hisnViewModel = hisnViewModel
+        self.isWide = isWide
         _rakaatFocusMode = rakaatFocusMode
         self.prayerManager = prayerManager
         _path = State(initialValue: initialPath)
@@ -993,7 +998,7 @@ private struct SettingsSheet: View {
                 switch route {
                 case .homeShortcuts:
                     HomeShortcutsView(
-                        viewModel: HomeShortcutsViewModel(availability: availability)
+                        viewModel: HomeShortcutsViewModel(availability: availability, isWide: isWide)
                     )
                 case .trackerSettings:
                     TrackerSettingsView(
