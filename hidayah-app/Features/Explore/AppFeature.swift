@@ -95,11 +95,14 @@ enum AppFeature: String, CaseIterable, Identifiable {
         }
     }
 
-    /// An asset image used instead of `icon`: Tasbih uses its bead icon.
+    /// An asset image used instead of `icon`: Tasbih uses its bead icon
+    /// and the rakaat counter a prayer mat, which SF Symbols lacks.
     var assetIcon: String? {
         switch self {
         case .tasbih:
             return "TasbihIconFill"
+        case .rakaat:
+            return "RakaatIconFill"
         default:
             return nil
         }

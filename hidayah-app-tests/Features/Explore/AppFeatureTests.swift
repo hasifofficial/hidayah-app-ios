@@ -48,6 +48,18 @@ final class AppFeatureTests: XCTestCase {
         XCTAssertNil(AppFeature.quran.assetIcon)
     }
 
+    func test_rakaat_should_usePrayerMatIcon() {
+        // Arrange
+        let feature = AppFeature.rakaat
+
+        // Act
+        let assetIcon = feature.assetIcon
+
+        // Assert
+        XCTAssertEqual(assetIcon, "RakaatIconFill")
+        XCTAssertNotNil(assetIcon.flatMap { UIImage(named: $0) })
+    }
+
     func test_illustrations_should_existInAssetCatalog() {
         // Arrange
         let names = AppFeature.allCases.map(\.illustration)
