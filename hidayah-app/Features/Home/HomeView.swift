@@ -38,6 +38,7 @@ struct HomeView: View {
     @Environment(\.featureAvailability) private var availability
     @Environment(\.quickAccessSurahNumbers) private var quickAccessSurahNumbers
     @State private var today = Date()
+    @State private var contentWidth: CGFloat = 0
     /// The user's chosen shortcuts, watched so Home updates as soon as
     /// they change in Settings.
     @AppStorage(
@@ -58,25 +59,28 @@ struct HomeView: View {
                     .padding(.bottom, 10)
                     .loadAnimation(delay: 0.04, offset: 12)
 
-                if showsPrayer || showsTracker || showsQada {
-                    todaySection
-                        .loadAnimation(delay: 0.08, offset: 12)
-                }
+                if showsTwoColumns {
+                    HStack(alignment: .top, spacing: 0) {
+                        todaySection
+                            .loadAnimation(delay: 0.08, offset: 12)
 
-                if availability.isEnabled(.quran) {
-                    quickAccess
-                        .loadAnimation(delay: 0.12, offset: 12)
-                }
+                        VStack(alignment: .leading, spacing: 12) {
+                            savedSections(asRows: true)
+                        }
+                        .readableColumn()
+                    }
+                } else {
+                    if showsToday {
+                        todaySection
+                            .loadAnimation(delay: 0.08, offset: 12)
+                    }
 
-                // A section shows only once it has bookmarks.
-                ForEach(bookmarkKinds.filter { bookmarkCount($0) > 0 }, id: \.self) { kind in
-                    bookmarksSection(kind)
-                        .loadAnimation(delay: 0.16, offset: 12)
+                    savedSections(asRows: false)
                 }
             }
             .padding(.top, 4)
             .padding(.bottom, 100)
-            .modifier(ExactProposedWidth())
+            .exactContentWidth { contentWidth = $0 }
         }
         .background {
             AppGradientBackground()
@@ -110,6 +114,43 @@ struct HomeView: View {
             if phase == .active {
                 today = now()
             }
+        }
+    }
+
+    // MARK: Columns
+
+    /// Today beside quick access and bookmarks, once there is room for both
+    /// and something to show in each.
+    private var showsTwoColumns: Bool {
+        contentWidth >= ContentWidth.minForTwoColumns
+            && showsToday
+            && (!quickAccessSurahs.isEmpty || !shownBookmarkKinds.isEmpty)
+    }
+
+    private var showsToday: Bool {
+        showsPrayer || showsTracker || showsQada
+    }
+
+    private var quickAccessSurahs: [SurahListResponse] {
+        guard availability.isEnabled(.quran) else { return [] }
+        return quranViewModel.surahs.quickAccessSurahs(quickAccessSurahNumbers)
+    }
+
+    /// A section shows only once it has bookmarks.
+    private var shownBookmarkKinds: [HomeBookmarkKind] {
+        bookmarkKinds.filter { bookmarkCount($0) > 0 }
+    }
+
+    /// Quick access and bookmarks: sideways rows of cards across the
+    /// screen, or lists going down in a column of their own.
+    @ViewBuilder
+    private func savedSections(asRows: Bool) -> some View {
+        quickAccess(asRows: asRows)
+            .loadAnimation(delay: 0.12, offset: 12)
+
+        ForEach(shownBookmarkKinds, id: \.self) { kind in
+            bookmarksSection(kind, asRows: asRows)
+                .loadAnimation(delay: 0.16, offset: 12)
         }
     }
 
@@ -349,28 +390,48 @@ struct HomeView: View {
     // MARK: Quick access
 
     @ViewBuilder
-    private var quickAccess: some View {
-        let surahs = quranViewModel.surahs.quickAccessSurahs(quickAccessSurahNumbers)
+    private func quickAccess(asRows: Bool) -> some View {
+        let surahs = quickAccessSurahs
 
         if !surahs.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 sectionHeader(NSLocalizedString("surah_list_quick_access_title", comment: ""))
                     .readableColumn()
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
+                if asRows {
+                    VStack(spacing: 0) {
                         ForEach(surahs, id: \.number) { surah in
                             Button {
                                 onSelectSurah(surah)
                             } label: {
-                                QuickAccessSurahCard(surah: surah)
+                                SurahListRowView(
+                                    title: surah.englishName ?? "",
+                                    subtitle: surah.originAndVerses,
+                                    arabicTitle: surah.name ?? "",
+                                    surahNumber: surah.number,
+                                    badgeText: surah.number.map(String.init)
+                                )
                             }
                             .buttonStyle(.plain)
                         }
                     }
+                    .padding(.vertical, -Self.rowGap)
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            ForEach(surahs, id: \.number) { surah in
+                                Button {
+                                    onSelectSurah(surah)
+                                } label: {
+                                    QuickAccessSurahCard(surah: surah)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    .contentMargins(.horizontal, rowInset, for: .scrollContent)
+                    .defaultScrollAnchor(.leading)
                 }
-                .contentMargins(.horizontal, rowInset, for: .scrollContent)
-                .defaultScrollAnchor(.leading)
             }
         }
     }
@@ -398,7 +459,7 @@ struct HomeView: View {
 
     /// A bookmark section: a row of up to five cards and a "See more" card
     /// when there are more.
-    private func bookmarksSection(_ kind: HomeBookmarkKind) -> some View {
+    private func bookmarksSection(_ kind: HomeBookmarkKind, asRows: Bool) -> some View {
         let count = bookmarkCount(kind)
         let openList = kind == .quran ? onOpenBookmarks : onOpenHisnBookmarks
         // With one section it's just "Bookmarks"; with two, each says
@@ -413,26 +474,38 @@ struct HomeView: View {
             )
             .readableColumn()
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 10) {
+            if asRows {
+                VStack(spacing: 0) {
                     switch kind {
                     case .quran:
-                        quranBookmarkCards
+                        quranBookmarkRows
                     case .hisn:
-                        hisnBookmarkCards
-                    }
-
-                    if count > Self.maxBookmarks {
-                        seeMoreCard(
-                            label: NSLocalizedString(kind.seeMoreLabelKey, comment: ""),
-                            action: openList
-                        )
+                        hisnBookmarkRows
                     }
                 }
-                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, -Self.rowGap)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: 10) {
+                        switch kind {
+                        case .quran:
+                            quranBookmarkCards
+                        case .hisn:
+                            hisnBookmarkCards
+                        }
+
+                        if count > Self.maxBookmarks {
+                            seeMoreCard(
+                                label: NSLocalizedString(kind.seeMoreLabelKey, comment: ""),
+                                action: openList
+                            )
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .contentMargins(.horizontal, rowInset, for: .scrollContent)
+                .defaultScrollAnchor(.leading)
             }
-            .contentMargins(.horizontal, rowInset, for: .scrollContent)
-            .defaultScrollAnchor(.leading)
         }
     }
 
@@ -460,6 +533,37 @@ struct HomeView: View {
                 onSelectHisnBookmark(item)
             } label: {
                 HisnBookmarkCard(item: item)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var quranBookmarkRows: some View {
+        ForEach(bookmarkViewModel.bookmarks.prefix(Self.maxBookmarks)) { item in
+            Button {
+                onSelectBookmark(item)
+            } label: {
+                SurahListRowView(
+                    title: item.surah.englishName ?? "",
+                    subtitle: String(
+                        format: NSLocalizedString("bookmark_list_subtitle", comment: ""),
+                        "\(item.bookmark.numberInSurah)"
+                    ),
+                    arabicTitle: item.surah.name ?? "",
+                    surahNumber: item.surah.number,
+                    badgeIllustration: Illustration.bookmark
+                )
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var hisnBookmarkRows: some View {
+        ForEach((hisnViewModel?.bookmarkedDuas ?? []).prefix(Self.maxBookmarks)) { item in
+            Button {
+                onSelectHisnBookmark(item)
+            } label: {
+                HisnBookmarkRow(item: item)
             }
             .buttonStyle(.plain)
         }
@@ -501,6 +605,10 @@ struct HomeView: View {
     /// Side space for the sideways rows, so they run to the screen edges
     /// while their first card lines up with the other sections.
     private let rowInset: CGFloat = 16
+
+    /// The space list rows keep above and below themselves, taken off the
+    /// ends of a list so it lines up with the cards beside it.
+    private static let rowGap: CGFloat = 4
 
     // MARK: Section header
 
@@ -675,44 +783,6 @@ private struct TrackerProgressRing: View {
                 completed,
                 total
             )
-        )
-    }
-}
-
-
-/// Makes the content report exactly the width it's offered.
-///
-/// Home's sections can measure a hair wider than offered (402.00000000000006
-/// on a 402pt screen, from fractional text and padding maths). The scroll
-/// view then offers that width back, the content grows by another hair, and
-/// once the excess rounds to a visible fraction Home scrolls sideways. This
-/// stops the ratchet at the first step. It uses the offered width rather
-/// than the container's, so it still follows the sidebar on iPad and the Duo.
-private struct ExactProposedWidth: ViewModifier {
-    func body(content: Content) -> some View {
-        ExactProposedWidthLayout { content }
-    }
-}
-
-private struct ExactProposedWidthLayout: Layout {
-    func sizeThatFits(
-        proposal: ProposedViewSize,
-        subviews: Subviews,
-        cache: inout ()
-    ) -> CGSize {
-        let size = subviews.first?.sizeThatFits(proposal) ?? .zero
-        return CGSize(width: proposal.width ?? size.width, height: size.height)
-    }
-
-    func placeSubviews(
-        in bounds: CGRect,
-        proposal: ProposedViewSize,
-        subviews: Subviews,
-        cache: inout ()
-    ) {
-        subviews.first?.place(
-            at: bounds.origin,
-            proposal: ProposedViewSize(width: bounds.width, height: proposal.height)
         )
     }
 }

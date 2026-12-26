@@ -45,6 +45,8 @@ struct SurahListRowView: View {
                     .foregroundColor(.textGray)
                     .lineLimit(1)
             }
+            // In a narrow list the Arabic name shrinks before this is cut.
+            .layoutPriority(1)
 
             Spacer(minLength: 8)
 
@@ -53,6 +55,7 @@ struct SurahListRowView: View {
                     .font(.surahNameFont(size: 50))
                     .foregroundColor(.lightGreen)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .accessibilityLabel(arabicTitle)
             } else {
                 Text(arabicTitle)

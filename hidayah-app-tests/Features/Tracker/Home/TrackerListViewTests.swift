@@ -14,7 +14,10 @@ final class TrackerListViewTests: XCTestCase {
     private var levelsOpened = 0
     private var settingsOpened = 0
 
-    private func makeHost(_ taskManager: TaskManager) -> ViewHost<some View> {
+    private func makeHost(
+        _ taskManager: TaskManager,
+        size: CGSize = CGSize(width: 402, height: 2400)
+    ) -> ViewHost<some View> {
         let host = ViewHost(
             NavigationStack {
                 TrackerListView(
@@ -24,7 +27,8 @@ final class TrackerListViewTests: XCTestCase {
                     onOpenLevels: { self.levelsOpened += 1 },
                     onOpenSettings: { self.settingsOpened += 1 }
                 )
-            }
+            },
+            size: size
         )
         host.pump(0.6)
         return host
@@ -48,6 +52,22 @@ final class TrackerListViewTests: XCTestCase {
         XCTAssertTrue(host.contains("0 of 1 completed"))
         XCTAssertTrue(host.contains("Recite Quran"))
         XCTAssertFalse(host.contains("Upon Waking Up"))
+    }
+
+    func test_body_should_placeCategoriesInTwoColumns_when_wide() {
+        // Arrange
+        let (taskManager, _, _) = makeTrackerFixture(start: Date())
+        taskManager.addTask(name: "Witr", category: .default(.isha))
+
+        // Act
+        let host = makeHost(taskManager, size: CGSize(width: 900, height: 1200))
+        host.pump(0.6)
+        let fajr = host.frame(of: "Fajr (Dawn Prayer)")
+        let isha = host.frame(of: "Isha (Night Prayer)")
+
+        // Assert
+        XCTAssertEqual(fajr.minY, isha.minY, accuracy: 1)
+        XCTAssertGreaterThan(isha.minX, fajr.maxX)
     }
 
     func test_tappingTask_should_toggleItsCompletion() {

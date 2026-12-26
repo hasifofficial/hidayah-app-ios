@@ -12,6 +12,7 @@ struct TrackerListContentView: View {
     @State private var showingAddCategory = false
     @State private var showingAddTask = false
     @State private var showingArrange = false
+    @State private var contentWidth: CGFloat = 0
 
     let onOpenCalendar: () -> Void
     let onOpenAchievements: () -> Void
@@ -59,26 +60,13 @@ struct TrackerListContentView: View {
                     emptyState
                         .loadAnimation(delay: 0.08)
                 } else {
-                    ForEach(
-                        Array(taskManager.allCategories().enumerated()),
-                        id: \.element.id
-                    ) { index, category in
-                        if !taskManager.tasks(for: category).isEmpty {
-                            TrackerCategoryCardView(category: category)
-                                .loadAnimation(
-                                    delay: min(
-                                        Double(index) * 0.04,
-                                        0.35
-                                    ),
-                                    offset: 14
-                                )
-                        }
-                    }
+                    categoryCards
                 }
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 16)
+            .exactContentWidth { contentWidth = $0 }
         }
         .background(.appBackground)
         .navigationTitle(
@@ -121,6 +109,42 @@ struct TrackerListContentView: View {
         .onAppear {
             taskManager.loadTasks()
         }
+    }
+
+    /// The category cards in their own order: one under another, or dealt
+    /// left and right into two columns where there is room.
+    @ViewBuilder
+    private var categoryCards: some View {
+        let categories = Array(
+            taskManager.allCategories()
+                .filter { !taskManager.tasks(for: $0).isEmpty }
+                .enumerated()
+        )
+
+        if contentWidth >= ContentWidth.minForTwoColumns, categories.count > 1 {
+            HStack(alignment: .top, spacing: 16) {
+                ForEach(0..<2, id: \.self) { column in
+                    VStack(spacing: 16) {
+                        ForEach(
+                            categories.filter { $0.offset % 2 == column },
+                            id: \.element.id
+                        ) { index, category in
+                            categoryCard(category, index: index)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+        } else {
+            ForEach(categories, id: \.element.id) { index, category in
+                categoryCard(category, index: index)
+            }
+        }
+    }
+
+    private func categoryCard(_ category: Category, index: Int) -> some View {
+        TrackerCategoryCardView(category: category)
+            .loadAnimation(delay: min(Double(index) * 0.04, 0.35), offset: 14)
     }
 
     /// Add Task and Add Category, right under the summary card.
