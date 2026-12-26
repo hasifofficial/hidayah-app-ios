@@ -85,11 +85,9 @@ struct HomeView: View {
         .background {
             AppGradientBackground()
         }
-        // With the sidebar there's no logo, so the greeting becomes a large
-        // title beside the sidebar button, as on Explore, instead of sitting
-        // under an empty bar.
-        .navigationTitle(showsLogo ? "" : NSLocalizedString("home_greeting", comment: ""))
-        .navigationBarTitleDisplayMode(showsLogo ? .inline : .large)
+        // The greeting is part of the page, so the bar has no title.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if showsLogo {
                 logo
@@ -180,12 +178,10 @@ struct HomeView: View {
 
     private var dateHeader: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if showsLogo {
-                Text(NSLocalizedString("home_greeting", comment: ""))
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundColor(.title)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            Text(NSLocalizedString("home_greeting", comment: ""))
+                .font(.system(size: 26, weight: .bold))
+                .foregroundColor(.title)
+                .accessibilityAddTraits(.isHeader)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(HomeDateFormatter.gregorian(today))
