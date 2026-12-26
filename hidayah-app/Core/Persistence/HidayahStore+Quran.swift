@@ -45,6 +45,8 @@ extension HidayahStore {
         text: String,
         now: Date = Date()
     ) -> QuranNote? {
+        defer { NotificationCenter.default.post(name: .quranMarksDidChange, object: nil) }
+
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let existing = storedQuranNote(
             surahNumber: surahNumber,
@@ -88,6 +90,7 @@ extension HidayahStore {
         if let stored = fetch(descriptor).first {
             context.delete(stored)
             save()
+            NotificationCenter.default.post(name: .quranMarksDidChange, object: nil)
         }
     }
 

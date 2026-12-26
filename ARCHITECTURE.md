@@ -41,15 +41,24 @@ App ──► Features ──► Core
 ```
 App/
   Lifecycle/    AppController, AppDelegate, HidayahApp
-  Navigation/   AppRouter, DeeplinkManager
-  Root/         RootView
+  Navigation/   AppRouter, DeeplinkManager, SidebarItem, ListDetailPath
+  Root/         RootView, SidebarView, ListDetailView
   Base.lproj/   LaunchScreen.storyboard
 ```
 
 - `AppController` is the composition root for services and shared state. Its initializer takes the task manager, store, notification scheduler and notification center, defaulting to the shared instances.
-- `RootView` owns tab and split-view navigation.
+- `RootView` owns tab and split-view navigation (see Wide screens).
 - `AppRouter` owns tab selection, navigation paths, and sheet state.
 - `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/kubra][/<order>]` (a bare `mathurat/<order>` is a Sughra entry, as links were before Kubra), `hisn[/<chapter>]`, `prayer` (opens Home › Prayer Times), `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
+
+### Wide screens
+
+In regular width (iPad, unfolded iPhone Duo) `RootView` shows a split view instead of the tab bar. Layouts follow the width they are given, not the device, so iPad windows of any size work.
+
+- `SidebarView` lists Home, Search and every feature that is on, grouped by `SidebarSection`. Which row is selected is worked out from the navigation paths (`AppRouter.sidebarItem`), never stored, so deep links, Home shortcuts and folding a Duo keep it right. Features still open on a tab's stack (`SidebarItem.tab`), which is what the tab bar shows after folding.
+- In windows of 1000pt or more the sidebar stays open. In narrower ones it starts hidden and closes again after a choice. The Mushaf always hides it.
+- Home and the tracker switch to two columns when their content has `ContentWidth.minForTwoColumns`. They measure it with `exactContentWidth`, which uses the width the scroll view offers; don't pin content to the container's width, which breaks when the sidebar opens.
+- The Quran, bookmark, note and Hisnul Muslim lists show beside what is open from them in a three-column split view (`ReadingListColumn` and `ReadingDetailColumn`). `ListDetailPath` splits the ordinary navigation path into the two columns and joins it back, so the path is the same as on a phone. In windows under 700pt the page opens over the list instead. Two navigation stacks inside one column don't work: the system merges their bars and pushes.
 
 ## Core
 

@@ -16,6 +16,7 @@ struct SurahListView: View {
     var onOpenSettings: (() -> Void)? = nil
 
     @Environment(\.quickAccessSurahNumbers) private var quickAccessSurahNumbers
+    @Environment(\.openReading) private var openReading
 
     var body: some View {
         Group {
@@ -58,6 +59,7 @@ struct SurahListView: View {
                                     surahNumber: surah.number ?? index + 1,
                                     badgeText: String(surah.number ?? index + 1)
                                 )
+                                .openRow(isOpen(surah))
                             }
                             .buttonStyle(.plain)
                             .loadAnimation(
@@ -124,6 +126,16 @@ struct SurahListView: View {
         .onAppear {
             viewModel.refreshLastRead()
         }
+        // Beside a surah the list never reappears, so catch up when another
+        // one opens.
+        .onChange(of: openReading) {
+            viewModel.refreshLastRead()
+        }
+    }
+
+    private func isOpen(_ surah: SurahListResponse) -> Bool {
+        guard case .surahDetail(let number, _, _) = openReading else { return false }
+        return surah.number == number
     }
 
     private var quickSurahs: [SurahListResponse] {

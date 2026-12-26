@@ -122,7 +122,9 @@ struct HisnChapterView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, 100)
             }
-            .task {
+            // Again when another bookmark in the open chapter is tapped in
+            // the list beside it.
+            .task(id: viewModel.focusedDuaID) {
                 scrollToFocusedDua(in: chapter, with: proxy)
             }
         }

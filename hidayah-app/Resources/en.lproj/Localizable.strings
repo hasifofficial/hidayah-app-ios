@@ -993,3 +993,12 @@
 "setting_developer_flags_title" = "Feature flags";
 "setting_developer_mode_on" = "Developer mode is on";
 "setting_developer_mode_off" = "Developer mode is off";
+
+/* Sidebar sections on iPad and an unfolded iPhone Duo */
+"sidebar_read_title" = "Read";
+"sidebar_pray_title" = "Pray";
+"sidebar_track_title" = "Track";
+
+/* Shown beside a list until a surah or chapter is chosen */
+"list_detail_empty_title" = "Choose something to read";
+"common_back" = "Back";

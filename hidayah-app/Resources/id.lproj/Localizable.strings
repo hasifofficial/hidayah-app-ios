@@ -993,3 +993,12 @@
 "setting_developer_flags_title" = "Flag fitur";
 "setting_developer_mode_on" = "Mode pengembang aktif";
 "setting_developer_mode_off" = "Mode pengembang nonaktif";
+
+/* Sidebar sections on iPad and an unfolded iPhone Duo */
+"sidebar_read_title" = "Baca";
+"sidebar_pray_title" = "Salat";
+"sidebar_track_title" = "Lacak";
+
+/* Shown beside a list until a surah or chapter is chosen */
+"list_detail_empty_title" = "Pilih sesuatu untuk dibaca";
+"common_back" = "Kembali";

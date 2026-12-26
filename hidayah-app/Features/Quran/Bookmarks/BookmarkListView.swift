@@ -12,6 +12,8 @@ struct BookmarkListView: View {
     var onSelect: ((BookmarkedSurah) -> Void)? = nil
     var onOpenSettings: (() -> Void)? = nil
 
+    @Environment(\.openReading) private var openReading
+
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.bookmarks.isEmpty {
@@ -39,6 +41,7 @@ struct BookmarkListView: View {
                                     surahNumber: bookmark.surah.number,
                                     badgeIllustration: Illustration.bookmark
                                 )
+                                .openRow(isOpen(bookmark))
                             }
                             .buttonStyle(.plain)
                             .loadAnimation(
@@ -76,6 +79,15 @@ struct BookmarkListView: View {
         .onAppear {
             viewModel.loadIfNeeded()
         }
+        // Bookmarks can change in the surah open beside the list.
+        .onReceive(NotificationCenter.default.publisher(for: .quranMarksDidChange)) { _ in
+            viewModel.loadIfNeeded()
+        }
+    }
+
+    private func isOpen(_ item: BookmarkedSurah) -> Bool {
+        guard case .surahDetail(let number, _, let ayah) = openReading else { return false }
+        return item.bookmark.surahNumber == number && item.bookmark.numberInSurah == ayah
     }
 
     private var bookmarkSummary: some View {

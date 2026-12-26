@@ -86,18 +86,41 @@ final class AppRouter {
         }
     }
 
-    /// Pushes `route` onto the navigation stack of the selected tab.
-    func push(_ route: AppRoute) {
-        switch selectedTab {
-        case .home:
-            homePath.append(route)
-        case .reading:
-            readingPath.append(route)
-        case .tracker:
-            trackerPath.append(route)
-        case .search:
-            searchPath.append(route)
+    /// The navigation path of the selected tab.
+    var currentPath: [AppRoute] {
+        get {
+            switch selectedTab {
+            case .home: homePath
+            case .reading: readingPath
+            case .tracker: trackerPath
+            case .search: searchPath
+            }
         }
+        set {
+            switch selectedTab {
+            case .home: homePath = newValue
+            case .reading: readingPath = newValue
+            case .tracker: trackerPath = newValue
+            case .search: searchPath = newValue
+            }
+        }
+    }
+
+    /// Opens `route` on the selected tab's stack. From a list shown beside
+    /// something already open, a new reading replaces that, and another list
+    /// goes over the first one, leaving the reading open.
+    func push(_ route: AppRoute) {
+        guard var split = ListDetailPath(currentPath), !split.detail.isEmpty else {
+            currentPath.append(route)
+            return
+        }
+
+        if route.isReadingList {
+            split.lists.append(route)
+        } else {
+            split.detail = [route]
+        }
+        currentPath = split.path
     }
 
     /// Opens a feature from Explore or the Home shortcuts: screens push onto
@@ -110,6 +133,65 @@ final class AppRouter {
             push(route)
         case .tab(let tab):
             selectTab(tab)
+        }
+    }
+
+    /// Where each feature opened from the sidebar was left, so choosing it
+    /// again returns to the same screen.
+    private(set) var savedFeaturePaths: [AppFeature: [AppRoute]] = [:]
+
+    /// The sidebar row matching the screen that is open. It follows the
+    /// navigation paths, so deep links, Home shortcuts and folding a Duo
+    /// all keep it right. Nil on the Reading landing page, which has no row.
+    var sidebarItem: SidebarItem? {
+        switch selectedTab {
+        case .home:
+            return homePath.openFeature.map(SidebarItem.feature) ?? .home
+        case .reading:
+            return readingPath.openFeature.map(SidebarItem.feature)
+        case .tracker:
+            return .feature(.tracker)
+        case .search:
+            return .search
+        }
+    }
+
+    /// Opens a sidebar row, returning to where its feature was left.
+    func open(_ item: SidebarItem) {
+        guard item != sidebarItem else { return }
+
+        if case .feature(let feature) = sidebarItem {
+            switch selectedTab {
+            case .home:
+                savedFeaturePaths[feature] = homePath.droppingExplore
+            case .reading:
+                savedFeaturePaths[feature] = readingPath
+            case .tracker, .search:
+                break
+            }
+        }
+
+        switch item {
+        case .home:
+            selectTab(.home)
+            // A feature left open on Home's stack has its own row.
+            if homePath.openFeature != nil {
+                homePath = []
+            }
+        case .search:
+            selectTab(.search)
+        case .feature(let feature):
+            guard availability.isEnabled(feature) else { return }
+            guard case .route(let route) = feature.destination else {
+                selectTab(item.tab)
+                return
+            }
+            let path = savedFeaturePaths[feature] ?? [route]
+            if item.tab == .reading {
+                openReading(path)
+            } else {
+                openHome(path)
+            }
         }
     }
 
@@ -149,6 +231,7 @@ final class AppRouter {
         savedReadingPath = availability.allowedPrefix(of: savedReadingPath)
         savedSearchPath = availability.allowedPrefix(of: savedSearchPath)
         savedTrackerPath = availability.allowedPrefix(of: savedTrackerPath)
+        savedFeaturePaths = savedFeaturePaths.filter { availability.isEnabled($0.key) }
 
         if !availability.isEnabled(.mathurat) {
             mathuratFocusOrder = nil
@@ -199,6 +282,20 @@ enum AppRoute: Hashable {
     case trackerDay(dayKey: String)
     case bookmarkList
     case noteList
+}
+
+extension [AppRoute] {
+    /// The path without a leading Explore, which only lists the features.
+    var droppingExplore: [AppRoute] {
+        Array(drop { $0 == .explore })
+    }
+
+    /// The feature whose main screen the path starts with, if any. A surah
+    /// opened straight from Home, for example, still belongs to Home.
+    var openFeature: AppFeature? {
+        guard let first = droppingExplore.first else { return nil }
+        return AppFeature.allCases.first { $0.destination == .route(first) }
+    }
 }
 
 enum SettingsRoute: Hashable {

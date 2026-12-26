@@ -995,3 +995,12 @@
 "setting_developer_flags_title" = "அம்சக் கொடிகள்";
 "setting_developer_mode_on" = "டெவலப்பர் பயன்முறை இயக்கப்பட்டது";
 "setting_developer_mode_off" = "டெவலப்பர் பயன்முறை முடக்கப்பட்டது";
+
+/* Sidebar sections on iPad and an unfolded iPhone Duo */
+"sidebar_read_title" = "வாசிப்பு";
+"sidebar_pray_title" = "தொழுகை";
+"sidebar_track_title" = "கண்காணிப்பு";
+
+/* Shown beside a list until a surah or chapter is chosen */
+"list_detail_empty_title" = "வாசிக்க ஒன்றைத் தேர்ந்தெடுக்கவும்";
+"common_back" = "பின்செல்";

@@ -12,6 +12,8 @@ struct HisnulMuslimView: View {
     var onOpenBookmarks: () -> Void = {}
     let onOpenSettings: () -> Void
 
+    @Environment(\.openReading) private var openReading
+
     var body: some View {
         Group {
             if viewModel.loadError != nil {
@@ -84,6 +86,7 @@ struct HisnulMuslimView: View {
                         onSelect(chapter)
                     } label: {
                         HisnChapterRow(chapter: chapter)
+                            .openRow(openReading == .hisnChapter(id: chapter.id))
                     }
                     .buttonStyle(.plain)
                     .loadAnimation(

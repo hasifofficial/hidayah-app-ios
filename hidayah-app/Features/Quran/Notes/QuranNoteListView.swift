@@ -12,6 +12,7 @@ struct QuranNoteListView: View {
     var onSelect: ((QuranNoteItem) -> Void)? = nil
     var onOpenSettings: (() -> Void)? = nil
 
+    @Environment(\.openReading) private var openReading
     @State private var editingItem: QuranNoteItem?
 
     var body: some View {
@@ -53,6 +54,15 @@ struct QuranNoteListView: View {
         .onAppear {
             viewModel.refresh()
         }
+        // Notes can change in the surah open beside the list.
+        .onReceive(NotificationCenter.default.publisher(for: .quranMarksDidChange)) { _ in
+            viewModel.refresh()
+        }
+    }
+
+    private func isOpen(_ item: QuranNoteItem) -> Bool {
+        guard case .surahDetail(let number, _, let ayah) = openReading else { return false }
+        return item.note.surahNumber == number && item.note.numberInSurah == ayah
     }
 
     private var list: some View {
@@ -69,6 +79,7 @@ struct QuranNoteListView: View {
                     onSelect?(item)
                 } label: {
                     QuranNoteRow(item: item)
+                        .openRow(isOpen(item))
                 }
                 .buttonStyle(.plain)
                 .listRowInsets(EdgeInsets())
