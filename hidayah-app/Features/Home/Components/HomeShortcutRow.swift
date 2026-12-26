@@ -13,7 +13,7 @@ struct HomeShortcutRow: View {
     let onOpenAll: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: HomeShortcuts.tileSpacing) {
             ForEach(features) { feature in
                 HomeShortcutTile(
                     icon: feature.icon,

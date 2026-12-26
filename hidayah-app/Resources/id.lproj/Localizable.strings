@@ -443,6 +443,7 @@
 "home_shortcuts_selected_title" = "Di Beranda";
 "home_shortcuts_available_title" = "Fitur Lainnya";
 "home_shortcuts_footer" = "Pilih hingga %d pintasan. Seret untuk mengurutkan ulang. Semua selalu berada di akhir.";
+"home_shortcuts_wide_footer" = "Pilih %1$d sampai %2$d pintasan. Seret untuk mengurutkan ulang. Layar sempit hanya menampilkan %3$d yang pertama. Semua selalu berada di akhir.";
 "home_shortcuts_full_footer" = "Hapus satu pintasan untuk menambahkan yang lain.";
 "home_shortcuts_reset" = "Kembalikan ke Bawaan";
 "home_shortcuts_add_accessibility" = "Tambah %@";

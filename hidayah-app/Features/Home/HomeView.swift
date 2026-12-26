@@ -207,7 +207,11 @@ struct HomeView: View {
 
     private var exploreShortcuts: some View {
         HomeShortcutRow(
-            features: HomeShortcuts.decode(shortcutsSetting).filter(availability.isEnabled),
+            features: HomeShortcuts.features(
+                picked: HomeShortcuts.decode(shortcutsSetting),
+                fitting: contentWidth - 32,
+                isEnabled: availability.isEnabled
+            ),
             onOpen: onOpenFeature,
             onOpenAll: onOpenExplore
         )
