@@ -53,7 +53,7 @@ struct SurahListView: View {
                             } label: {
                                 SurahListRowView(
                                     title: surah.englishName ?? "",
-                                    subtitle: subtitle(for: surah),
+                                    subtitle: surah.originAndVerses,
                                     arabicTitle: surah.name ?? "",
                                     surahNumber: surah.number ?? index + 1,
                                     badgeText: String(surah.number ?? index + 1)
@@ -228,19 +228,19 @@ struct SurahListView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.appBackground)
     }
+}
 
-    private func subtitle(for surah: SurahListResponse) -> String {
-        let origin = surah.revelationType?.lowercased() == "meccan"
+extension SurahListResponse {
+    /// "Makkiyah • 7 verses"
+    var originAndVerses: String {
+        let origin = revelationType?.lowercased() == "meccan"
             ? NSLocalizedString("quran_revelation_makkan", comment: "")
             : NSLocalizedString("quran_revelation_madani", comment: "")
 
         return String(
-            format: NSLocalizedString(
-                "surah_list_subtitle",
-                comment: ""
-            ),
+            format: NSLocalizedString("surah_list_subtitle", comment: ""),
             origin,
-            String(surah.numberOfAyahs ?? 0)
+            String(numberOfAyahs ?? 0)
         )
     }
 }
