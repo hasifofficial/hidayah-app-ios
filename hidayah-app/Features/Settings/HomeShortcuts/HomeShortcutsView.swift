@@ -43,12 +43,7 @@ struct HomeShortcutsView: View {
             } header: {
                 sectionHeader("home_shortcuts_selected_title")
             } footer: {
-                note(
-                    String(
-                        format: NSLocalizedString("home_shortcuts_footer", comment: ""),
-                        HomeShortcuts.limit
-                    )
-                )
+                note(footer)
             }
 
             if !viewModel.available.isEmpty {
@@ -92,6 +87,21 @@ struct HomeShortcutsView: View {
         .environment(\.editMode, .constant(.active))
         .navigationTitle(NSLocalizedString("setting_home_shortcuts_title", comment: ""))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var footer: String {
+        if viewModel.isWide {
+            return String(
+                format: NSLocalizedString("home_shortcuts_wide_footer", comment: ""),
+                viewModel.range.lowerBound,
+                viewModel.range.upperBound,
+                HomeShortcuts.limit
+            )
+        }
+        return String(
+            format: NSLocalizedString("home_shortcuts_footer", comment: ""),
+            HomeShortcuts.limit
+        )
     }
 
     /// The Settings section title, flush with the list like the other

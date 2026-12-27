@@ -29,6 +29,19 @@ extension ViewHost {
         return handled
     }
 
+    /// Where the element labelled exactly `label` is on screen.
+    func frame(
+        of label: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) -> CGRect {
+        guard let element = elements().first(where: { $0.accessibilityLabel == label }) else {
+            XCTFail("No element labelled \(label). Found: \(labels())", file: file, line: line)
+            return .zero
+        }
+        return element.accessibilityFrame
+    }
+
     /// Waits on the run loop until `condition` holds or `timeout` passes.
     @discardableResult
     func pump(

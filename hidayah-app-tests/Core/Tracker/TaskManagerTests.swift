@@ -191,6 +191,87 @@ final class TaskManagerTests: XCTestCase {
         XCTAssertEqual(dhuhaTasks.map(\.name), ["Dhuha prayer"])
     }
 
+    // MARK: - Arranging
+
+    func test_moveCategories_should_changeAndPersistOrder() {
+        // Arrange
+        seedTwoTasks()
+        let sut = makeSUT()
+        let last = DefaultCategory.allCases.count - 1
+
+        // Act
+        sut.moveCategories(fromOffsets: [last], toOffset: 0)
+
+        // Assert
+        XCTAssertEqual(sut.allCategories().first?.id, hidayah_app.Category.default(.bedtime).id)
+        XCTAssertEqual(sut.allCategories().count, DefaultCategory.allCases.count)
+        XCTAssertEqual(makeSUT().allCategories().map(\.id), sut.allCategories().map(\.id))
+    }
+
+    func test_addCustomCategory_should_comeLastAfterCategoriesWereArranged() {
+        // Arrange
+        seedTwoTasks()
+        let sut = makeSUT()
+        sut.moveCategories(fromOffsets: [0], toOffset: 3)
+
+        // Act
+        sut.addCustomCategory(name: "Charity")
+
+        // Assert
+        XCTAssertEqual(sut.allCategories().last?.name, "Charity")
+    }
+
+    func test_moveTasks_should_reorderOnlyThatCategoryAndPersist() {
+        // Arrange
+        store.saveTasks([
+            makeTask("A"),
+            makeTask("Dhuha", category: .default(.dhuha)),
+            makeTask("B"),
+            makeTask("C")
+        ])
+        let sut = makeSUT()
+
+        // Act
+        sut.moveTasks(in: .default(.fajr), fromOffsets: [2], toOffset: 0)
+
+        // Assert
+        XCTAssertEqual(sut.tasks.map(\.name), ["C", "Dhuha", "A", "B"])
+        XCTAssertEqual(store.loadTrackerData().tasks.map(\.name), ["C", "Dhuha", "A", "B"])
+    }
+
+    func test_moveCategories_should_reorderTasksForTheWidget() {
+        // Arrange
+        seedTwoTasks()
+        let sut = makeSUT()
+        let dhuha = sut.allCategories().firstIndex { $0.id == hidayah_app.Category.default(.dhuha).id }!
+
+        // Act
+        sut.moveCategories(fromOffsets: [dhuha], toOffset: 0)
+
+        // Assert
+        XCTAssertEqual(sut.orderedTasks.map(\.name), ["Dhuha prayer", "Fajr prayer"])
+        XCTAssertEqual(
+            loadWidgetContext()?.upcomingTasks.map(\.name),
+            ["Dhuha prayer", "Fajr prayer"]
+        )
+    }
+
+    func test_resetAll_should_restoreCategoryOrder() {
+        // Arrange
+        let sut = makeSUT()
+        sut.moveCategories(fromOffsets: [0], toOffset: 5)
+
+        // Act
+        sut.resetAll()
+
+        // Assert
+        XCTAssertTrue(sut.categoryOrder.isEmpty)
+        XCTAssertEqual(
+            sut.allCategories().map(\.id),
+            DefaultCategory.allCases.map { hidayah_app.Category.default($0).id }
+        )
+    }
+
     // MARK: - Completion
 
     func test_toggleTaskCompletion_should_markTaskCompleted() {

@@ -763,6 +763,8 @@ final class StoredHisnBookmark {
 struct TrackerStorageSnapshot {
     let tasks: [TaskDetails]
     let customCategories: [CustomCategory]
+    /// Category IDs in the order the user arranged them; empty until then.
+    let categoryOrder: [String]
     let history: [TrackerDayRecord]
     let activeDayKey: String?
     let startDayKey: String?
@@ -926,6 +928,7 @@ final class HidayahStore {
         return TrackerStorageSnapshot(
             tasks: tasks,
             customCategories: customCategories,
+            categoryOrder: Storage.load(key: .trackerCategoryOrder) as? [String] ?? [],
             history: loadHistorySummaries(),
             activeDayKey: Storage.load(key: .trackerActiveDayKey) as? String,
             startDayKey: Storage.load(key: .trackerStartDayKey) as? String
@@ -952,7 +955,14 @@ final class HidayahStore {
             let shouldWrite = changedIDs == nil
                 || changedIDs?.contains(task.id) == true
                 || remaining[task.id] == nil
-            guard shouldWrite else { continue }
+            guard shouldWrite else {
+                // Deleting or moving a task shifts the others, so keep every
+                // position in step with the list.
+                if let stored = remaining[task.id], stored.sortOrder != index {
+                    stored.sortOrder = index
+                }
+                continue
+            }
 
             if let stored = remaining.removeValue(forKey: task.id) {
                 stored.name = task.name
@@ -1116,6 +1126,11 @@ final class HidayahStore {
         }
     }
 
+    func saveCategoryOrder(_ categoryIDs: [String]) {
+        guard isPersistent else { return }
+        Storage.save(.trackerCategoryOrder, categoryIDs)
+    }
+
     func resetTracker() {
         deleteAll(StoredTask.self)
         deleteAll(StoredCategory.self)
@@ -1126,6 +1141,7 @@ final class HidayahStore {
 
         Storage.delete(.trackerActiveDayKey)
         Storage.delete(.trackerStartDayKey)
+        Storage.delete(.trackerCategoryOrder)
     }
 
     // MARK: - Bookmarks
@@ -1146,6 +1162,8 @@ final class HidayahStore {
 
     @discardableResult
     func toggleBookmark(_ bookmark: SurahBookmark) -> [SurahBookmark] {
+        defer { NotificationCenter.default.post(name: .quranMarksDidChange, object: nil) }
+
         let key = "\(bookmark.surahNumber)-\(bookmark.numberInSurah)"
         var descriptor = FetchDescriptor<StoredBookmark>(
             predicate: #Predicate { $0.key == key }
@@ -1245,4 +1263,10 @@ final class HidayahStore {
             )
         }
     }
+}
+
+extension Notification.Name {
+    /// A Quran bookmark or note was added, edited or removed, so lists
+    /// showing them can catch up.
+    static let quranMarksDidChange = Notification.Name("quranMarksDidChange")
 }

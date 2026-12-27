@@ -295,4 +295,84 @@ final class AppRouterTests: XCTestCase {
         XCTAssertTrue(sut.homePath.isEmpty)
     }
 
+
+    // MARK: Sidebar
+
+    func test_sidebarItem_should_followOpenScreen() {
+        // Arrange
+        let cases: [(AppTab, [AppRoute], SidebarItem?)] = [
+            (.home, [], .home),
+            (.home, [.explore], .home),
+            (.home, [detail], .home),
+            (.home, [.explore, .qibla], .feature(.qibla)),
+            (.home, [.quranList, detail], .feature(.quran)),
+            (.reading, [], nil),
+            (.reading, [.hisnulMuslim, .hisnChapter(id: 3)], .feature(.hisn)),
+            (.tracker, [.trackerCalendar], .feature(.tracker)),
+            (.search, [detail], .search)
+        ]
+
+        // Act
+        let items = cases.map { tab, path, _ in
+            sut.selectTab(tab)
+            sut.currentPath = path
+            return sut.sidebarItem
+        }
+
+        // Assert
+        XCTAssertEqual(items, cases.map(\.2))
+    }
+
+    func test_openSidebarItem_should_openEveryFeature() {
+        // Arrange
+        let features = SidebarSection.allCases.flatMap(\.features)
+
+        // Act
+        let opened = features.map { feature in
+            sut.open(SidebarItem.feature(feature))
+            return sut.sidebarItem
+        }
+
+        // Assert
+        XCTAssertEqual(Set(features), Set(AppFeature.allCases))
+        XCTAssertEqual(opened, features.map { .feature($0) })
+    }
+
+    func test_openSidebarItem_should_returnToWhereFeatureWasLeft() {
+        // Arrange
+        sut.readingPath = [.quranList, detail]
+
+        // Act
+        sut.open(SidebarItem.feature(.mathurat))
+        let mathuratPath = sut.readingPath
+        sut.open(SidebarItem.feature(.quran))
+
+        // Assert
+        XCTAssertEqual(mathuratPath, [.mathurat])
+        XCTAssertEqual(sut.readingPath, [.quranList, detail])
+    }
+
+    func test_openSidebarHome_should_leaveFeatureOpenedFromHome() {
+        // Arrange
+        sut.openHome([.explore, .qibla])
+
+        // Act
+        sut.open(SidebarItem.home)
+
+        // Assert
+        XCTAssertEqual(sut.selectedTab, .home)
+        XCTAssertTrue(sut.homePath.isEmpty)
+    }
+
+    func test_openSidebarItem_should_ignoreFeatureTurnedOff() {
+        // Arrange
+        sut.selectTab(.home)
+        sut.apply(FeatureAvailability(disabled: [.tasbih]))
+
+        // Act
+        sut.open(SidebarItem.feature(.tasbih))
+
+        // Assert
+        XCTAssertEqual(sut.sidebarItem, .home)
+    }
 }

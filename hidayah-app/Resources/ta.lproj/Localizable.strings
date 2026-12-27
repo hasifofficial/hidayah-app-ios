@@ -179,6 +179,11 @@
 "tracker_tasks_completed_format" = "%d / %d முடிந்தது";
 "tracker_edit" = "திருத்து";
 "tracker_edit_done" = "முடிந்தது";
+"tracker_arrange_title" = "வரிசை மாற்று";
+"tracker_arrange_categories_note" = "வகைகளின் வரிசையை மாற்ற இழுக்கவும். பணிகளை வரிசைப்படுத்த, வகையின் அட்டையில் உள்ள பென்சில் குறியைத் தட்டவும்.";
+"tracker_reorder_task_format" = "%@ வரிசையை மாற்று";
+"tracker_move_up" = "மேலே நகர்த்து";
+"tracker_move_down" = "கீழே நகர்த்து";
 "tracker_today_tasks_title" = "இன்றைய பணிகள்";
 "tracker_empty_title" = "டிராக்கர் பணிகள் இல்லை";
 "tracker_empty_subtitle" = "உங்கள் தினசரி முன்னேற்றத்தைக் கண்காணிக்க ஒரு பணி அல்லது வகையைச் சேர்க்கவும்.";
@@ -439,6 +444,7 @@
 "home_shortcuts_selected_title" = "முகப்பில்";
 "home_shortcuts_available_title" = "மேலும் அம்சங்கள்";
 "home_shortcuts_footer" = "%d குறுக்குவழிகள் வரை தேர்ந்தெடுக்கவும். வரிசை மாற்ற இழுக்கவும். \"அனைத்தும்\" எப்போதும் கடைசியில் வரும்.";
+"home_shortcuts_wide_footer" = "%1$d முதல் %2$d குறுக்குவழிகள் வரை தேர்ந்தெடுக்கவும். வரிசை மாற்ற இழுக்கவும். குறுகிய திரையில் முதல் %3$d மட்டுமே காட்டப்படும். \"அனைத்தும்\" எப்போதும் கடைசியில் வரும்.";
 "home_shortcuts_full_footer" = "இன்னொன்றைச் சேர்க்க ஒரு குறுக்குவழியை நீக்கவும்.";
 "home_shortcuts_reset" = "இயல்புநிலைக்கு மீட்டமை";
 "home_shortcuts_add_accessibility" = "%@ சேர்";
@@ -990,3 +996,12 @@
 "setting_developer_flags_title" = "அம்சக் கொடிகள்";
 "setting_developer_mode_on" = "டெவலப்பர் பயன்முறை இயக்கப்பட்டது";
 "setting_developer_mode_off" = "டெவலப்பர் பயன்முறை முடக்கப்பட்டது";
+
+/* Sidebar sections on iPad and an unfolded iPhone Duo */
+"sidebar_read_title" = "வாசிப்பு";
+"sidebar_pray_title" = "தொழுகை";
+"sidebar_track_title" = "கண்காணிப்பு";
+
+/* Shown beside a list until a surah or chapter is chosen */
+"list_detail_empty_title" = "வாசிக்க ஒன்றைத் தேர்ந்தெடுக்கவும்";
+"common_back" = "பின்செல்";

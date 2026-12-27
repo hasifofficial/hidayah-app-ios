@@ -860,9 +860,76 @@ final class RootViewTests: ViewsTestCase {
 
     // MARK: Split view
 
+    /// Wide enough for the sidebar to stay open, as on an iPad in landscape.
+    private let wideSize = CGSize(width: 1366, height: 1366)
+
+    func test_rootView_should_startWithSidebarHidden_when_windowIsNarrow() {
+        // Arrange
+        let size = CGSize(width: 900, height: 1366)
+
+        // Act
+        let (host, _) = makeHost(sizeClass: .regular, size: size)
+        host.pump(0.5)
+
+        // Assert
+        XCTAssertTrue(host.contains("Assalamualaikum"))
+        // A section heading, as Home's shortcuts share the feature names.
+        XCTAssertFalse(host.labels().contains(SidebarSection.pray.title))
+    }
+
+    func test_rootView_should_showSurahBesideList_when_wide() {
+        // Arrange
+        router.openReading([.quranList])
+        let (host, _) = makeHost(sizeClass: .regular, size: wideSize)
+        host.pump(until: { host.contains("All Surahs") })
+        let hintBefore = host.contains("Choose something to read")
+
+        // Act
+        router.push(.surahDetail(surahNumber: 1, title: "Al-Faatiha", bookmarkedAyah: nil))
+        host.pump(0.8)
+
+        // Assert
+        XCTAssertTrue(hintBefore)
+        XCTAssertFalse(host.contains("Choose something to read"))
+        XCTAssertTrue(host.contains("All Surahs"))
+        XCTAssertEqual(router.readingPath.count, 2)
+    }
+
+    func test_rootView_should_showOnlySurah_when_narrow() {
+        // Arrange
+        let surah = AppRoute.surahDetail(surahNumber: 1, title: "Al-Faatiha", bookmarkedAyah: nil)
+        router.openReading([.quranList, surah])
+
+        // Act
+        let (host, _) = makeHost(sizeClass: .regular, size: CGSize(width: 600, height: 1366))
+        host.pump(0.8)
+
+        // Assert
+        XCTAssertFalse(host.contains("All Surahs"))
+        XCTAssertEqual(router.readingPath, [.quranList, surah])
+    }
+
+    func test_rootView_should_showHomeInTwoColumns_when_wide() {
+        // Arrange
+        let (host, _) = makeHost(sizeClass: .regular, size: wideSize)
+
+        // Act
+        host.pump(until: { host.contains("Quick Access") })
+        host.pump(0.8)
+        let today = host.frame(of: "Today")
+        let quickAccess = host.frame(of: "Quick Access")
+
+        // Assert
+        XCTAssertEqual(today.minY, quickAccess.minY, accuracy: 1)
+        XCTAssertGreaterThan(quickAccess.minX, today.maxX)
+    }
+
     func test_rootView_should_showSidebarInRegularWidth() {
         // Arrange
-        let size = CGSize(width: 1024, height: 1366)
+        let size = wideSize
+        let rows = ["Home", "Search"]
+            + SidebarSection.allCases.flatMap { [$0.title] + $0.features.map(\.title) }
+            + ["Settings"]
 
         // Act
         let (host, _) = makeHost(
@@ -873,14 +940,14 @@ final class RootViewTests: ViewsTestCase {
 
         // Assert
         XCTAssertTrue(host.contains("Hidayah"))
-        for tab in ["Home", "Reading", "Tracker", "Search"] {
-            XCTAssertTrue(host.contains(tab), "Missing sidebar item \(tab)")
+        for row in rows {
+            XCTAssertTrue(host.contains(row), "Missing sidebar item \(row)")
         }
     }
 
     func test_rootView_should_hideHomeLogo_when_splitView() {
         // Arrange
-        let size = CGSize(width: 1024, height: 1366)
+        let size = wideSize
         let (host, _) = makeHost(sizeClass: .regular, size: size)
         host.pump(until: { host.contains("Assalamualaikum") })
         let logosOnHome = host.labels().filter { $0 == "Hidayah" }.count
@@ -902,8 +969,9 @@ final class RootViewTests: ViewsTestCase {
         router.readingPath = [.bookmarkList]
         let (host, _) = makeHost(
             sizeClass: .regular,
-            size: CGSize(width: 1024, height: 1366)
+            size: wideSize
         )
+        host.pump(until: { host.contains("Rakaat Counter") })
 
         // Act
         host.selectListRow("Tracker")
@@ -919,11 +987,26 @@ final class RootViewTests: ViewsTestCase {
         XCTAssertEqual(router.savedReadingPath, [.bookmarkList])
     }
 
+    func test_rootView_should_openFeatureFromSidebar() {
+        // Arrange
+        let (host, _) = makeHost(
+            sizeClass: .regular,
+            size: wideSize
+        )
+
+        // Act
+        host.selectListRow("Hisnul Muslim")
+
+        // Assert
+        XCTAssertEqual(router.selectedTab, .reading)
+        XCTAssertEqual(router.readingPath, [.hisnulMuslim])
+    }
+
     func test_rootView_should_switchLayoutWhenSizeClassChanges() {
         // Arrange
         // Home shows the logo in compact width too, so start on a tab that doesn't.
         router.selectTab(.reading)
-        let (host, model) = makeHost(size: CGSize(width: 1024, height: 1366))
+        let (host, model) = makeHost(size: wideSize)
         let compactHasSidebarLogo = host.contains("Hidayah")
 
         // Act

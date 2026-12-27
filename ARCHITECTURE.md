@@ -41,15 +41,25 @@ App ──► Features ──► Core
 ```
 App/
   Lifecycle/    AppController, AppDelegate, HidayahApp
-  Navigation/   AppRouter, DeeplinkManager
-  Root/         RootView
+  Navigation/   AppRouter, DeeplinkManager, SidebarItem, ListDetailPath
+  Root/         RootView, SidebarView, ListDetailView
   Base.lproj/   LaunchScreen.storyboard
 ```
 
 - `AppController` is the composition root for services and shared state. Its initializer takes the task manager, store, notification scheduler and notification center, defaulting to the shared instances.
-- `RootView` owns tab and split-view navigation.
+- `RootView` owns tab and split-view navigation (see Wide screens).
 - `AppRouter` owns tab selection, navigation paths, and sheet state.
 - `DeeplinkManager` maps URLs to router destinations. Links use `hidayahapp://inAppDeeplink/` followed by `quran[/<surah>[/<ayah>]]`, `bookmark`, `tracker`, `mathurat[/kubra][/<order>]` (a bare `mathurat/<order>` is a Sughra entry, as links were before Kubra), `hisn[/<chapter>]`, `prayer` (opens Home › Prayer Times), `qibla` (opens Home › Explore › Qibla) or `qada` (opens Home › Explore › Qada Fasting).
+
+### Wide screens
+
+In regular width (iPad, unfolded iPhone Duo) `RootView` shows a split view instead of the tab bar. Layouts follow the width they are given, not the device, so iPad windows of any size work.
+
+- `SidebarView` lists Home, Search and every feature that is on, grouped by `SidebarSection`. Which row is selected is worked out from the navigation paths (`AppRouter.sidebarItem`), never stored, so deep links, Home shortcuts and folding a Duo keep it right. Features still open on a tab's stack (`SidebarItem.tab`), which is what the tab bar shows after folding.
+- In windows of 1000pt or more the sidebar stays open. In narrower ones it starts hidden and closes again after a choice. The Mushaf always hides it.
+- Home and the tracker switch to two columns when their content has `ContentWidth.minForTwoColumns`. They measure it with `exactContentWidth`, which uses the width the scroll view offers; don't pin content to the container's width, which breaks when the sidebar opens.
+- Home's shortcut row grows with its width: up to 6 on a wide screen, where Settings lets the user pick 4 to 6, and 3 on an iPhone in portrait. Until enough are picked for a wide screen, `HomeShortcuts.wideFeatures` fills the rest.
+- The Quran, bookmark, note and Hisnul Muslim lists show beside what is open from them in a three-column split view (`ReadingListColumn` and `ReadingDetailColumn`). `ListDetailPath` splits the ordinary navigation path into the two columns and joins it back, so the path is the same as on a phone. In windows under 700pt the page opens over the list instead. Two navigation stacks inside one column don't work: the system merges their bars and pushes.
 
 ## Core
 
@@ -69,6 +79,7 @@ Core/
 ```
 
 - `TaskManager` is the tracker domain facade. It takes its store, notification scheduler and clock (`now: () -> Date`) through `init`.
+- The user arranges categories in `TrackerArrangeView` (the Rearrange button on the tracker) and tasks by dragging them on their category's card in edit mode (`TrackerTaskDrag` works out the order; it is saved when the finger lifts). The category order is a list of category IDs under `trackerCategoryOrder`; categories not in it, such as a new custom one, come last. A task's order is its `sortOrder`. Anything that lists tasks across categories (widget, Watch, Home) uses `TaskManager.orderedTasks`, which follows both.
 - `QadaFastingManager` is the Qada fasting facade: Ramadan days owed per Hijri year (`QadaLedger`) and the makeup fasts kept against them, each counted against the oldest Ramadan still owed. It takes its store, `RamadanCalendar` (Umm al-Qura) and clock through `init`. Its store methods live in `HidayahStore+Qada.swift`, which is app-only.
 - `HaidManager` is the Haid & Nifas facade: the periods she logs (`HaidPeriod`, haid or nifas), notices from the madhab limits in `HaidRules`, the next-haid estimate from `HaidEstimator`, the ghusl reminder, and offers to add Ramadan days to the Qada ledger through `QadaFastingManager` (only after she confirms; `HaidViewModel` hides the offers while the config turns Qada Fasting off). It takes its store, `QadaFastingManager`, `RamadanCalendar` and clock through `init`; the madhab is kept under `haidMadhab` (Shafi'i by default). Its store methods live in `HidayahStore+Haid.swift`, which is app-only. Nothing about it is logged or sent anywhere.
 - Quran notes (`QuranNote`) are one note per ayah, saved, edited and deleted through `HidayahStore+Quran.swift`, which is app-only; saving blank text deletes the note. A Mushaf page note is written on the page's first ayah (or the ayah it was opened on), like a page bookmark; a long press on an ayah in the Mushaf bookmarks it or writes its note directly, the same records List mode uses. The same file keeps the last-read ayah (`QuranLastRead`) as JSON under `quranLastRead`: the List reader moves it with the ayah at the top of the screen and the Mushaf with the page on screen.
