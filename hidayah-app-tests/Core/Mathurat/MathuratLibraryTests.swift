@@ -219,4 +219,53 @@ final class MathuratLibraryTests: XCTestCase {
         // Assert
         XCTAssertEqual(repeats, [1, 3, 100])
     }
+
+    func test_bundledKubra_should_haveExactRepeatCountForEveryEntry() throws {
+        // Arrange
+        let loader = BundleMathuratLoader()
+        // Everything not listed here is read once.
+        let threeTimes = Set(18...35).union([39, 40])
+        let hundredTimes = 37
+
+        for time in MathuratTime.allCases {
+            // Act
+            let entries = try loader.entries(for: time, edition: .kubra, language: .malay)
+
+            // Assert
+            for entry in entries {
+                let expected = entry.order == hundredTimes
+                    ? 100
+                    : (threeTimes.contains(entry.order) ? 3 : 1)
+                XCTAssertEqual(
+                    entry.repeatCount,
+                    expected,
+                    "\(time) order \(entry.order): \(entry.title ?? "")"
+                )
+            }
+        }
+    }
+
+    func test_bundledEditions_should_repeatSharedReadingsEqually() throws {
+        // Arrange
+        let loader = BundleMathuratLoader()
+
+        for time in MathuratTime.allCases {
+            // Act
+            let sughra = try loader.entries(for: time, edition: .sughra, language: .malay)
+            let kubra = try loader.entries(for: time, edition: .kubra, language: .malay)
+            let shared = kubra.compactMap { entry in
+                sughra.first { $0.arabic == entry.arabic }.map { (sughra: $0, kubra: entry) }
+            }
+
+            // Assert
+            XCTAssertFalse(shared.isEmpty)
+            for pair in shared {
+                XCTAssertEqual(
+                    pair.kubra.repeatCount,
+                    pair.sughra.repeatCount,
+                    "\(time): \(pair.kubra.title ?? "")"
+                )
+            }
+        }
+    }
 }
