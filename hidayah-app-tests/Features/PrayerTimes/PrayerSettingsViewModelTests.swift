@@ -90,7 +90,7 @@ final class PrayerSettingsViewModelTests: XCTestCase {
         XCTAssertNil(before)
         XCTAssertEqual(automatic, "Automatic (WLY01)")
         XCTAssertEqual(sut.zoneValue, "SGR01")
-        XCTAssertEqual(sut.items(for: .zone).count, JakimZone.all.count + 1)
+        XCTAssertEqual(sut.items(for: .zone).count, JakimZoneList.bundled.zones.count + 1)
     }
 
     func test_city_should_onlyShowInIndonesiaAndBeSelectable() async {

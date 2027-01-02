@@ -19,6 +19,34 @@ final class PrayerSettingsTests: XCTestCase {
         XCTAssertEqual(place.longitude, 101.69)
     }
 
+    func test_adopt_should_moveAZoneSavedBeforeTheCodesChanged() throws {
+        // Arrange
+        let saved = Data(#"{"jakimZone":"SWK08"}"#.utf8)
+        var sut = try JSONDecoder().decode(PrayerSettings.self, from: saved)
+
+        // Act
+        sut.adopt(.bundled)
+        var again = try JSONDecoder().decode(PrayerSettings.self, from: JSONEncoder().encode(sut))
+        again.adopt(.bundled)
+
+        // Assert
+        XCTAssertEqual(sut.jakimZone, "SWK12")
+        XCTAssertEqual(again, sut)
+    }
+
+    func test_adopt_should_keepAZoneFromTheSameList() {
+        // Arrange
+        var sut = PrayerSettings()
+        sut.jakimZone = "SWK08"
+        sut.jakimZoneList = JakimZoneList.bundled.version
+
+        // Act
+        sut.adopt(.bundled)
+
+        // Assert
+        XCTAssertEqual(sut.jakimZone, "SWK08")
+    }
+
     func test_setAdjustment_should_clampAndDropZero() {
         // Arrange
         var sut = PrayerSettings()

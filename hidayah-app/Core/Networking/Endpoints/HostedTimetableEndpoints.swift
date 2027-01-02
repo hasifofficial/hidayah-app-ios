@@ -13,6 +13,8 @@ enum HostedTimetableEndpoints {
     case singapore(year: Int)
     /// "/prayer/v1/id/2027/dki-jakarta/kota-jakarta.json".
     case indonesia(city: String, year: Int)
+    /// JAKIM's zones: "/prayer/v1/my/zones.json".
+    case jakimZones
 }
 
 extension HostedTimetableEndpoints: Endpoint {
@@ -28,6 +30,8 @@ extension HostedTimetableEndpoints: Endpoint {
             return "/prayer/v1/sg/\(year).json"
         case .indonesia(let city, let year):
             return "/prayer/v1/id/\(year)/\(city).json"
+        case .jakimZones:
+            return "/prayer/v1/my/zones.json"
         }
     }
 
@@ -50,6 +54,12 @@ extension HostedTimetableEndpoints: Endpoint {
     }
 
     var timeoutInterval: TimeInterval {
-        return 20
+        switch self {
+        case .singapore, .indonesia:
+            return 20
+        case .jakimZones:
+            // The times wait for it, and the saved list will do.
+            return 8
+        }
     }
 }

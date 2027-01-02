@@ -134,7 +134,16 @@ final class FakeESolatService: ESolatServiceable, @unchecked Sendable {
 final class FakeHostedTimetableService: HostedTimetableServiceable, @unchecked Sendable {
     var isOnline = false
     var years: Set<Int> = [2026]
+    /// JAKIM's zones; nil fails.
+    var zones: JakimZoneList?
+    private(set) var zoneRequests = 0
     private(set) var requests: [(timetable: HostedTimetable, year: Int)] = []
+
+    func getJakimZones() async throws -> JakimZoneList {
+        zoneRequests += 1
+        guard let zones else { throw RequestError.noResponse }
+        return zones
+    }
 
     func getTimetable(_ timetable: HostedTimetable, year: Int) async throws -> HostedTimetableResponse {
         requests.append((timetable, year))
@@ -165,6 +174,24 @@ final class FakeHostedTimetableService: HostedTimetableServiceable, @unchecked S
                     isha: "20:25"
                 )
             }
+        )
+    }
+}
+
+extension JakimZoneList {
+    /// A later list than the bundled one, around Kuala Lumpur.
+    static func fixture(
+        format: Int = 1,
+        updatedAt: String = "2099-01-01T00:00:00Z",
+        version: Int = 2,
+        replacements: [String: [String: [String]]] = [:],
+        zones: [JakimZone] = [
+            JakimZone(id: "WLY01", name: "Renamed", points: [.init(latitude: 3.14, longitude: 101.69)]),
+            JakimZone(id: "WLY09", name: "New Zone", points: [.init(latitude: 3.5, longitude: 101.9)])
+        ]
+    ) -> JakimZoneList {
+        JakimZoneList(
+            format: format, updatedAt: updatedAt, version: version, replacements: replacements, zones: zones
         )
     }
 }

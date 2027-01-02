@@ -46,6 +46,7 @@ class Storage {
         case featureFlagConfig
         case prayerSettings
         case prayerTimetable
+        case jakimZones
         case prayerSchedule
         case tasbihFreeCountVibrateInterval
         case haidMadhab
