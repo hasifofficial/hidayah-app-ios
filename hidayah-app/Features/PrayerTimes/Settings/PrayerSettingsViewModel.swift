@@ -142,7 +142,7 @@ final class PrayerSettingsViewModel {
                 value: "",
                 item: nil
             )
-            return [automatic] + JakimZone.all.map {
+            return [automatic] + manager.zones.zones.map {
                 ItemSelector(title: "\($0.id) · \($0.name)", value: $0.id, item: nil)
             }
         case .city:
@@ -199,7 +199,7 @@ final class PrayerSettingsViewModel {
             case .method:
                 settings.methodID = number
             case .zone:
-                settings.jakimZone = JakimZone.zone(item.value)?.id
+                settings.jakimZone = manager.zones.zone(item.value)?.id
             case .city:
                 settings.kemenagCity = KemenagCity.city(item.value)?.id
             case .asr:

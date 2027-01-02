@@ -30,6 +30,9 @@ struct PrayerTimesQuery: Equatable, Sendable {
         /// Goes up when the same choices are asked for differently, so times
         /// saved before are downloaded again.
         var revision: Int? = 5
+        /// The `JakimZoneList.version` that `jakimZone` is a code from; nil
+        /// is 1, or no zone.
+        var jakimZoneList: Int? = nil
 
         /// The authority whose times these are: the one chosen, or with
         /// Automatic, the country's.

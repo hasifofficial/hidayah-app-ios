@@ -303,6 +303,136 @@ final class PrayerTimesManagerTests: XCTestCase {
         XCTAssertEqual(harness.eSolat.requests.last?.zone, "SGR01")
     }
 
+    func test_init_should_dropTimesSavedForAReassignedZone() {
+        // Arrange
+        saveTimetable(zone: "SWK08", list: nil)
+
+        // Act
+        let sut = harness.makeManager()
+
+        // Assert
+        XCTAssertNil(sut.schedule)
+        XCTAssertNil(savedSchedule)
+    }
+
+    func test_init_should_keepTimes_when_theZoneStillMeansTheSame() {
+        // Arrange & Act
+        saveTimetable(zone: "WLY01", list: nil)
+        let unchanged = harness.makeManager().schedule
+        saveTimetable(zone: "SWK08", list: 2)
+        let current = harness.makeManager().schedule
+
+        // Assert
+        XCTAssertNotNil(unchanged)
+        XCTAssertNotNil(current)
+    }
+
+    func test_refresh_should_downloadTheNewZone_when_updatingFromTheOldList() async {
+        // Arrange
+        harness.eSolat.isOnline = true
+        let kuching = PrayerPlace(
+            name: "Kuching", latitude: 1.55, longitude: 110.35, timeZoneID: "Asia/Kuching"
+        )
+        var settings = PrayerSettings()
+        settings.placeMode = .manual
+        settings.place = kuching
+        Storage.save(.prayerSettings, try! JSONEncoder().encode(settings))
+        saveTimetable(zone: "SWK08", list: nil)
+        let sut = harness.makeManager()
+
+        // Act
+        await sut.refresh()
+
+        // Assert
+        XCTAssertEqual(harness.eSolat.requests.first?.zone, "SWK12")
+        XCTAssertEqual(sut.timetableZone, "SWK12")
+    }
+
+    func test_update_should_rememberWhichListAZoneIsFrom() async {
+        // Arrange
+        let sut = await harness.makeReadyManager()
+
+        // Act
+        sut.update { $0.jakimZone = "SWK08" }
+        let relaunched = harness.makeManager()
+
+        // Assert
+        XCTAssertEqual(relaunched.settings.jakimZone, "SWK08")
+    }
+
+    func test_refresh_should_followTheServersZones_when_codesChange() async {
+        // Arrange
+        harness.eSolat.isOnline = true
+        let sut = await harness.makeReadyManager()
+        sut.update { $0.jakimZone = "WLY01" }
+        harness.hosted.zones = .fixture(version: 3, replacements: ["2": ["WLY01": ["WLY09"]]])
+        harness.clock.now += PrayerTimesManager.zonesAge
+
+        // Act
+        await sut.refresh()
+        let relaunched = harness.makeManager()
+
+        // Assert
+        XCTAssertEqual(sut.settings.jakimZone, "WLY09")
+        XCTAssertEqual(harness.eSolat.requests.last?.zone, "WLY09")
+        XCTAssertEqual(sut.schedule?.locationName, "New Zone")
+        XCTAssertEqual(relaunched.zones, harness.hosted.zones)
+        XCTAssertEqual(relaunched.settings.jakimZone, "WLY09")
+    }
+
+    func test_refresh_should_showARenamedZone_withoutDownloadingTimes() async {
+        // Arrange
+        harness.eSolat.isOnline = true
+        let sut = await harness.makeReadyManager()
+        let requests = harness.eSolat.requests.count
+        harness.hosted.zones = .fixture()
+        harness.clock.now += PrayerTimesManager.zonesAge
+
+        // Act
+        await sut.refresh()
+
+        // Assert
+        XCTAssertEqual(sut.schedule?.locationName, "Renamed")
+        XCTAssertEqual(savedSchedule?.locationName, "Renamed")
+        XCTAssertEqual(harness.eSolat.requests.count, requests)
+    }
+
+    func test_refresh_should_askForZonesOnlyNowAndThen_andOnlyInMalaysia() async {
+        // Arrange
+        let sut = await harness.makeReadyManager()
+
+        // Act
+        await sut.refresh()
+        let inMalaysia = harness.hosted.zoneRequests
+        harness.clock.now += PrayerTimesManager.zonesAge
+        await sut.usePlace(PrayerFixtures.london)
+
+        // Assert
+        XCTAssertEqual(inMalaysia, 1)
+        XCTAssertEqual(harness.hosted.zoneRequests, 1)
+    }
+
+    private func saveTimetable(zone: String, list: Int?) {
+        let timetable = PrayerTimetable(
+            basis: .init(
+                latitude: 1.55,
+                longitude: 110.35,
+                timeZoneID: "Asia/Kuching",
+                methodID: nil,
+                asrMethod: .standard,
+                highLatitudeRule: .angleBased,
+                jakimZone: zone,
+                jakimZoneList: list
+            ),
+            placeName: "Kuching",
+            methodName: nil,
+            days: (1...20).map(PrayerFixtures.day),
+            downloadedAt: harness.clock.now,
+            source: .eSolat
+        )
+        Storage.save(.prayerTimetable, try! JSONEncoder().encode(timetable))
+    }
+
     func test_usePlace_should_goBackToTheAutomaticZone() async {
         // Arrange
         let sut = await harness.makeReadyManager()

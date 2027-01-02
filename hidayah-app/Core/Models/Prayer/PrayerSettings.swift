@@ -78,6 +78,9 @@ struct PrayerSettings: Codable, Equatable, Sendable {
     var methodID: Int?
     /// The JAKIM zone the user chose; nil finds it from the place.
     var jakimZone: String?
+    /// The `JakimZoneList.version` that `jakimZone` is a code from; nil is
+    /// 1 (2.3 and earlier).
+    var jakimZoneList: Int?
     /// The Kemenag city the user chose; nil finds it from the place.
     var kemenagCity: String?
     var asrMethod: AsrMethod = .standard
@@ -136,6 +139,14 @@ struct PrayerSettings: Codable, Equatable, Sendable {
         }
     }
 
+    /// Moves a chosen zone to its code in `list`: SWK08 was Kuching before
+    /// JAKIM gave it to Sibu.
+    mutating func adopt(_ list: JakimZoneList) {
+        guard let zone = jakimZone, jakimZoneList != list.version else { return }
+        jakimZone = list.current(zone, from: jakimZoneList ?? 1, near: place)
+        jakimZoneList = list.version
+    }
+
     /// The times to show, in order.
     var visiblePrayers: [Prayer] {
         Prayer.allCases.filter { !isHidden($0) }
@@ -167,7 +178,7 @@ struct PrayerSettings: Codable, Equatable, Sendable {
 
 extension PrayerSettings {
     private enum CodingKeys: String, CodingKey {
-        case placeMode, place, methodID, jakimZone, kemenagCity, asrMethod, highLatitudeRule, adjustments
+        case placeMode, place, methodID, jakimZone, jakimZoneList, kemenagCity, asrMethod, highLatitudeRule, adjustments
         case hiddenTimes, notificationsEnabled, mutedPrayers, notifyingSunnah, reminderMinutes, azanSound, messageTone
         case hasCompletedSetup
     }
@@ -185,6 +196,7 @@ extension PrayerSettings {
         place = value(.place)
         methodID = value(.methodID)
         jakimZone = value(.jakimZone)
+        jakimZoneList = value(.jakimZoneList)
         kemenagCity = value(.kemenagCity)
         asrMethod = value(.asrMethod) ?? .standard
         highLatitudeRule = value(.highLatitudeRule) ?? .angleBased
